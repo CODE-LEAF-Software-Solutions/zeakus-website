@@ -297,6 +297,7 @@
   background: transparent;
 }
 
+.hero-img .img-wrap img,
 .hero-img img {
   display: block;
   width: 100%;
@@ -605,7 +606,7 @@
   }
 
   .hero-visual {
-    height: clamp(185px, 31dvh, 245px);
+    height: clamp(210px, 33dvh, 265px);
     margin-top: 4px;
   }
 
@@ -680,7 +681,7 @@
   }
 
   .hero-visual {
-    height: clamp(170px, 29dvh, 225px);
+    height: clamp(190px, 31dvh, 240px);
   }
 
   .hero-primary-btn,
