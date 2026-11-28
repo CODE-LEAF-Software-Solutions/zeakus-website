@@ -1,0 +1,615 @@
+/* ======================================
+   CAREER JOURNEY SECTION
+====================================== */
+
+.career {
+  width: 100%;
+  padding: 48px 0 30px;
+  background: #ffffff;
+}
+
+.career .career-grid {
+  width: min(1280px, calc(100% - 48px));
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 46px;
+}
+
+/* ======================================
+   LEFT CONTENT
+====================================== */
+
+.career-copy {
+  width: 100%;
+}
+
+.career-tag {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 6px 12px;
+  margin-bottom: 14px;
+
+  color: #5c1b92;
+  background: #f4eaff;
+
+  border-radius: 30px;
+
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.1px;
+}
+
+.career-copy h2 {
+  margin: 0 0 15px;
+
+  color: #210b2c;
+
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -1.3px;
+}
+
+.career-description {
+  max-width: 465px;
+
+  margin: 0;
+
+  color: #625966;
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+/* ======================================
+   PERKS / INFORMATION BOXES
+====================================== */
+
+.perks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+
+  margin: 19px 0 20px;
+  padding: 0;
+
+  list-style: none;
+}
+
+.perk-item {
+  min-height: 37px;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 8px 9px;
+
+  background: #f5f1f8;
+  border: 1px solid #ebe4f0;
+  border-radius: 8px;
+
+  color: #291536;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  transition: all 0.3s ease;
+}
+
+.perk-item svg {
+  flex-shrink: 0;
+  color: #8134ed;
+}
+
+.perk-item:hover {
+  background: #eee3fb;
+  border-color: #ddc6f6;
+  transform: translateY(-2px);
+}
+
+/* ======================================
+   ACTION BUTTONS
+====================================== */
+
+.career-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.career-btn {
+  min-height: 40px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 0 20px;
+
+  border-radius: 10px;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.career-btn-primary {
+  min-width: 131px;
+
+  color: #ffffff;
+  background: #f6a000;
+
+  box-shadow: 0 6px 15px rgba(246, 160, 0, 0.22);
+}
+
+.career-btn-primary:hover {
+  background: #e98c00;
+  transform: translateY(-3px);
+
+  box-shadow: 0 9px 18px rgba(246, 160, 0, 0.28);
+}
+
+.career-btn-secondary {
+  min-width: 164px;
+
+  color: #351543;
+  background: #ffffff;
+
+  border: 1px solid #eee6f0;
+}
+
+.career-btn-secondary svg {
+  color: #7625e8;
+}
+
+.career-btn-secondary:hover {
+  background: #f9f3ff;
+  border-color: #d9c1ee;
+  transform: translateY(-3px);
+}
+
+/* ======================================
+   RIGHT CLASSROOM IMAGE CARD
+====================================== */
+
+.career-media {
+  position: relative;
+  width: 100%;
+
+  padding: 9px;
+
+  background: #ffffff;
+
+  border: 1px solid #f0eaf2;
+  border-radius: 19px;
+
+  box-shadow:
+    0 10px 30px rgba(91, 36, 119, 0.12),
+    0 0 22px rgba(231, 193, 244, 0.18);
+
+  overflow: hidden;
+  transition: transform 0.35s ease;
+}
+
+.career-media:hover {
+  transform: translateY(-4px);
+}
+
+/* IMAGE */
+
+.career-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: auto;
+
+  aspect-ratio: 1.49 / 1;
+
+  overflow: hidden;
+  border-radius: 14px;
+
+  background: #e8dcec;
+}
+
+.career-photo {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  transition: transform 0.6s ease;
+}
+
+.career-media:hover .career-photo {
+  transform: scale(1.035);
+}
+
+/* IMAGE DARK GRADIENT AT BOTTOM */
+
+.career-image-wrapper::after {
+  content: "";
+
+  position: absolute;
+  inset: 45% 0 0;
+
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(27, 8, 36, 0.72)
+  );
+
+  pointer-events: none;
+}
+
+/* ======================================
+   LOCATION BADGE
+====================================== */
+
+.campus-location {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 13px;
+
+  color: #342b37;
+  background: rgba(255, 255, 255, 0.94);
+
+  border-radius: 30px;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* ======================================
+   ADMISSIONS OPEN BADGE
+====================================== */
+
+.badge-open {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 7px 13px;
+
+  color: #ffffff;
+  background: #4b1261;
+
+  border-radius: 30px;
+
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.open-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+  background: #ffb000;
+
+  box-shadow: 0 0 7px rgba(255, 176, 0, 0.6);
+}
+
+/* ======================================
+   IMAGE BOTTOM INFORMATION BAR
+====================================== */
+
+.cm-bar {
+  min-height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  padding: 9px 3px 1px;
+
+  color: #382442;
+  background: #ffffff;
+}
+
+.cm-accreditation {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  font-size: 10px;
+  font-weight: 550;
+}
+
+.cm-accreditation svg {
+  flex-shrink: 0;
+  color: #8136e9;
+}
+
+.gallery-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  flex-shrink: 0;
+
+  color: #7227e8;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  transition: color 0.25s ease;
+}
+
+.gallery-link:hover {
+  color: #3e0e70;
+}
+
+/* ======================================
+   BOTTOM STATISTICS
+====================================== */
+
+.career-stats {
+  width: min(980px, calc(100% - 48px));
+
+  display: flex;
+  align-items: center;
+  gap: 60px;
+
+  margin: 0 auto;
+  padding-top: 25px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-number {
+  display: block;
+
+  color: #7928e9;
+
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.stat-dark {
+  color: #220d2b;
+}
+
+.stat-description {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  color: #62576a;
+
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.stat-description b {
+  color: #2e1738;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 29px;
+  background: #eee8f0;
+}
+
+/* ======================================
+   TABLET RESPONSIVE
+====================================== */
+
+@media (max-width: 900px) {
+  .career {
+    padding: 45px 0 25px;
+  }
+
+  .career .career-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+  }
+
+  .career-copy h2 {
+    font-size: 29px;
+  }
+
+  .career-description {
+    font-size: 12px;
+  }
+
+  .perk-item {
+    font-size: 9px;
+    padding: 8px 6px;
+  }
+
+  .career-actions {
+    gap: 8px;
+  }
+
+  .career-btn {
+    padding: 0 12px;
+  }
+
+  .career-stats {
+    gap: 35px;
+  }
+}
+
+/* ======================================
+   MOBILE RESPONSIVE
+====================================== */
+
+@media (max-width: 650px) {
+  .career {
+    padding: 35px 0 25px;
+  }
+
+  .career .career-grid {
+    width: calc(100% - 30px);
+
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .career-copy h2 {
+    font-size: 32px;
+  }
+
+  .career-description {
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 1.75;
+  }
+
+  .perks {
+    gap: 8px;
+    margin: 18px 0;
+  }
+
+  .perk-item {
+    min-height: 40px;
+    font-size: 10px;
+  }
+
+  .career-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 9px;
+  }
+
+  .career-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .career-media {
+    border-radius: 16px;
+    padding: 8px;
+  }
+
+  .career-image-wrapper {
+    aspect-ratio: 1.35 / 1;
+  }
+
+  .campus-location,
+  .badge-open {
+    top: 10px;
+    padding: 6px 9px;
+    font-size: 8px;
+  }
+
+  .campus-location {
+    left: 9px;
+  }
+
+  .badge-open {
+    right: 9px;
+  }
+
+  .cm-accreditation {
+    font-size: 9px;
+  }
+
+  .gallery-link {
+    font-size: 9px;
+  }
+
+  .career-stats {
+    width: calc(100% - 30px);
+
+    justify-content: space-between;
+    gap: 12px;
+
+    padding-top: 25px;
+  }
+
+  .stat-number {
+    font-size: 24px;
+  }
+
+  .stat-description {
+    font-size: 9px;
+  }
+
+  .stat-description b {
+    font-size: 9px;
+  }
+
+  .stat-divider {
+    height: 35px;
+  }
+}
+
+/* ======================================
+   SMALL MOBILE
+====================================== */
+
+@media (max-width: 380px) {
+  .career-copy h2 {
+    font-size: 29px;
+  }
+
+  .perks {
+    grid-template-columns: 1fr;
+  }
+
+  .career-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .career-btn {
+    min-height: 40px;
+    font-size: 10px;
+  }
+
+  .career-image-wrapper {
+    aspect-ratio: 1.2 / 1;
+  }
+
+  .cm-bar {
+    flex-wrap: wrap;
+  }
+
+  .career-stats {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}

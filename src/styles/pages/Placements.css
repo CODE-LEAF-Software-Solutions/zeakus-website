@@ -1,0 +1,789 @@
+
+/* ==========================================
+   Z INSTITUTION - PLACEMENTS PAGE
+========================================== */
+
+.placements-page {
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  color: #200c2b;
+}
+
+.placement-container {
+  width: min(100% - 48px, 1280px);
+  margin: 0 auto;
+}
+
+
+/* ==========================================
+   HERO
+========================================== */
+
+.placement-hero {
+  padding: 25px 0 35px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.placement-hero-content {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.placement-eyebrow {
+  display: inline-block;
+  color: #7638b8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.placement-hero h1 {
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -2px;
+  color: #210c2d;
+  margin-bottom: 9px;
+}
+
+.placement-hero h1 span {
+  color: #6226a1;
+}
+
+.placement-hero-content > p {
+  max-width: 480px;
+  margin: 0 auto;
+  color: #77717c;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.placement-hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 11px;
+  margin-top: 19px;
+}
+
+.placement-primary-btn,
+.placement-secondary-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 17px;
+  min-height: 42px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+  transition: 0.3s ease;
+}
+
+.placement-primary-btn {
+  background: #400b50;
+  color: #ffffff;
+  box-shadow: 0 5px 13px rgba(64, 11, 80, 0.16);
+}
+
+.placement-primary-btn:hover {
+  background: #67278b;
+  transform: translateY(-3px);
+}
+
+.placement-secondary-btn {
+  border: 1px solid #eee9f1;
+  color: #32143e;
+  background: #ffffff;
+}
+
+.placement-secondary-btn:hover {
+  border-color: #7231ae;
+  color: #7231ae;
+  transform: translateY(-3px);
+}
+
+.placement-hero-image {
+  width: min(100% - 48px, 1050px);
+  height: 360px;
+  margin: 15px auto 0;
+  border-radius: 19px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px rgba(32, 12, 43, 0.08);
+}
+
+.placement-hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.8s ease;
+}
+
+.placement-hero-image:hover img {
+  transform: scale(1.025);
+}
+
+
+/* ==========================================
+   SECTION HEADINGS
+========================================== */
+
+.placement-section-heading {
+  text-align: center;
+  margin-bottom: 27px;
+}
+
+.placement-section-heading > span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #783bb8;
+  letter-spacing: 0.5px;
+  margin-bottom: 7px;
+}
+
+.placement-section-heading h2 {
+  font-size: clamp(22px, 2.7vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -1px;
+  color: #210d2c;
+  font-weight: 800;
+}
+
+
+/* ==========================================
+   CAREER IMPACT
+========================================== */
+
+.placement-impact {
+  background: #f6f1f9;
+  padding: 43px 0 48px;
+}
+
+.placement-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.placement-stat-card {
+  background: #ffffff;
+  border: 1px solid #f0eaf2;
+  border-radius: 12px;
+  padding: 18px 16px;
+  min-height: 130px;
+  transition: box-shadow 0.3s ease;
+}
+
+.placement-stat-card:hover {
+  box-shadow: 0 10px 24px rgba(38, 10, 48, 0.08);
+}
+
+.placement-stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #77717b;
+  font-size: 11px;
+  margin-bottom: 13px;
+}
+
+.placement-stat-top svg {
+  color: #7838b8;
+}
+
+.placement-stat-card h3 {
+  color: #240d30;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 6px;
+}
+
+.placement-stat-card p {
+  font-size: 11px;
+  line-height: 1.55;
+  color: #77717c;
+}
+
+
+/* ==========================================
+   HIRING PARTNERS
+========================================== */
+
+.placement-partners {
+  padding: 42px 0 48px;
+  background: #ffffff;
+}
+
+.placement-partners-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.placement-partner-card {
+  min-height: 120px;
+  border: 1px solid #eeeaf0;
+  border-radius: 12px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 15px 10px;
+  transition: 0.3s ease;
+}
+
+.placement-partner-card:hover {
+  border-color: #d9c1e9;
+  box-shadow: 0 9px 22px rgba(44, 14, 53, 0.07);
+}
+
+.placement-partner-logo {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.7px;
+  margin-bottom: 15px;
+  min-height: 24px;
+}
+
+.placement-partner-card h3 {
+  color: #281331;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.partner-category {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.partner-category.purple {
+  background: #f0eafa;
+  color: #7853a2;
+}
+
+.partner-category.orange {
+  background: #ffebd7;
+  color: #ad682a;
+}
+
+
+/* ==========================================
+   ALUMNI SPOTLIGHT
+========================================== */
+
+.placement-alumni {
+  background: #f6f1f9;
+  padding: 43px 0 54px;
+}
+
+.placement-alumni-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.placement-alumni-card {
+  background: #ffffff;
+  border: 1px solid #eeeaf0;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: 0.3s ease;
+}
+
+.placement-alumni-card:hover {
+  box-shadow: 0 12px 24px rgba(36, 10, 45, 0.09);
+}
+
+.alumni-image {
+  height: 190px;
+  position: relative;
+  overflow: hidden;
+  background: #e8e2eb;
+}
+
+.alumni-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.placement-alumni-card:hover .alumni-image img {
+  transform: scale(1.06);
+}
+
+.alumni-salary {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #27112f;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.alumni-content {
+  padding: 12px 11px 13px;
+}
+
+.alumni-content h3 {
+  font-size: 13px;
+  font-weight: 800;
+  color: #24102d;
+  margin-bottom: 3px;
+}
+
+.alumni-role {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7433ad;
+  margin-bottom: 4px;
+}
+
+.alumni-company {
+  font-size: 10px;
+  color: #79717c;
+  margin-bottom: 10px;
+}
+
+.alumni-quote {
+  padding-top: 8px;
+  border-top: 1px solid #eeeaf0;
+  color: #77717b;
+  font-size: 10px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+
+/* ==========================================
+   CAREER PATHWAY
+========================================== */
+
+.placement-pathway {
+  padding: 43px 0 52px;
+  background: #ffffff;
+}
+
+.placement-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 13px;
+  margin-bottom: 45px;
+}
+
+.placement-step-card {
+  border: 1px solid #eeeaf0;
+  border-radius: 12px;
+  padding: 17px 14px;
+  min-height: 120px;
+  transition: 0.3s ease;
+}
+
+.placement-step-card:hover {
+  box-shadow: 0 9px 20px rgba(36, 10, 45, 0.07);
+}
+
+.step-number {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 7px;
+  margin-bottom: 10px;
+}
+
+.step-purple .step-number {
+  color: #351342;
+  background: #f1eaf7;
+}
+
+.step-lavender .step-number {
+  color: #60319b;
+  background: #eee0fc;
+}
+
+.step-orange .step-number {
+  color: #8c4c18;
+  background: #ffe5c9;
+}
+
+.step-dark {
+  background: #400b50;
+  border-color: #400b50;
+  color: #ffffff;
+}
+
+.step-dark .step-number {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.placement-step-card h3 {
+  font-size: 13px;
+  margin-bottom: 5px;
+  font-weight: 800;
+}
+
+.placement-step-card p {
+  font-size: 10px;
+  line-height: 1.65;
+  color: #77717c;
+}
+
+.step-dark h3 {
+  color: #ffffff;
+}
+
+.step-dark p {
+  color: #e2d3e8;
+}
+
+
+/* ==========================================
+   EMPLOYER CTA
+========================================== */
+
+.placement-employer-cta {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 34px 25px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #350342, #190021);
+  color: #ffffff;
+  box-shadow: 0 12px 25px rgba(39, 5, 50, 0.15);
+}
+
+.placement-employer-cta::before,
+.placement-employer-cta::after {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.placement-employer-cta::before {
+  top: -140px;
+  left: -60px;
+}
+
+.placement-employer-cta::after {
+  bottom: -160px;
+  right: -40px;
+}
+
+.placement-employer-cta > span {
+  display: block;
+  color: #e7c68d;
+  font-size: 10px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.placement-employer-cta h2 {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+
+.placement-employer-cta > p {
+  max-width: 500px;
+  margin: 0 auto;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #d7c7dc;
+}
+
+.placement-cta-actions {
+  display: flex;
+  justify-content: center;
+  gap: 11px;
+  margin-top: 19px;
+  flex-wrap: wrap;
+}
+
+.placement-hire-btn,
+.placement-student-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.placement-hire-btn {
+  background: #ff9b18;
+  color: #ffffff;
+}
+
+.placement-hire-btn:hover {
+  background: #e98200;
+  transform: translateY(-3px);
+}
+
+.placement-student-btn {
+  background: #62476b;
+  color: #ffffff;
+}
+
+.placement-student-btn:hover {
+  background: #79588a;
+  transform: translateY(-3px);
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+  .placement-container {
+    width: min(100% - 40px, 720px);
+  }
+
+  .placement-hero-image {
+    width: calc(100% - 40px);
+    height: 290px;
+  }
+
+  .placement-stats-grid,
+  .placement-partners-grid,
+  .placement-alumni-grid,
+  .placement-steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .alumni-image {
+    height: 200px;
+  }
+
+  .placement-stat-card {
+    min-height: 125px;
+  }
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .placement-container {
+    width: calc(100% - 34px);
+  }
+
+  .placement-hero {
+    padding: 35px 0 30px;
+  }
+
+  .placement-hero h1 {
+    font-size: 34px;
+    letter-spacing: -1.5px;
+  }
+
+  .placement-hero-content > p {
+    font-size: 12px;
+  }
+
+  .placement-hero-actions {
+    gap: 8px;
+  }
+
+  .placement-primary-btn,
+  .placement-secondary-btn {
+    padding: 11px 12px;
+    font-size: 10px;
+  }
+
+  .placement-hero-image {
+    width: calc(100% - 24px);
+    height: 220px;
+    margin-top: 19px;
+    border-radius: 13px;
+  }
+
+  .placement-hero-image img {
+    object-position: center;
+  }
+
+  .placement-impact,
+  .placement-partners,
+  .placement-alumni,
+  .placement-pathway {
+    padding: 36px 0 40px;
+  }
+
+  .placement-section-heading {
+    margin-bottom: 21px;
+  }
+
+  .placement-section-heading h2 {
+    font-size: 22px;
+  }
+
+  .placement-stats-grid,
+  .placement-partners-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .placement-stat-card {
+    min-height: 120px;
+    padding: 14px 12px;
+  }
+
+  .placement-stat-card h3 {
+    font-size: 25px;
+  }
+
+  .placement-stat-card p {
+    font-size: 9px;
+  }
+
+  .placement-partner-card {
+    min-height: 112px;
+    padding: 12px 7px;
+  }
+
+  .placement-partner-logo {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+
+  .placement-partner-card h3 {
+    font-size: 9px;
+  }
+
+  .partner-category {
+    font-size: 8px;
+  }
+
+  .placement-alumni-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .alumni-image {
+    height: 155px;
+  }
+
+  .alumni-content {
+    padding: 10px 9px;
+  }
+
+  .alumni-content h3 {
+    font-size: 11px;
+  }
+
+  .alumni-company {
+    font-size: 8px;
+  }
+
+  .alumni-quote {
+    font-size: 8px;
+  }
+
+  .placement-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+
+  .placement-step-card {
+    min-height: 135px;
+    padding: 13px 11px;
+  }
+
+  .placement-step-card h3 {
+    font-size: 11px;
+  }
+
+  .placement-step-card p {
+    font-size: 9px;
+  }
+
+  .placement-employer-cta {
+    padding: 29px 16px;
+    border-radius: 13px;
+  }
+
+  .placement-employer-cta h2 {
+    font-size: 23px;
+  }
+
+  .placement-employer-cta > p {
+    font-size: 10px;
+  }
+}
+
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .placement-hero h1 {
+    font-size: 30px;
+  }
+
+  .placement-hero-image {
+    height: 190px;
+  }
+
+  .placement-primary-btn,
+  .placement-secondary-btn {
+    font-size: 9px;
+    padding: 10px;
+  }
+
+  .alumni-image {
+    height: 130px;
+  }
+
+  .placement-stat-card h3 {
+    font-size: 23px;
+  }
+}
+
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .placements-page *,
+  .placements-page *::before,
+  .placements-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

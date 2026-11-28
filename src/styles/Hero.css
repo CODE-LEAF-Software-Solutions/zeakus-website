@@ -1,0 +1,1067 @@
+/* =====================================
+   HERO SECTION
+===================================== */
+
+.hero {
+  width: 100%;
+  padding: 22px 0 35px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.hero-container {
+  width: min(1280px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+/* MAIN CARD */
+
+.hero-card {
+  position: relative;
+  width: 100%;
+  min-height: 590px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 38px;
+
+  background-image: url("/images/hero-bg.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  overflow: visible;
+}
+
+/* =====================================
+   BACKGROUND DECORATIONS
+===================================== */
+
+.hero-decoration {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 1px dashed rgba(69, 12, 81, 0.3);
+  z-index: 0;
+}
+
+.hero-decoration-one {
+  width: 190px;
+  height: 190px;
+  left: -115px;
+  top: 210px;
+}
+
+.hero-decoration-two {
+  width: 270px;
+  height: 270px;
+  right: -175px;
+  bottom: -205px;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* =====================================
+   LEFT CONTENT
+===================================== */
+
+.hero-copy {
+  position: relative;
+  z-index: 5;
+  width: 51%;
+  padding: 45px 0 45px 7.5%;
+}
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 30px;
+  background: #ffffff;
+  color: #38113e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.hero-label svg {
+  color: #6724a0;
+  flex-shrink: 0;
+}
+
+/* .hero-copy h1 {
+  margin: 21px 0 15px;
+  color: #1d0926;
+  font-size: clamp(38px, 4vw, 53px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  font-weight: 800;
+}
+
+.hero-copy h1 span {
+  color: #572080;
+} */
+
+
+
+/* MAIN HEADING */
+.hero-copy h1 {
+  margin: 21px 0 15px;
+  color: #1d0926;
+  font-size: clamp(38px, 4vw, 53px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+  font-weight: 800;
+}
+
+/* SECOND LINE */
+.hero-copy h1 span {
+  display: inline;
+  color: #572080;
+  background: linear-gradient(
+    90deg,
+    #48136f 0%,
+    #7024c5 35%,
+    #9639e8 60%,
+    #48136f 100%
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+
+.hero-copy > p {
+  max-width: 440px;
+  color: #55485c;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+.hero-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 27px;
+}
+
+.hero-primary-btn,
+.hero-secondary-btn {
+  min-height: 45px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.hero-primary-btn {
+  color: #ffffff;
+  background: #f5a000;
+  box-shadow: 0 6px 16px rgba(245, 160, 0, 0.2);
+}
+
+.hero-primary-btn:hover {
+  background: #e88c00;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(245, 160, 0, 0.3);
+}
+
+.hero-secondary-btn {
+  color: #32133d;
+  background: #ffffff;
+  border: 1px solid rgba(65, 20, 80, 0.1);
+}
+
+.hero-secondary-btn:hover {
+  color: #67218c;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(60, 15, 70, 0.12);
+}
+
+/* =====================================
+   STUDENT RATINGS
+===================================== */
+
+.hero-proof {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.hero-avatars {
+  display: flex;
+  align-items: center;
+}
+
+.hero-avatars span {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  margin-left: -9px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #45135e;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.hero-avatars span:first-child {
+  margin-left: 0;
+}
+
+.hero-avatars span:nth-child(2) {
+  background: #742bb0;
+}
+
+.hero-avatars span:nth-child(3) {
+  background: #35103d;
+}
+
+.hero-avatars .avatar-more {
+  background: #ffffff;
+  color: #35103d;
+}
+
+.hero-rating {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-stars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #f5a000;
+}
+
+.hero-stars strong {
+  margin-left: 5px;
+  color: #32143b;
+  font-size: 11px;
+}
+
+.hero-stars small {
+  color: #726477;
+  font-size: 10px;
+}
+
+.hero-rating > p {
+  color: #68596e;
+  font-size: 10px;
+}
+
+/* =====================================
+   RIGHT IMAGE AREA
+===================================== */
+
+.hero-visual {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 53%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-img {
+  position: absolute;
+  bottom: 0;
+  height: 94%;
+}
+
+.hero-img .img-wrap {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  background: transparent;
+}
+
+.hero-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+/* FEMALE IMAGE */
+
+.hero-female {
+  left: -2%;
+  width: 57%;
+  z-index: 2;
+}
+
+/* MALE IMAGE */
+
+.hero-male {
+  right: -2%;
+  width: 57%;
+  z-index: 3;
+}
+
+/* =====================================
+   FLOATING ICONS
+===================================== */
+
+.hero-icon {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.icon-cap {
+  top: 7%;
+  left: 28%;
+  color: #4b165c;
+}
+
+.icon-star {
+  top: 5%;
+  right: 28%;
+  color: #ffb000;
+  filter: drop-shadow(1px 2px 0 #a65c00);
+}
+
+.icon-book {
+  top: 15%;
+  left: -3%;
+  color: #6e397d;
+}
+
+.icon-light {
+  top: 57%;
+  left: -3%;
+  color: #f5a000;
+}
+
+.icon-note {
+  top: 34%;
+  right: 1%;
+  color: #70408a;
+}
+
+/* =====================================
+   NOTIFICATION
+===================================== */
+
+.hero-notification {
+  position: absolute;
+  right: -58px;
+  bottom: 18px;
+  z-index: 10;
+  width: 220px;
+  min-height: 112px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #eee9f0;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(37, 13, 45, 0.18);
+  pointer-events: auto;
+}
+
+.notification-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.notification-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notification-content {
+  min-width: 0;
+}
+
+.notification-content strong {
+  display: block;
+  color: #26132d;
+  font-size: 10px;
+}
+
+.notification-content small {
+  display: block;
+  margin-top: 3px;
+  color: #97879e;
+  font-size: 9px;
+}
+
+.notification-content p {
+  margin-top: 9px;
+  color: #65566d;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 1100px) {
+
+  .hero-card {
+    min-height: 530px;
+  }
+
+  .hero-copy {
+    width: 53%;
+    padding-left: 5%;
+  }
+
+  .hero-copy h1 {
+    font-size: 42px;
+  }
+
+  .hero-visual {
+    width: 51%;
+  }
+
+  .hero-notification {
+    width: 190px;
+    right: 12px;
+  }
+}
+
+/* =====================================
+   MOBILE / TABLET
+===================================== */
+
+@media (max-width: 760px) {
+
+  .hero {
+    padding: 14px 0 25px;
+  }
+
+  .hero-container {
+    width: calc(100% - 30px);
+  }
+
+  .hero-card {
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 25px;
+    background-position: center;
+  }
+
+  .hero-copy {
+    width: 100%;
+    padding: 35px 28px 0;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(35px, 7vw, 46px);
+  }
+
+  .hero-copy > p {
+    max-width: 520px;
+    font-size: 13px;
+  }
+
+  .hero-proof {
+    margin-top: 25px;
+  }
+
+  .hero-visual {
+    position: relative;
+    width: 100%;
+    height: 350px;
+    margin-top: 10px;
+    bottom: auto;
+    right: auto;
+    align-self: stretch;
+  }
+
+  .hero-img {
+    height: 100%;
+  }
+
+  .hero-female {
+    left: 5%;
+    width: 48%;
+  }
+
+  .hero-male {
+    right: 5%;
+    width: 48%;
+  }
+
+  .hero-notification {
+    right: 12px;
+    bottom: 10px;
+    width: 190px;
+  }
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 480px) {
+
+  .hero-container {
+    width: calc(100% - 22px);
+  }
+
+  .hero-card {
+    border-radius: 20px;
+  }
+
+  .hero-copy {
+    padding: 27px 18px 0;
+  }
+
+  .hero-label {
+    font-size: 8px;
+    padding: 6px 9px;
+  }
+
+  .hero-copy h1 {
+    font-size: 34px;
+    line-height: 1.12;
+    letter-spacing: -1.3px;
+    margin: 17px 0 12px;
+  }
+
+  .hero-copy > p {
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .hero-btns {
+    gap: 9px;
+    margin-top: 21px;
+  }
+
+  .hero-primary-btn,
+  .hero-secondary-btn {
+    min-height: 39px;
+    padding: 0 13px;
+    font-size: 10px;
+  }
+
+  .hero-proof {
+    gap: 9px;
+    margin-top: 23px;
+  }
+
+  .hero-avatars span {
+    width: 27px;
+    height: 27px;
+    font-size: 7px;
+  }
+
+  .hero-stars {
+    gap: 1px;
+  }
+
+  .hero-stars svg {
+    width: 11px;
+  }
+
+  .hero-stars strong {
+    font-size: 9px;
+  }
+
+  .hero-stars small {
+    font-size: 8px;
+  }
+
+  .hero-rating > p {
+    font-size: 8px;
+  }
+
+  .hero-visual {
+    height: 280px;
+    margin-top: 8px;
+  }
+
+  .hero-female {
+    left: 0;
+    width: 53%;
+  }
+
+  .hero-male {
+    right: 0;
+    width: 53%;
+  }
+
+  .hero-notification {
+    right: 7px;
+    bottom: 7px;
+    width: 160px;
+    min-height: 85px;
+    padding: 8px;
+    gap: 7px;
+  }
+
+  .notification-avatar {
+    width: 25px;
+    height: 25px;
+  }
+
+  .notification-content strong {
+    font-size: 8px;
+  }
+
+  .notification-content small {
+    font-size: 7px;
+  }
+
+  .notification-content p {
+    font-size: 7px;
+    margin-top: 6px;
+  }
+
+  .hero-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .icon-cap {
+    top: 5%;
+    left: 25%;
+  }
+
+  .icon-star {
+    right: 23%;
+    top: 3%;
+  }
+}
+
+/* EXTRA SMALL DEVICES */
+
+@media (max-width: 360px) {
+
+  .hero-copy {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .hero-copy h1 {
+    font-size: 30px;
+  }
+
+  .hero-label {
+    font-size: 7px;
+  }
+
+  .hero-visual {
+    height: 245px;
+  }
+
+  .hero-notification {
+    width: 145px;
+  }
+
+  .hero-primary-btn,
+  .hero-secondary-btn {
+    padding: 0 10px;
+    font-size: 9px;
+  }
+}
+
+
+
+/* =========================================
+   CARTOON DECORATION IMAGES
+========================================= */
+
+.hero-decoration-image {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-decoration-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 3px rgba(55, 20, 70, 0.12));
+}
+
+/* Yellow floating stars */
+
+.decoration-stars {
+  width: 72px;
+  height: 75px;
+  top: -1%;
+  right: 41%;
+  z-index: 7;
+}
+
+/* Floating light bulb */
+
+.decoration-bulb {
+  width: 53px;
+  height: 65px;
+  left: -5%;
+  bottom: 32%;
+}
+
+/* Checklist notebook */
+
+.decoration-checklist {
+  width: 63px;
+  height: 70px;
+  right: -2%;
+  top: 34%;
+  transform: rotate(-12deg);
+}
+
+/* Open book */
+
+.decoration-book {
+  width: 58px;
+  height: 65px;
+  left: 20px;
+  top: 5%;
+  transform: rotate(-10deg);
+}
+
+/* Graduation icon */
+
+.icon-cap {
+  top: 9%;
+  left: 35%;
+  color: #35103d;
+  z-index: 7;
+}
+
+/* =========================================
+   TESTIMONIAL NOTIFICATION
+========================================= */
+
+.hero-notification-wrapper {
+  position: absolute;
+  right: -35px;
+  bottom: 15px;
+  z-index: 12;
+  width: 245px;
+  min-height: 112px;
+  pointer-events: none;
+}
+
+.hero-notification {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 112px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid rgba(75, 35, 90, 0.09);
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 9px 25px rgba(37, 13, 45, 0.17);
+}
+
+.notification-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.notification-header strong {
+  display: block;
+  color: #26132d;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.notification-header small {
+  display: block;
+  margin-top: 3px;
+  color: #97879e;
+  font-size: 8px;
+}
+
+.notification-rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #f5a000;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.notification-content p {
+  position: relative;
+  margin-top: 10px;
+  padding-left: 12px;
+  color: #65566d;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.quote-mark {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  color: #7927c3;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+/* =========================================
+   TESTIMONIAL INDICATORS
+========================================= */
+
+.testimonial-indicators {
+  position: absolute;
+  right: 8px;
+  bottom: -15px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.testimonial-indicators span {
+  width: 5px;
+  height: 5px;
+  border-radius: 10px;
+  background: rgba(91, 31, 116, 0.25);
+  transition: all 0.4s ease;
+}
+
+.testimonial-indicators span.active {
+  width: 19px;
+  background: #7225a0;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .decoration-stars {
+    right: 26%;
+    width: 60px;
+  }
+
+  .decoration-book {
+    left: 1%;
+    width: 48px;
+  }
+
+  .decoration-bulb {
+    left: 1%;
+    width: 45px;
+  }
+
+  .decoration-checklist {
+    right: 0;
+    width: 48px;
+  }
+
+  .hero-notification-wrapper {
+    right: 10px;
+    width: 210px;
+  }
+
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+
+  .hero-visual {
+    overflow: visible;
+  }
+
+  .decoration-stars {
+    width: 48px;
+    height: 55px;
+    right: 17%;
+    top: 1%;
+  }
+
+  .decoration-book {
+    width: 39px;
+    height: 43px;
+    left: 2%;
+    top: 5%;
+  }
+
+  .decoration-bulb {
+    width: 39px;
+    height: 45px;
+    left: 2%;
+    bottom: 34%;
+  }
+
+  .decoration-checklist {
+    width: 40px;
+    height: 45px;
+    right: 1%;
+    top: 24%;
+  }
+
+  .icon-cap {
+    left: 43%;
+    top: 2%;
+  }
+
+  .hero-notification-wrapper {
+    right: 10px;
+    bottom: 8px;
+    width: min(230px, 68%);
+    min-height: 100px;
+  }
+
+  .hero-notification {
+    min-height: 100px;
+    padding: 10px;
+  }
+
+  .testimonial-indicators {
+    bottom: -13px;
+  }
+
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+  .decoration-stars {
+    width: 38px;
+    height: 43px;
+    right: 5%;
+    top: -40px;
+  }
+
+  .decoration-book {
+    width: 32px;
+    height: 36px;
+    left: 1%;
+    top: 5%;
+  }
+
+  .decoration-bulb {
+    width: 32px;
+    height: 38px;
+    left: 1%;
+    bottom: 36%;
+  }
+
+  .decoration-checklist {
+    width: 32px;
+    height: 38px;
+    right: 0;
+    top: 22%;
+  }
+
+  .hero-notification-wrapper {
+    right: 5px;
+    bottom: 5px;
+    width: 190px;
+    min-height: 88px;
+  }
+
+  .hero-notification {
+    min-height: 88px;
+    padding: 8px;
+    gap: 7px;
+  }
+
+  .notification-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 8px;
+  }
+
+  .notification-header strong {
+    font-size: 8px;
+  }
+
+  .notification-header small {
+    font-size: 7px;
+  }
+
+  .notification-rating {
+    font-size: 7px;
+  }
+
+  .notification-content p {
+    margin-top: 7px;
+    font-size: 7px;
+    line-height: 1.5;
+  }
+
+  .testimonial-indicators {
+    right: 5px;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .hero-notification-wrapper {
+    width: 170px;
+  }
+
+  .decoration-stars {
+    width: 32px;
+  }
+
+}

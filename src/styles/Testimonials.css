@@ -1,0 +1,490 @@
+/* =========================================
+   VOICES OF ACHIEVERS SECTION
+========================================= */
+
+.voices {
+  width: 100%;
+  padding: 0 0 30px;
+  background: #ffffff;
+}
+
+.voices-in {
+  width: min(1004px, calc(100% - 48px));
+  min-height: 448px;
+
+  margin: 0 auto;
+  padding: 46px 47px;
+
+  display: grid;
+  grid-template-columns: 0.92fr 2fr;
+  align-items: center;
+  gap: 30px;
+
+  background: #f5effa;
+
+  border-radius: 27px;
+}
+
+/* =========================================
+   LEFT CONTENT
+========================================= */
+
+.v-head {
+  max-width: 290px;
+}
+
+.voices-tag {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 6px 12px;
+  margin-bottom: 21px;
+
+  color: #7929ec;
+  background: #eee2ff;
+
+  border-radius: 6px;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.v-head h2 {
+  margin: 0 0 12px;
+
+  color: #21092e;
+
+  font-size: 33px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.v-head h2 span {
+  color: #772ce9;
+}
+
+.v-head > p {
+  max-width: 280px;
+
+  margin: 0;
+
+  color: #62576a;
+
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.v-head > p strong {
+  color: #21092e;
+  font-weight: 700;
+}
+
+.v-head > p span {
+  color: #762ce8;
+  font-weight: 700;
+}
+
+/* =========================================
+   NAVIGATION BUTTONS
+========================================= */
+
+.voices-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 22px;
+}
+
+.round {
+  width: 34px;
+  height: 34px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid #e6dce9;
+  border-radius: 50%;
+
+  color: #21092e;
+  background: #ffffff;
+
+  cursor: pointer;
+
+  box-shadow: 0 2px 5px rgba(35, 10, 45, 0.05);
+
+  transition: all 0.3s ease;
+}
+
+.round:hover {
+  transform: translateY(-3px);
+  border-color: #772ce9;
+}
+
+.round.dark {
+  color: #ffffff;
+  background: #460b5b;
+  border-color: #460b5b;
+}
+
+.round.dark:hover {
+  background: #7220a0;
+}
+
+/* =========================================
+   TESTIMONIAL CARD GRID
+========================================= */
+
+.v-cards {
+  min-width: 0;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+
+  gap: 16px;
+}
+
+/* =========================================
+   INDIVIDUAL TESTIMONIAL CARD
+========================================= */
+
+.vcard {
+  min-width: 0;
+  min-height: 354px;
+
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+
+  gap: 16px;
+
+  padding: 23px;
+
+  background: #ffffff;
+
+  border: 1px solid #e9e2ec;
+  border-radius: 13px;
+
+  box-shadow: 0 4px 10px rgba(38, 10, 48, 0.04);
+
+  overflow: hidden;
+}
+
+/* DARK CARD */
+
+.vcard.dark {
+  color: #ffffff;
+
+  background: linear-gradient(
+    135deg,
+    #430951 0%,
+    #3d074c 60%,
+    #4b1169 100%
+  );
+
+  border: none;
+  box-shadow: 0 4px 12px rgba(53, 7, 68, 0.12);
+}
+
+/* =========================================
+   STUDENT IMAGE
+========================================= */
+
+.v-image-box {
+  width: 100%;
+  height: 138px;
+
+  overflow: hidden;
+
+  border-radius: 11px;
+
+  background: #eee7f1;
+}
+
+.v-photo,
+.v-image-box .img-wrap {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+}
+
+.v-image-box img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  border-radius: 11px;
+
+  transition: transform 0.5s ease;
+}
+
+.vcard:hover .v-image-box img {
+  transform: scale(1.06);
+}
+
+/* =========================================
+   TESTIMONIAL CONTENT
+========================================= */
+
+.v-content {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.v-quote-icon {
+  flex-shrink: 0;
+
+  margin: 3px 0 15px;
+
+  color: #7526ed;
+  fill: #7526ed;
+
+  stroke-width: 0;
+}
+
+.vcard.dark .v-quote-icon {
+  color: #ffc000;
+  fill: #ffc000;
+}
+
+/* QUOTE TEXT */
+
+.v-text {
+  margin: 0 0 13px;
+
+  color: #5f5664;
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.7;
+
+  overflow-wrap: break-word;
+}
+
+.vcard.dark .v-text {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* SEPARATOR */
+
+.v-line {
+  width: 100%;
+  height: 1px;
+
+  margin: 0 0 10px;
+
+  background: #eee8f0;
+}
+
+.vcard.dark .v-line {
+  background: rgba(255, 255, 255, 0.17);
+}
+
+/* AUTHOR DETAILS */
+
+.v-author {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v-author h4 {
+  margin: 0;
+
+  color: #26112f;
+
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.v-author span {
+  color: #7025dc;
+
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.vcard.dark .v-author h4 {
+  color: #ffffff;
+}
+
+.vcard.dark .v-author span {
+  color: #e7b6ff;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1050px) {
+  .voices-in {
+    grid-template-columns: 0.8fr 2fr;
+    gap: 22px;
+
+    padding: 35px 28px;
+  }
+
+  .vcard {
+    grid-template-columns: 85px minmax(0, 1fr);
+    gap: 12px;
+
+    padding: 16px;
+
+    min-height: 340px;
+  }
+
+  .v-image-box {
+    height: 115px;
+  }
+
+  .v-text {
+    font-size: 10px;
+  }
+
+  .v-head h2 {
+    font-size: 29px;
+  }
+}
+
+/* =========================================
+   TABLET / SMALL SCREEN
+========================================= */
+
+@media (max-width: 800px) {
+  .voices-in {
+    grid-template-columns: 1fr;
+    gap: 28px;
+
+    padding: 35px 28px;
+  }
+
+  .v-head {
+    max-width: 100%;
+  }
+
+  .v-head > p {
+    max-width: 420px;
+  }
+
+  .v-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vcard {
+    grid-template-columns: 95px minmax(0, 1fr);
+    min-height: 320px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 560px) {
+  .voices {
+    padding: 0 0 25px;
+  }
+
+  .voices-in {
+    width: calc(100% - 28px);
+
+    padding: 27px 18px;
+
+    border-radius: 20px;
+    gap: 25px;
+  }
+
+  .v-head h2 {
+    font-size: 30px;
+  }
+
+  .v-head > p {
+    font-size: 12px;
+  }
+
+  .voices-tag {
+    margin-bottom: 13px;
+  }
+
+  .voices-controls {
+    margin-top: 17px;
+  }
+
+  .v-cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .vcard {
+    grid-template-columns: 100px minmax(0, 1fr);
+
+    min-height: 0;
+
+    padding: 16px;
+    gap: 13px;
+
+    border-radius: 12px;
+  }
+
+  .v-image-box {
+    height: 125px;
+  }
+
+  .v-quote-icon {
+    width: 19px;
+    height: 19px;
+    margin-bottom: 9px;
+  }
+
+  .v-text {
+    font-size: 10px;
+    line-height: 1.65;
+  }
+
+  .v-author h4 {
+    font-size: 10px;
+  }
+
+  .v-author span {
+    font-size: 9px;
+  }
+}
+
+/* =========================================
+   VERY SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .vcard {
+    grid-template-columns: 80px minmax(0, 1fr);
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .v-image-box {
+    height: 105px;
+  }
+
+  .v-text {
+    font-size: 9px;
+  }
+
+  .v-head h2 {
+    font-size: 27px;
+  }
+}

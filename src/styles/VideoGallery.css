@@ -1,0 +1,535 @@
+/* ===============================
+   VIDEO GALLERY SECTION
+================================ */
+
+.gallery {
+  padding: 85px 0 100px;
+  background: #faf8fc;
+  overflow: hidden;
+}
+
+.g-grid {
+  width: min(1004px, calc(100% - 48px));
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: 235px 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* ===============================
+   LEFT INFORMATION CARD
+================================ */
+
+.g-copy {
+  min-height: 502px;
+  padding: 27px 26px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  background: #f5effb;
+  border: 1px solid #e9dcf6;
+  border-radius: 22px;
+
+  box-shadow: 0 2px 5px rgba(65, 20, 90, 0.04);
+}
+
+.g-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 7px 12px;
+
+  color: #7228e8;
+  background: #f0e5ff;
+
+  border-radius: 30px;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.g-copy h2 {
+  margin: 16px 0 3px;
+
+  color: #20072c;
+
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+}
+
+.g-copy h2 span {
+  color: #873df2;
+}
+
+.g-chip {
+  display: inline-block;
+
+  padding: 6px 12px;
+  margin: 3px 0 9px;
+
+  color: #fff;
+  background: #390b4c;
+
+  border-radius: 10px;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.g-copy > p {
+  margin: 0;
+
+  color: #62576b;
+
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.g-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 20px;
+
+  color: #7627e9;
+  text-decoration: none;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  transition: gap 0.3s ease;
+}
+
+.g-link:hover {
+  gap: 14px;
+}
+
+/* ===============================
+   VIDEO COUNT
+================================ */
+
+.g-count {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 20px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  border-top: 1px solid #eadff2;
+
+  text-align: center;
+}
+
+.g-count-icon {
+  width: 53px;
+  height: 53px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 10px;
+
+  color: #7627e9;
+  background: #e9dcf7;
+
+  border-radius: 15px;
+}
+
+.g-count strong {
+  color: #270d36;
+  font-size: 11px;
+}
+
+.g-count small {
+  margin-top: 3px;
+
+  color: #71677a;
+  font-size: 10px;
+}
+
+/* ===============================
+   VIDEO GRID
+================================ */
+
+.g-videos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 236px 236px;
+  gap: 20px;
+  min-width: 0;
+}
+
+.gv {
+  min-width: 0;
+  min-height: 0;
+}
+
+.gv.wide {
+  grid-column: 1 / -1;
+}
+
+/* ===============================
+   VIDEO CARD
+================================ */
+
+.gv-btn {
+  position: relative;
+
+  display: block;
+  width: 100%;
+  height: 236px;
+
+  padding: 0;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(55, 14, 72, 0.15);
+  border-radius: 13px;
+
+  background: #260633;
+  color: #fff;
+
+  text-align: left;
+  cursor: pointer;
+
+  box-shadow: 0 3px 5px rgba(30, 5, 40, 0.12);
+
+  isolation: isolate;
+}
+
+.gv-btn .img-wrap {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+}
+
+.gv-btn .img-wrap img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  transition: transform 0.7s ease;
+}
+
+.gv-btn:hover .img-wrap img {
+  transform: scale(1.07);
+}
+
+/* Dark image overlay */
+
+.gv-shade {
+  position: absolute;
+  inset: 0;
+
+  z-index: 1;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(23, 5, 34, 0.42) 0%,
+    rgba(23, 5, 34, 0.38) 38%,
+    rgba(23, 5, 34, 0.96) 100%
+  );
+}
+
+/* Video category */
+
+.gv-tag {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+
+  z-index: 2;
+
+  max-width: calc(100% - 100px);
+
+  padding: 5px 10px;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  color: #260a37;
+  background: #f6f0fc;
+
+  border-radius: 20px;
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.gv:nth-child(2) .gv-tag {
+  color: white;
+  background: #7628e7;
+}
+
+.gv.wide .gv-tag {
+  color: #260a37;
+  background: #ffa500;
+}
+
+/* Video duration */
+
+.gv-dur {
+  position: absolute;
+  top: 16px;
+  right: 15px;
+
+  z-index: 2;
+
+  padding: 4px 8px;
+
+  color: white;
+  background: rgba(255, 255, 255, 0.2);
+
+  border-radius: 5px;
+
+  font-size: 9px;
+}
+
+/* Play button */
+
+.gv-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  z-index: 3;
+
+  width: 41px;
+  height: 41px;
+
+  display: grid;
+  place-items: center;
+
+  transform: translate(-50%, -50%);
+
+  color: #7830e9;
+  background: #f8f5ff;
+
+  border-radius: 50%;
+
+  transition: transform 0.3s ease;
+}
+
+.gv-btn:hover .gv-play {
+  transform: translate(-50%, -50%) scale(1.13);
+}
+
+/* Video title */
+
+.gv-txt {
+  position: absolute;
+  left: 17px;
+  right: 15px;
+  bottom: 15px;
+
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gv-txt strong {
+  color: #fff;
+
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.gv-txt small {
+  color: #eee4f4;
+
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+/* ===============================
+   WIDE VIDEO CARD
+================================ */
+
+.gv.wide .gv-txt {
+  left: 30px;
+  right: 30px;
+  bottom: 50px;
+
+  align-items: center;
+  text-align: center;
+}
+
+.gv.wide .gv-txt strong {
+  font-size: 20px;
+}
+
+.gv.wide .gv-txt small {
+  font-size: 11px;
+}
+
+.gv.wide .gv-play {
+  top: 40%;
+  width: 46px;
+  height: 46px;
+}
+
+/* Wide card bottom information */
+
+.gv-foot {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 17px;
+
+  z-index: 3;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  color: #eee4f4;
+
+  font-size: 10px;
+}
+
+.gv-likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  color: #ffc400;
+  font-weight: 600;
+}
+
+/* ===============================
+   TABLET RESPONSIVE
+================================ */
+
+@media (max-width: 1000px) {
+  .gallery {
+    padding: 65px 0;
+  }
+
+  .g-grid {
+    grid-template-columns: 220px 1fr;
+    gap: 16px;
+  }
+
+  .g-copy {
+    min-height: 490px;
+    padding: 23px 20px;
+  }
+
+  .g-copy h2 {
+    font-size: 30px;
+  }
+
+  .g-videos {
+    grid-template-rows: 220px 220px;
+    gap: 15px;
+  }
+
+  .gv-btn {
+    height: 220px;
+  }
+}
+
+/* ===============================
+   MOBILE RESPONSIVE
+================================ */
+
+@media (max-width: 700px) {
+  .gallery {
+    padding: 45px 0;
+  }
+
+  .g-grid {
+    width: calc(100% - 32px);
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .g-copy {
+    min-height: auto;
+    padding: 25px 22px;
+  }
+
+  .g-copy h2 {
+    font-size: 32px;
+  }
+
+  .g-copy > p {
+    max-width: 400px;
+  }
+
+  .g-count {
+    margin-top: 25px;
+  }
+
+  .g-videos {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 15px;
+  }
+
+  .gv.wide {
+    grid-column: auto;
+  }
+
+  .gv-btn,
+  .gv.wide .gv-btn {
+    height: 220px;
+  }
+
+  .gv.wide .gv-txt {
+    bottom: 55px;
+    left: 15px;
+    right: 15px;
+  }
+
+  .gv.wide .gv-txt strong {
+    font-size: 17px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 400px) {
+  .g-grid {
+    width: calc(100% - 24px);
+  }
+
+  .g-copy {
+    padding: 22px 18px;
+  }
+
+  .gv-btn,
+  .gv.wide .gv-btn {
+    height: 195px;
+  }
+
+  .gv-txt strong {
+    font-size: 13px;
+  }
+
+  .gv-foot {
+    font-size: 9px;
+  }
+}
