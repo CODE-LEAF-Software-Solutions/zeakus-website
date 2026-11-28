@@ -202,7 +202,7 @@ export default function About() {
               </h1>
 
               <p>
-                Z Institution bridges academic rigor and real-world
+                Zeakus Institution bridges academic rigor and real-world
                 corporate excellence. From our modern headquarters in
                 Kochi to global corporate partnerships across Dubai and
                 Saudi Arabia, we equip learners with industry-demanded
@@ -243,7 +243,7 @@ export default function About() {
               >
                 <img
                   src="/images/about-hero.png"
-                  alt="Z Institution students attending a professional learning session"
+                  alt="Zeakus Institution students attending a professional learning session"
                 />
 
                 <div className="about-image-overlay" />

@@ -2,7 +2,6 @@
 import React from "react";
 import { motion } from "framer-motion";
 import {
-  Download,
   CalendarDays,
   TrendingUp,
   Plane,
@@ -195,54 +194,37 @@ export default function Placements() {
       {/* HERO SECTION */}
 
       <section className="placement-hero">
-        <motion.div
-          className="placement-hero-content"
-          initial="hidden"
-          animate="visible"
-          variants={stagger}
-        >
-          <motion.span variants={fadeUp} className="placement-eyebrow">
+        <div className="placement-hero-content">
+          <span className="placement-eyebrow">
             CAREER SUCCESS STARTS HERE
-          </motion.span>
+          </span>
 
-          <motion.h1 variants={fadeUp}>
+          <h1>
             Where Careers <span>Take Off.</span>
-          </motion.h1>
+          </h1>
 
-          <motion.p variants={fadeUp}>
+          <p>
             Fast-tracking careers across India and the GCC in accounting,
             healthcare, and enterprise management.
-          </motion.p>
+          </p>
 
-          <motion.div
-            variants={fadeUp}
-            className="placement-hero-actions"
-          >
-            <a
-              href="/files/placement-report.pdf"
-              className="placement-primary-btn"
-              download
-            >
-              <Download size={14} />
-              Download Placement Report
-            </a>
-
-            <a href="/contact#admission-form" className="placement-secondary-btn">
+          <div className="placement-hero-actions">
+            <a href="/contact#admission-form" className="placement-primary-btn">
               <CalendarDays size={14} />
               Talk to Career Advisor
             </a>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         <motion.div
           className="placement-hero-image"
-          initial={{ opacity: 0, scale: 0.96, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.2 }}
+          initial={{ opacity: 1, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
         >
           <img
             src="/images/placement-hero.png"
-            alt="Z Institution graduates celebrating their career achievements"
+            alt="Zeakus Institution graduates celebrating their career achievements"
           />
         </motion.div>
       </section>
@@ -463,10 +445,10 @@ export default function Placements() {
 
             <div className="placement-cta-actions">
               <a
-                href="mailto:info@zeakus.example?subject=Hiring%20from%20Z%20Institution"
+                href="mailto:info@zeakus.example?subject=Hiring%20from%20Zeakus%20Institution"
                 className="placement-hire-btn"
               >
-                Hire from Z Institution
+                Hire from Zeakus Institution
               </a>
 
               <a

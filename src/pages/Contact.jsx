@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import "../styles/pages/Contact.css";
+import { isValidPhone, submitLead } from "../lib/api";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 35 },
@@ -87,6 +88,8 @@ function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState("idle");
+  const [submitError, setSubmitError] = useState("");
 
   const handleChange = (e) => {
     setFormData({
@@ -95,14 +98,38 @@ function Contact() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitStatus === "loading") return;
 
-    // Frontend success state.
-    // Connect your Django/API endpoint here to save enquiries.
-    setSubmitted(true);
+    if (!isValidPhone(formData.phone)) {
+      setSubmitError(
+        "Please enter a valid mobile number (e.g. +91 82818 65244)."
+      );
+      setSubmitStatus("error");
+      return;
+    }
 
-    console.log("Admission enquiry:", formData);
+    setSubmitStatus("loading");
+    setSubmitError("");
+    try {
+      await submitLead("enquiry", {
+        full_name: formData.name.trim(),
+        email: formData.email.trim(),
+        mobile: formData.phone.trim(),
+        course: formData.program,
+        preferred_contact_method: "Phone call",
+        message: "",
+        source_page: "/contact",
+      });
+      setSubmitted(true);
+      setSubmitStatus("idle");
+    } catch (err) {
+      setSubmitError(
+        err.message || "We could not submit your enquiry. Please try again."
+      );
+      setSubmitStatus("error");
+    }
   };
 
   return (
@@ -113,37 +140,29 @@ function Contact() {
       <section className="contact-hero">
         <div className="contact-container contact-hero-grid">
 
-          <motion.div
-            className="contact-hero-content"
-            initial="hidden"
-            animate="visible"
-            variants={stagger}
-          >
-            <motion.div className="contact-eyebrow" variants={fadeUp}>
+          <div className="contact-hero-content">
+            <div className="contact-eyebrow">
               <span className="eyebrow-dot"></span>
-              Admissions & Campus Enquiries
-            </motion.div>
+              Admissions &amp; Campus Enquiries
+            </div>
 
-            <motion.h1 variants={fadeUp}>
+            <h1>
               Let's <span>Connect.</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p variants={fadeUp}>
+            <p>
               Have questions about curriculum, admissions, or prospective
               cohorts? Connect directly with our advisors across our
               flagship Kochi and Dubai campuses.
-            </motion.p>
+            </p>
 
-            <motion.div
-              className="contact-highlights"
-              variants={fadeUp}
-            >
+            <div className="contact-highlights">
               <span><Clock /> &lt; 2hr Response Time</span>
               <span><MapPin /> Walk-ins Welcome</span>
-              <span><Globe /> Kochi & Dubai Desks</span>
-            </motion.div>
+              <span><Globe /> Kochi &amp; Dubai Desks</span>
+            </div>
 
-            <motion.div className="contact-hero-buttons" variants={fadeUp}>
+            <div className="contact-hero-buttons">
               <a href="#admission-form" className="contact-primary-btn">
                 Fast-Track Enquiry <ArrowDown size={15} />
               </a>
@@ -151,18 +170,18 @@ function Contact() {
               <a href="tel:+918281865244" className="contact-outline-btn">
                 <Phone size={15} /> Call Desk
               </a>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
           <motion.div
             className="contact-hero-image"
-            initial={{ opacity: 0, x: 45 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.9 }}
+            initial={{ opacity: 1, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
           >
             <img
               src="/images/campus.png"
-              alt="Z Institution Academic Campus"
+              alt="Zeakus Institution Academic Campus"
             />
 
             <div className="campus-image-overlay">
@@ -200,7 +219,7 @@ function Contact() {
               <h2>Campuses & Desks</h2>
             </motion.div>
 
-            <motion.div className="campus-card" variants={fadeUp}>
+            <motion.div className="campus-card" variants={fadeUp} whileHover={{ y: -4 }}>
               <div className="campus-card-top">
                 <span className="campus-tag">India Academic HQ</span>
                 <div className="campus-card-icon">
@@ -225,7 +244,7 @@ function Contact() {
 
               <div className="campus-info">
                 <Mail />
-                <span>kochi@zinstitution.example</span>
+                <span>kochi@zeakus.example</span>
               </div>
 
               <div className="campus-card-divider"></div>
@@ -272,7 +291,7 @@ function Contact() {
                 <CheckCircle2 size={48} />
                 <h3>Enquiry Submitted!</h3>
                 <p>
-                  Thank you for contacting Z Institution.
+                  Thank you for contacting Zeakus Institution.
                   Our admissions team will get in touch with you.
                 </p>
                 <button onClick={() => setSubmitted(false)}>
@@ -335,8 +354,27 @@ function Contact() {
                   </select>
                 </div>
 
-                <button type="submit" className="submit-enquiry-btn">
-                  SUBMIT ENQUIRY <ArrowRight size={16} />
+                {submitStatus === "error" && (
+                  <p
+                    role="alert"
+                    style={{
+                      color: "#b3261e",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      margin: "0 0 12px",
+                    }}
+                  >
+                    {submitError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="submit-enquiry-btn"
+                  disabled={submitStatus === "loading"}
+                >
+                  {submitStatus === "loading" ? "SENDING…" : "SUBMIT ENQUIRY"}{" "}
+                  <ArrowRight size={16} />
                 </button>
 
               </form>

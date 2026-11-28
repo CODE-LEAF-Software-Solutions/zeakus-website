@@ -1,24 +1,23 @@
+import { Link } from "react-router-dom";
 import {
   MapPin,
   Mail,
   Phone,
-  Facebook,
   Instagram,
-  Linkedin,
   MessageCircle,
   ChevronRight,
-  GraduationCap,
 } from "lucide-react";
 
 import { motion } from "framer-motion";
+import { useLeadModal } from "./LeadModal";
+import { SITE } from "../data/siteData";
 import "../styles/Footer.css";
 
 const programs = [
-  "GCC Accounting & Taxation (UAE / KSA)",
-  "Indian & UAE Payroll Management",
-  "Human Resource Management (HRM)",
-  "GCC Pharmacy Licensing Prep",
-  "AI-Driven Financial Analytics",
+  ["GCC Accounting", "gcc-accounting"],
+  ["Indian & UAE Payroll Management", "indian-uae-payroll-management"],
+  ["Human Resource Management (HRM)", "hr-management"],
+  ["GCC Pharmacy Licensing Preparation", "gcc-pharmacy-licensing"],
 ];
 
 const software = [
@@ -31,44 +30,45 @@ const software = [
 
 const ease = [0.22, 1, 0.36, 1];
 const stag = { hidden: {}, show: { transition: { staggerChildren: 0.12 } } };
-const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease } } };
+const item = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease } },
+};
 
 export default function Footer() {
+  const { openDemo } = useLeadModal();
+
   return (
     <footer className="footer">
-
-      <motion.div className="container footer-main" variants={stag} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
-
+      <motion.div
+        className="container footer-main"
+        variants={stag}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, amount: 0.15 }}
+      >
         {/* BRAND SECTION */}
         <motion.div className="footer-brand" variants={item}>
-
-          <a href="#home" className="footer-logo">
-
+          <Link to="/" className="footer-logo">
             <div className="footer-logo-icon">
-              <GraduationCap size={34} />
-              <span>Z</span>
+              <img src="/images/logo-white.png" alt="Zeakus Institution" />
             </div>
 
             <div className="footer-logo-text">
-              <h3>Z Institution</h3>
+              <h3>Zeakus Institution</h3>
               <p>ACADEMY OF HIGHER LEARNING</p>
             </div>
-
-          </a>
+          </Link>
 
           <div className="footer-status">
             <span className="status-dot"></span>
             Admissions Open 2026
-            <span className="footer-accreditation">
-              • GCC Accredited
-            </span>
+            <span className="footer-accreditation">• GCC Accredited</span>
           </div>
-
         </motion.div>
 
         {/* CONTACT SECTION */}
         <motion.div className="footer-column" variants={item}>
-
           <h4>Get in touch</h4>
 
           <div className="footer-contact-item">
@@ -76,11 +76,7 @@ export default function Footer() {
               <MapPin size={16} />
             </div>
 
-            <p>
-              No. 39, Jawaharlal Nehru Stadium,
-              Kaloor, Ernakulam, Kochi,
-              Kerala – 682017
-            </p>
+            <p>{SITE.address}</p>
           </div>
 
           <div className="footer-contact-item">
@@ -88,9 +84,7 @@ export default function Footer() {
               <Mail size={16} />
             </div>
 
-            <a href="mailto:info@zeakus.example">
-              info@zeakus.example
-            </a>
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           </div>
 
           <div className="footer-contact-item">
@@ -99,102 +93,103 @@ export default function Footer() {
             </div>
 
             <p>
-              <a href="tel:+918281865244">
-                +91 82818 65244
-              </a>
+              <a href="tel:+918281865244">{SITE.phone1}</a>
               <br />
-              <a href="tel:+917994199902">
-                +91 79941 99902
-              </a>
+              <a href="tel:+917994199902">{SITE.phone2}</a>
             </p>
           </div>
-
         </motion.div>
 
         {/* PROGRAMS SECTION */}
         <motion.div className="footer-column" variants={item}>
-
           <h4>Programs &amp; Courses</h4>
 
           <ul className="footer-programs">
-
-            {programs.map((program) => (
-              <li key={program}>
-                <a href="#courses">
+            {programs.map(([label, slug]) => (
+              <li key={slug}>
+                <Link to={`/courses/${slug}`}>
                   <ChevronRight size={14} />
-                  {program}
-                </a>
+                  {label}
+                </Link>
               </li>
             ))}
-
           </ul>
-
         </motion.div>
 
         {/* SOFTWARE AND SOCIAL SECTION */}
         <motion.div className="footer-column" variants={item}>
-
           <h4>Software Modules</h4>
 
           <div className="footer-modules">
-
-            {software.map((item) => (
-              <span key={item}>{item}</span>
+            {software.map((mod) => (
+              <span key={mod}>{mod}</span>
             ))}
-
           </div>
 
           <h4 className="follow-heading">Follow Us</h4>
 
           <div className="footer-social">
-
-            <a href="#" aria-label="Instagram">
+            <a
+              href={SITE.instagram}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+            >
               <Instagram size={16} />
             </a>
 
-            <a href="#" aria-label="Facebook">
-              <Facebook size={16} />
-            </a>
-
-            <a href="#" aria-label="LinkedIn">
-              <Linkedin size={16} />
-            </a>
-
-            <a href="#" aria-label="WhatsApp">
+            <a
+              href={`https://wa.me/${SITE.whatsapp}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="WhatsApp"
+            >
               <MessageCircle size={16} />
             </a>
-
           </div>
-
         </motion.div>
-
       </motion.div>
 
       {/* COPYRIGHT SECTION */}
-      <motion.div className="container footer-bottom" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.3 }}>
-
+      <motion.div
+        className="container footer-bottom"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.8, delay: 0.3 }}
+      >
         <p>
-          Copyright © 2026 <strong>Z Institution.</strong>
-          {" "}All rights reserved.
+          Copyright © 2026 <strong>Zeakus Institution.</strong> All rights reserved.
         </p>
 
         <div className="footer-bottom-links">
-
-          <a href="#">Privacy Policy</a>
+          <Link to="/privacy">Privacy Policy</Link>
           <span>•</span>
 
-          <a href="#">Terms of Service</a>
+          <Link to="/terms">Terms of Service</Link>
           <span>•</span>
 
-          <a href="#">Refund Policy</a>
+          <Link to="/refund-policy">Refund Policy</Link>
           <span>•</span>
 
-          <a href="#branches">Kochi Campuses</a>
+          <Link to="/gallery">Gallery</Link>
+          <span>•</span>
 
+          <Link to="/hire">Hire Our Graduates</Link>
+          <span>•</span>
+
+          <Link to="/careers">Careers</Link>
+          <span>•</span>
+
+          <button
+            type="button"
+            className="footer-demo"
+            onClick={() => openDemo()}
+          >
+            Book a Demo
+          </button>
         </div>
-
       </motion.div>
-
     </footer>
   );
 }

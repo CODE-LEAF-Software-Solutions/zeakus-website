@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { useLeadModal } from "./LeadModal";
 import "../styles/Header.css";
 
 const links = [
@@ -8,31 +9,29 @@ const links = [
   { label: "About", path: "/about" },
   { label: "Courses", path: "/courses" },
   { label: "Placements", path: "/placements" },
+  { label: "Gallery", path: "/gallery" },
+  { label: "Blogs", path: "/blogs" },
   { label: "Contact Us", path: "/contact" },
 ];
 
 export default function Header() {
+  const { openDemo } = useLeadModal();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   const location = useLocation();
   const headerRef = useRef(null);
 
-  // Close menu after page navigation
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
 
-  // Header shadow on scroll
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
 
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
 
     return () => {
@@ -40,13 +39,9 @@ export default function Header() {
     };
   }, []);
 
-  // Close menu on outside touch or click
   useEffect(() => {
     const handleOutside = (event) => {
-      if (
-        headerRef.current &&
-        !headerRef.current.contains(event.target)
-      ) {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
         setOpen(false);
       }
     };
@@ -67,13 +62,9 @@ export default function Header() {
   }, []);
 
   const isActive = (path) => {
-    if (path === "/") {
-      return location.pathname === "/";
-    }
-
+    if (path === "/") return location.pathname === "/";
     return (
-      location.pathname === path ||
-      location.pathname.startsWith(path + "/")
+      location.pathname === path || location.pathname.startsWith(path + "/")
     );
   };
 
@@ -95,18 +86,21 @@ export default function Header() {
       className={`header ${scrolled ? "scrolled" : ""}`}
     >
       <div className="container header-in">
-
-        {/* LOGO */}
         <Link
           to="/"
           className="logo"
           onClick={() => handleNavigation("/")}
-          aria-label="Z Institution Home"
+          aria-label="Zeakus Institution Home"
         >
-          <img src="/images/logo.png" alt="Z Institution" />
+          <span className="logo-mark">
+            <img src="/images/logo.png" alt="" />
+          </span>
+          <span className="logo-text">
+            <span>ZEAKUS</span>
+            <span>INSTITUTION</span>
+          </span>
         </Link>
 
-        {/* NAVIGATION */}
         <nav
           id="main-navigation"
           className={`nav ${open ? "open" : ""}`}
@@ -122,9 +116,19 @@ export default function Header() {
               {item.label}
             </Link>
           ))}
+
+          <button
+            type="button"
+            className="nav-demo"
+            onClick={() => {
+              setOpen(false);
+              openDemo();
+            }}
+          >
+            Book a Demo
+          </button>
         </nav>
 
-        {/* MOBILE MENU BUTTON */}
         <button
           type="button"
           className={`burger ${open ? "active" : ""}`}
@@ -135,7 +139,6 @@ export default function Header() {
         >
           {open ? <X size={24} /> : <Menu size={24} />}
         </button>
-
       </div>
     </header>
   );

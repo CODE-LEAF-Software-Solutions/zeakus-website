@@ -21,8 +21,8 @@
 ========================================== */
 
 .placement-hero {
-  padding: 25px 0 35px;
-  background: #ffffff;
+  padding: clamp(20px, 3vh, 32px) 0 clamp(24px, 3.5vh, 36px);
+  background: #faf7fd;
   text-align: center;
 }
 
@@ -34,7 +34,7 @@
 
 .placement-eyebrow {
   display: inline-block;
-  color: #7638b8;
+  color: #752ec2;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -46,18 +46,18 @@
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -2px;
-  color: #210c2d;
+  color: #20092a;
   margin-bottom: 9px;
 }
 
 .placement-hero h1 span {
-  color: #6226a1;
+  color: #752ec2;
 }
 
 .placement-hero-content > p {
   max-width: 480px;
   margin: 0 auto;
-  color: #77717c;
+  color: #66616c;
   font-size: 15px;
   line-height: 1.7;
 }
@@ -87,13 +87,14 @@
 }
 
 .placement-primary-btn {
-  background: #400b50;
+  background: linear-gradient(135deg, #400b50, #5b187a);
   color: #ffffff;
-  box-shadow: 0 5px 13px rgba(64, 11, 80, 0.16);
+  box-shadow: 0 8px 20px rgba(64, 11, 80, 0.24);
 }
 
 .placement-primary-btn:hover {
-  background: #67278b;
+  background: linear-gradient(135deg, #5e1d7f, #792bc0);
+  box-shadow: 0 12px 26px rgba(94, 29, 127, 0.32);
   transform: translateY(-3px);
 }
 
@@ -111,7 +112,7 @@
 
 .placement-hero-image {
   width: min(100% - 48px, 1050px);
-  height: 360px;
+  height: clamp(230px, 38dvh, 330px);
   margin: 15px auto 0;
   border-radius: 19px;
   overflow: hidden;
@@ -122,7 +123,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 20%;
   display: block;
   transition: transform 0.8s ease;
 }
@@ -241,12 +242,13 @@
   flex-direction: column;
   text-align: center;
   padding: 15px 10px;
-  transition: 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .placement-partner-card:hover {
-  border-color: #d9c1e9;
-  box-shadow: 0 9px 22px rgba(44, 14, 53, 0.07);
+  background: #400b50;
+  border-color: #400b50;
+  box-shadow: 0 14px 28px rgba(45, 10, 60, 0.22);
 }
 
 .placement-partner-logo {
@@ -255,6 +257,7 @@
   letter-spacing: -0.7px;
   margin-bottom: 15px;
   min-height: 24px;
+  transition: color 0.3s ease;
 }
 
 .placement-partner-card h3 {
@@ -262,6 +265,7 @@
   font-size: 11px;
   font-weight: 800;
   margin-bottom: 8px;
+  transition: color 0.3s ease;
 }
 
 .partner-category {
@@ -270,6 +274,7 @@
   padding: 4px 9px;
   font-size: 10px;
   font-weight: 600;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 .partner-category.purple {
@@ -280,6 +285,24 @@
 .partner-category.orange {
   background: #ffebd7;
   color: #ad682a;
+}
+
+.placement-partner-card:hover .placement-partner-logo {
+  color: #ffffff !important;
+}
+
+.placement-partner-card:hover h3 {
+  color: #e7c6ff;
+}
+
+.placement-partner-card:hover .partner-category.purple {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.placement-partner-card:hover .partner-category.orange {
+  background: rgba(255, 188, 66, 0.22);
+  color: #ffd480;
 }
 
 
@@ -303,11 +326,13 @@
   border: 1px solid #eeeaf0;
   border-radius: 12px;
   overflow: hidden;
-  transition: 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .placement-alumni-card:hover {
-  box-shadow: 0 12px 24px rgba(36, 10, 45, 0.09);
+  background: #400b50;
+  border-color: #400b50;
+  box-shadow: 0 14px 28px rgba(36, 10, 45, 0.22);
 }
 
 .alumni-image {
@@ -340,6 +365,12 @@
   color: #27112f;
   font-size: 10px;
   font-weight: 800;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.placement-alumni-card:hover .alumni-salary {
+  background: #f5a000;
+  color: #ffffff;
 }
 
 .alumni-content {
@@ -351,6 +382,7 @@
   font-weight: 800;
   color: #24102d;
   margin-bottom: 3px;
+  transition: color 0.3s ease;
 }
 
 .alumni-role {
@@ -359,12 +391,14 @@
   font-weight: 700;
   color: #7433ad;
   margin-bottom: 4px;
+  transition: color 0.3s ease;
 }
 
 .alumni-company {
   font-size: 10px;
   color: #79717c;
   margin-bottom: 10px;
+  transition: color 0.3s ease;
 }
 
 .alumni-quote {
@@ -374,6 +408,24 @@
   font-size: 10px;
   font-style: italic;
   line-height: 1.6;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.placement-alumni-card:hover .alumni-content h3 {
+  color: #ffffff;
+}
+
+.placement-alumni-card:hover .alumni-role {
+  color: #ffbc42;
+}
+
+.placement-alumni-card:hover .alumni-company {
+  color: #dfd0e8;
+}
+
+.placement-alumni-card:hover .alumni-quote {
+  border-top-color: rgba(255, 255, 255, 0.18);
+  color: #e9d9f2;
 }
 
 
@@ -394,15 +446,17 @@
 }
 
 .placement-step-card {
+  background: #ffffff;
   border: 1px solid #eeeaf0;
   border-radius: 12px;
   padding: 17px 14px;
   min-height: 120px;
-  transition: 0.3s ease;
+  cursor: pointer;
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, color 0.28s ease;
 }
 
 .placement-step-card:hover {
-  box-shadow: 0 9px 20px rgba(36, 10, 45, 0.07);
+  box-shadow: 0 12px 26px rgba(48, 10, 72, 0.18);
 }
 
 .step-number {
@@ -414,6 +468,7 @@
   font-weight: 800;
   border-radius: 7px;
   margin-bottom: 10px;
+  transition: background 0.28s ease, color 0.28s ease;
 }
 
 .step-purple .step-number {
@@ -431,34 +486,100 @@
   background: #ffe5c9;
 }
 
-.step-dark {
-  background: #400b50;
-  border-color: #400b50;
-  color: #ffffff;
-}
-
 .step-dark .step-number {
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  color: #400b50;
+  background: #f1eaf7;
 }
 
 .placement-step-card h3 {
   font-size: 13px;
   margin-bottom: 5px;
   font-weight: 800;
+  transition: color 0.28s ease;
 }
 
 .placement-step-card p {
   font-size: 10px;
   line-height: 1.65;
   color: #77717c;
+  transition: color 0.28s ease;
 }
 
-.step-dark h3 {
+/* HOVER COLOR CHANGE FOR EACH PATHWAY CARD */
+
+.step-purple:hover {
+  background: #400b50;
+  border-color: #400b50;
   color: #ffffff;
 }
 
-.step-dark p {
+.step-purple:hover .step-number {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.step-purple:hover h3 {
+  color: #ffffff;
+}
+
+.step-purple:hover p {
+  color: #e2d3e8;
+}
+
+.step-lavender:hover {
+  background: #5e22a6;
+  border-color: #5e22a6;
+  color: #ffffff;
+}
+
+.step-lavender:hover .step-number {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.step-lavender:hover h3 {
+  color: #ffffff;
+}
+
+.step-lavender:hover p {
+  color: #eadcf8;
+}
+
+.step-orange:hover {
+  background: linear-gradient(135deg, #e58300, #f5a000);
+  border-color: #e58300;
+  color: #ffffff;
+}
+
+.step-orange:hover .step-number {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.step-orange:hover h3 {
+  color: #ffffff;
+}
+
+.step-orange:hover p {
+  color: #fff5e3;
+}
+
+.step-dark:hover {
+  background: #400b50;
+  border-color: #400b50;
+  color: #ffffff;
+}
+
+.step-dark:hover .step-number {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.step-dark:hover h3 {
+  color: #ffffff;
+}
+
+.step-dark:hover p {
   color: #e2d3e8;
 }
 

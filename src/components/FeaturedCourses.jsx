@@ -1,11 +1,10 @@
+import { Link } from "react-router-dom";
 import {
   Star,
   Clock,
   MapPin,
   Wallet,
-  Layers,
   Users,
-  CalendarDays,
   Award,
   Monitor,
   BadgeCheck,
@@ -14,11 +13,13 @@ import {
   Network,
 } from "lucide-react";
 
-import { Img, Reveal, go } from "./shared";
+import { Img, Reveal } from "./shared";
+import { useLeadModal } from "./LeadModal";
 import "../styles/FeaturedCourses.css";
 
 const courses = [
   {
+    slug: "hr-management",
     img: "hrm.png",
     rating: "4.9",
     reviews: "420+",
@@ -31,6 +32,7 @@ const courses = [
     ],
   },
   {
+    slug: "indian-uae-payroll-management",
     img: "payroll.jpg",
     rating: "4.9",
     reviews: "380+",
@@ -43,6 +45,7 @@ const courses = [
     ],
   },
   {
+    slug: "gcc-accounting",
     img: "accounting.jpg",
     rating: "4.8",
     reviews: "510+",
@@ -55,6 +58,7 @@ const courses = [
     ],
   },
   {
+    slug: "gcc-pharmacy-licensing",
     img: "pharmacy.jpg",
     rating: "4.95",
     reviews: "290+",
@@ -76,48 +80,29 @@ const trustItems = [
 ];
 
 export default function FeaturedCourses() {
+  const { openDemo } = useLeadModal();
+
   return (
     <section className="courses" id="courses">
-
       <div className="container courses-container">
-
-        {/* SECTION HEADING */}
-
         <Reveal className="courses-heading">
-
           <h2>
             Featured <span>Courses</span>
           </h2>
 
           <p>
-            Career-oriented programmes built around practical skills,
-            industry internships,
+            Career-oriented programmes built around practical skills, industry
+            internships,
             <br className="desktop-break" />
             and international placement pathways.
           </p>
-
         </Reveal>
 
-        {/* COURSE CARDS */}
-
         <div className="course-grid">
-
           {courses.map((course, index) => (
-
-            <Reveal
-              key={course.title}
-              delay={index * 0.1}
-              className="course"
-            >
-
-              {/* COURSE IMAGE */}
-
+            <Reveal key={course.title} delay={index * 0.1} className="course">
               <div className="c-img">
-
-                <Img
-                  src={`/images/${course.img}`}
-                  alt={course.title}
-                />
+                <Img src={`/images/${course.img}`} alt={course.title} />
 
                 <div className="course-image-overlay"></div>
 
@@ -126,25 +111,16 @@ export default function FeaturedCourses() {
                   <strong>{course.rating}</strong>
                   <span>({course.reviews})</span>
                 </div>
-
               </div>
 
-              {/* COURSE CONTENT */}
-
               <div className="c-body">
-
-                <small className="course-category">
-                  {course.category}
-                </small>
+                <small className="course-category">{course.category}</small>
 
                 <h3>{course.title}</h3>
 
                 <ul className="course-info">
-
                   {course.info.map((item) => {
-
                     const Icon = item.icon;
-
                     return (
                       <li
                         key={item.text}
@@ -155,30 +131,29 @@ export default function FeaturedCourses() {
                       </li>
                     );
                   })}
-
                 </ul>
 
-                <button
+                <Link
                   className="course-details-btn"
-                  onClick={() => go("contact")}
+                  to={`/courses/${course.slug}`}
                 >
                   Details
+                </Link>
+
+                <button
+                  type="button"
+                  className="course-demo-link"
+                  onClick={() => openDemo(course.title)}
+                >
+                  Book a Demo
                 </button>
-
               </div>
-
             </Reveal>
-
           ))}
-
         </div>
 
-        {/* TRUST FEATURES */}
-
         <Reveal className="trust">
-
           {trustItems.map((item) => (
-
             <div className="trust-item" key={item}>
               <CheckCircle2
                 size={15}
@@ -188,13 +163,9 @@ export default function FeaturedCourses() {
               />
               <span>{item}</span>
             </div>
-
           ))}
-
         </Reveal>
-
       </div>
-
     </section>
   );
 }

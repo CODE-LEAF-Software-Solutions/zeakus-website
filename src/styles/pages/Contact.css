@@ -21,8 +21,8 @@
 ======================================== */
 
 .contact-hero {
-  padding: 75px 0 65px;
-  background: #ffffff;
+  padding: clamp(32px, 5vh, 56px) 0 clamp(32px, 5vh, 52px);
+  background: #faf7fd;
 }
 
 .contact-hero-grid {
@@ -48,7 +48,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #8034c7;
+  background: #752ec2;
 }
 
 .contact-hero-content h1 {
@@ -57,18 +57,18 @@
   line-height: 1.12;
   letter-spacing: -2px;
   margin: 15px 0 12px;
-  color: #210b2d;
+  color: #20092a;
 }
 
 .contact-hero-content h1 span {
-  color: #6024a1;
+  color: #752ec2;
 }
 
 .contact-hero-content > p {
   max-width: 440px;
   font-size: 15px;
-  line-height: 1.75;
-  color: #68636b;
+  line-height: 1.7;
+  color: #66616c;
   margin-bottom: 17px;
 }
 
@@ -147,7 +147,8 @@
 
 .contact-hero-image {
   position: relative;
-  height: 295px;
+  height: auto;
+  aspect-ratio: 16 / 10;
   border-radius: 17px;
   overflow: hidden;
   box-shadow: 0 8px 18px rgba(30, 12, 42, 0.12);
@@ -283,11 +284,17 @@
   border: 1px solid #eee9f1;
   padding: 20px 18px;
   border-radius: 13px;
-  transition: 0.3s ease;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 .campus-card:hover {
-  box-shadow: 0 12px 30px rgba(50, 15, 65, 0.07);
+  background: #400b50;
+  border-color: #400b50;
+  box-shadow: 0 14px 30px rgba(45, 10, 60, 0.22);
   transform: translateY(-3px);
 }
 
@@ -304,6 +311,7 @@
   border-radius: 20px;
   font-size: 11px;
   font-weight: 700;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 .campus-card-icon {
@@ -314,12 +322,14 @@
   display: grid;
   place-items: center;
   border-radius: 7px;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 .campus-card h3 {
   font-size: 18px;
   margin: 5px 0 12px;
   color: #26112e;
+  transition: color 0.3s ease;
 }
 
 .campus-info {
@@ -330,6 +340,7 @@
   font-size: 12px;
   color: #77717c;
   line-height: 1.5;
+  transition: color 0.3s ease;
 }
 
 .campus-info svg {
@@ -338,18 +349,21 @@
   color: #7534b7;
   flex-shrink: 0;
   margin-top: 1px;
+  transition: color 0.3s ease;
 }
 
 .campus-info small {
   color: #56505a;
   font-size: 11px;
   white-space: nowrap;
+  transition: color 0.3s ease;
 }
 
 .campus-card-divider {
   height: 1px;
   background: #eeeaf0;
   margin: 17px 0 13px;
+  transition: background 0.3s ease;
 }
 
 .campus-card-actions {
@@ -375,6 +389,46 @@
 .campus-card-actions a:hover {
   background: #e5d5f4;
   color: #6827a0;
+}
+
+.campus-card:hover .campus-tag {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffbc42;
+}
+
+.campus-card:hover .campus-card-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.campus-card:hover h3 {
+  color: #ffffff;
+}
+
+.campus-card:hover .campus-info {
+  color: #dfd0e8;
+}
+
+.campus-card:hover .campus-info svg {
+  color: #ffbc42;
+}
+
+.campus-card:hover .campus-info small {
+  color: #cbb6d9;
+}
+
+.campus-card:hover .campus-card-divider {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.campus-card:hover .campus-card-actions a {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.campus-card:hover .campus-card-actions a:hover {
+  background: #f5a000;
+  color: #ffffff;
 }
 
 
@@ -530,11 +584,13 @@
   border-radius: 10px;
   padding: 17px 15px 13px;
   background: #ffffff;
-  transition: box-shadow 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .helpline-card:hover {
-  box-shadow: 0 12px 25px rgba(36, 10, 46, 0.08);
+  background: #400b50;
+  border-color: #400b50;
+  box-shadow: 0 14px 28px rgba(36, 10, 46, 0.22);
 }
 
 .helpline-icon {
@@ -546,12 +602,14 @@
   place-items: center;
   border-radius: 7px;
   margin-bottom: 11px;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 .helpline-card h3 {
   font-size: 14px;
   color: #291332;
   margin-bottom: 5px;
+  transition: color 0.3s ease;
 }
 
 .helpline-card > p {
@@ -559,6 +617,7 @@
   color: #77717b;
   line-height: 1.6;
   min-height: 32px;
+  transition: color 0.3s ease;
 }
 
 .helpline-card-bottom {
@@ -569,6 +628,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 5px;
+  transition: border-color 0.3s ease;
 }
 
 .helpline-card-bottom a {
@@ -579,6 +639,7 @@
   font-size: 11px;
   font-weight: 600;
   color: #32173e;
+  transition: color 0.3s ease;
 }
 
 .helpline-card-bottom a:last-child {
@@ -587,6 +648,35 @@
 
 .helpline-card-bottom a:hover {
   color: #e98728;
+}
+
+.helpline-card:hover .helpline-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffbc42;
+}
+
+.helpline-card:hover h3 {
+  color: #ffffff;
+}
+
+.helpline-card:hover > p {
+  color: #dfd0e8;
+}
+
+.helpline-card:hover .helpline-card-bottom {
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+.helpline-card:hover .helpline-card-bottom a {
+  color: #ffffff;
+}
+
+.helpline-card:hover .helpline-card-bottom a:last-child {
+  color: #ffbc42;
+}
+
+.helpline-card:hover .helpline-card-bottom a:hover {
+  color: #ffd480;
 }
 
 

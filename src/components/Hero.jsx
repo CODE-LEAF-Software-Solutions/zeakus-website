@@ -1,13 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowRight,
-  Star,
-  ShieldCheck,
-  // GraduationCap,
-} from "lucide-react";
+import { ArrowRight, Star, ShieldCheck } from "lucide-react";
 
-import { Img, go } from "./shared";
+import { Img } from "./shared";
+import { useLeadModal } from "./LeadModal";
 import "../styles/Hero.css";
 
 const testimonials = [
@@ -98,13 +95,13 @@ const decorationImages = [
 ];
 
 export default function Hero() {
+  const { openDemo } = useLeadModal();
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
-  // Change testimonial automatically every 2 seconds
   useEffect(() => {
     const testimonialInterval = setInterval(() => {
-      setActiveTestimonial((previous) =>
-        (previous + 1) % testimonials.length
+      setActiveTestimonial(
+        (previous) => (previous + 1) % testimonials.length
       );
     }, 3000);
 
@@ -117,17 +114,15 @@ export default function Hero() {
     <section id="home" className="hero">
       <div className="container hero-container">
         <div className="hero-card">
-
-          {/* Background Decorations */}
           <div className="hero-decoration hero-decoration-one" />
           <div className="hero-decoration hero-decoration-two" />
 
           {/* LEFT CONTENT */}
           <motion.div
             className="hero-copy"
-            initial={{ opacity: 0, x: -45 }}
+            initial={{ opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1 }}
+            transition={{ duration: 0.55 }}
           >
             <div className="hero-label">
               <ShieldCheck size={13} />
@@ -141,26 +136,24 @@ export default function Hero() {
             </h1>
 
             <p>
-              Empowering individuals with industry-relevant skills,
-              expert guidance and practical learning experiences
-              to build successful careers.
+              Empowering individuals with industry-relevant skills, expert
+              guidance and practical learning experiences to build successful
+              careers.
             </p>
 
             {/* ACTION BUTTONS */}
             <div className="hero-btns">
-              <button
-                className="hero-primary-btn"
-                onClick={() => go("courses")}
-              >
+              <Link className="hero-primary-btn" to="/courses">
                 Explore Courses
                 <ArrowRight size={16} />
-              </button>
+              </Link>
 
               <button
+                type="button"
                 className="hero-secondary-btn"
-                onClick={() => go("contact")}
+                onClick={() => openDemo()}
               >
-                Get Started
+                Book a Demo
                 <ArrowRight size={15} />
               </button>
             </div>
@@ -177,28 +170,20 @@ export default function Hero() {
               <div className="hero-rating">
                 <div className="hero-stars">
                   {[1, 2, 3, 4, 5].map((item) => (
-                    <Star
-                      key={item}
-                      size={13}
-                      fill="currentColor"
-                    />
+                    <Star key={item} size={13} fill="currentColor" />
                   ))}
 
                   <strong>4.9/5</strong>
                   <small>(3.2k reviews)</small>
                 </div>
 
-                <p>
-                  Over 45,000+ graduates placed worldwide
-                </p>
+                <p>Over 45,000+ graduates placed worldwide</p>
               </div>
             </div>
           </motion.div>
 
           {/* RIGHT VISUAL */}
           <div className="hero-visual">
-
-            {/* CARTOON DECORATION IMAGES */}
             {decorationImages.map((decoration) => (
               <motion.div
                 key={decoration.className}
@@ -214,87 +199,60 @@ export default function Hero() {
                   ease: "easeInOut",
                 }}
               >
-                <img
-                  src={decoration.src}
-                  alt=""
-                  draggable="false"
-                />
+                <img src={decoration.src} alt="" draggable="false" />
               </motion.div>
             ))}
 
-            {/* EXTRA GRADUATION ICON */}
-            <motion.div
-              className="hero-icon icon-cap"
-              {...floatingAnimation}
-            >
-              {/* <GraduationCap size={42} /> */}
-            </motion.div>
+            <motion.div className="hero-icon icon-cap" {...floatingAnimation} />
 
             {/* FEMALE STUDENT */}
             <motion.div
               className="hero-img hero-female"
-              initial={{ opacity: 0, y: 50 }}
+              initial={{ opacity: 1, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 1.1,
-                delay: 0.3,
+                duration: 0.5,
                 ease: "easeOut",
               }}
             >
               <Img
                 src="/images/hero-student-1.png"
                 alt="Female graduate student"
+                eager
               />
             </motion.div>
 
             {/* MALE STUDENT */}
             <motion.div
               className="hero-img hero-male"
-              initial={{ opacity: 0, x: 50 }}
+              initial={{ opacity: 1, x: 14 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{
-                duration: 1.1,
-                delay: 0.5,
+                duration: 0.5,
                 ease: "easeOut",
               }}
             >
               <Img
                 src="/images/hero-student-2.png"
                 alt="Male graduate student"
+                eager
               />
             </motion.div>
 
             {/* AUTOMATIC TESTIMONIAL CARD */}
             <div className="hero-notification-wrapper">
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={activeTestimonial}
                   className="hero-notification"
-                  initial={{
-                    opacity: 0,
-                    y: 18,
-                    x: 15,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                    x: 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    y: -12,
-                    x: -10,
-                  }}
-                  transition={{
-                    duration: 0.55,
-                    ease: "easeInOut",
-                  }}
+                  initial={{ opacity: 0, y: 18, x: 15 }}
+                  animate={{ opacity: 1, y: 0, x: 0 }}
+                  exit={{ opacity: 0, y: -12, x: -10 }}
+                  transition={{ duration: 0.55, ease: "easeInOut" }}
                 >
                   <div
                     className="notification-avatar"
-                    style={{
-                      background: currentTestimonial.color,
-                    }}
+                    style={{ background: currentTestimonial.color }}
                   >
                     {currentTestimonial.initials}
                   </div>
@@ -307,10 +265,7 @@ export default function Hero() {
                       </div>
 
                       <div className="notification-rating">
-                        <Star
-                          size={12}
-                          fill="currentColor"
-                        />
+                        <Star size={12} fill="currentColor" />
                         {currentTestimonial.rating}
                       </div>
                     </div>
@@ -329,13 +284,10 @@ export default function Hero() {
               {testimonials.map((item, index) => (
                 <span
                   key={item.name}
-                  className={
-                    index === activeTestimonial ? "active" : ""
-                  }
+                  className={index === activeTestimonial ? "active" : ""}
                 />
               ))}
             </div>
-
           </div>
         </div>
       </div>

@@ -149,7 +149,7 @@ export default function Knowledge() {
             </span>
 
             <h3>
-              Hear From The Learners Of Z Institution
+              Hear From The Learners Of Zeakus Institution
             </h3>
 
             <p>

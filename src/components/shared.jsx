@@ -7,13 +7,20 @@ const ease = [0.22, 1, 0.36, 1];
 export function Reveal({ children, delay = 0, y = 24, className = "", as = "div", x = 0 }) {
   const Tag = motion[as];
   const reduce = useReducedMotion();
+  const nodeRef = useRef(null);
   return (
     <Tag
+      ref={nodeRef}
       className={className}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y, x }}
       whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0, x: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: reduce ? 0.2 : 0.65, delay: reduce ? 0 : delay, ease }}
+      onAnimationComplete={() => {
+        if (nodeRef.current) {
+          nodeRef.current.style.transform = "";
+        }
+      }}
     >
       {children}
     </Tag>
@@ -21,11 +28,11 @@ export function Reveal({ children, delay = 0, y = 24, className = "", as = "div"
 }
 
 /* Image with graceful fallback while you add the real files to /public/images. */
-export function Img({ src, alt, className = "" }) {
+export function Img({ src, alt, className = "", eager = false }) {
   const [failed, setFailed] = useState(false);
   return (
     <div className={`img-wrap ${className}`}>
-      {!failed && <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />}
+      {!failed && <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} onError={() => setFailed(true)} />}
       {failed && <span className="img-fallback">{alt}</span>}
     </div>
   );

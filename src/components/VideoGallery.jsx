@@ -1,14 +1,17 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Play,
   Video,
   ThumbsUp,
   ArrowRight,
   CirclePlay,
+  Instagram,
 } from "lucide-react";
 
 import { Img, Reveal } from "./shared";
 import VideoModal from "./VideoModal";
+import { SITE } from "../data/siteData";
 import "../styles/VideoGallery.css";
 
 const videos = [
@@ -30,7 +33,7 @@ const videos = [
   },
   {
     tag: "CAMPUS LIFE & CULTURAL FEST",
-    title: "Z Institution Vibes!",
+    title: "Zeakus Institution Vibes!",
     sub: "Ripples annual fest, acoustic jams, hackathons & leadership meetups",
     img: "video-3.jpg",
     src: "/videos/vibes.mp4",
@@ -47,10 +50,8 @@ export default function VideoGallery() {
   return (
     <section className="gallery" id="media">
       <div className="container g-grid">
-
         {/* LEFT INFORMATION CARD */}
         <Reveal className="g-copy">
-
           <span className="g-label">
             <CirclePlay size={14} />
             CAMPUS LIFE
@@ -62,19 +63,26 @@ export default function VideoGallery() {
             <span>About</span>
           </h2>
 
-          <div className="g-chip">
-            Z Institution
-          </div>
+          <div className="g-chip">Zeakus Institution</div>
 
           <p>
-            Watch our exclusive student conversations,
-            campus fest highlights, and industry podcast
-            episodes.
+            Watch our exclusive student conversations, campus fest highlights,
+            and industry podcast episodes.
           </p>
 
-          <a href="#placements" className="g-link">
+          <Link to="/gallery" className="g-link">
             Explore Media Hub
             <ArrowRight size={16} />
+          </Link>
+
+          <a
+            href={SITE.instagram}
+            target="_blank"
+            rel="noreferrer"
+            className="g-insta-btn"
+          >
+            <Instagram size={16} />
+            Visit Instagram
           </a>
 
           <div className="g-count">
@@ -85,39 +93,29 @@ export default function VideoGallery() {
             <strong>30+ Video Stories</strong>
             <small>Updated Weekly</small>
           </div>
-
         </Reveal>
 
         {/* RIGHT VIDEO GRID */}
         <div className="g-videos">
-
           {videos.map((v, i) => (
             <Reveal
               key={v.title}
               delay={i * 0.12}
               className={`gv ${v.wide ? "wide" : ""}`}
             >
-
               <button
+                type="button"
                 className="gv-btn"
                 onClick={() => setVideo(v)}
                 aria-label={`Play ${v.title}`}
               >
-
-                <Img
-                  src={`/images/${v.img}`}
-                  alt={v.title}
-                />
+                <Img src={`/images/${v.img}`} alt={v.title} />
 
                 <span className="gv-shade" />
 
-                <span className="gv-tag">
-                  {v.tag}
-                </span>
+                <span className="gv-tag">{v.tag}</span>
 
-                <span className="gv-dur">
-                  {v.dur}
-                </span>
+                <span className="gv-dur">{v.dur}</span>
 
                 <span className="gv-play">
                   <Play size={19} fill="currentColor" />
@@ -138,21 +136,13 @@ export default function VideoGallery() {
                     </span>
                   </span>
                 )}
-
               </button>
-
             </Reveal>
           ))}
-
         </div>
-
       </div>
 
-      <VideoModal
-        video={video}
-        onClose={() => setVideo(null)}
-      />
-
+      <VideoModal video={video} onClose={() => setVideo(null)} />
     </section>
   );
 }

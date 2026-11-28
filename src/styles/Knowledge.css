@@ -402,6 +402,12 @@
 
   box-shadow: 0 3px 5px rgba(30, 8, 40, 0.12);
   isolation: isolate;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.kv:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(30, 8, 40, 0.22);
 }
 
 .kv .img-wrap {

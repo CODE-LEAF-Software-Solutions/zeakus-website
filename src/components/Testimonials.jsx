@@ -1,69 +1,124 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowLeft, ArrowRight, Play } from "lucide-react";
 
 import { Img, Reveal } from "./shared";
+import VideoModal from "./VideoModal";
 import "../styles/Testimonials.css";
 
 const testimonials = [
   {
-    name: "Mohammed Shanil N",
-    role: "Accountant | Al Ahsan Trading Ajman",
-    image: "achiever-1.jpg",
-    quote:
-      "Taking this course was the best decision ever! It gave me all the skills I needed, and I was so excited to land a job in the UAE right after finishing. This experience has been amazing, and I'm so thankful for all the support and guidance along the way! Thank you team.",
+    name: "Arya S Mohan",
+    role: "Online Indian Payroll Course",
+    tag: "Success Story",
+    poster: "/images/arya-payroll-poster.jpg",
+    src: "/videos/arya-payroll.mp4",
   },
   {
-    name: "Hakeem K",
-    role: "Financial Analyst | Gulf Contracting",
-    image: "achiever-2.jpg",
-    quote:
-      "I had an incredible experience at Z Institution. The practical syllabus and computerized lab training gave me deep real-world confidence. Grateful to my mentors and the corporate placement team!",
+    name: "Sinu",
+    role: "Placed as HR Intern · HRM",
+    tag: "Success Story",
+    poster: "/images/sinu-hrm-poster.jpg",
+    src: "/videos/sinu-hrm.mp4",
   },
   {
-    name: "Aswathy P",
-    role: "HR Executive | Dubai",
-    image: "achiever-3.jpg",
-    quote:
-      "The HRM programme combined theory with live projects. My internship converted into a full-time offer within weeks of completing the course.",
-  },
-  {
-    name: "Dr. Nimisha R",
-    role: "Pharmacist | Abu Dhabi",
-    image: "achiever-1.jpg",
-    quote:
-      "The licensing preparation was structured, focused and exam-oriented. I cleared the GCC exam on my first attempt.",
+    name: "Sabna",
+    role: "Placed as HR Intern · HRM",
+    tag: "Success Story",
+    poster: "/images/sabna-hrm-poster.jpg",
+    src: "/videos/sabna-hrm.mp4",
   },
 ];
 
+const loopItems = [...testimonials, ...testimonials];
+
 export default function Testimonials() {
-  const [index, setIndex] = useState(0);
+  const [activeVideo, setActiveVideo] = useState(null);
+  const sectionRef = useRef(null);
+  const trackRef = useRef(null);
+  const floatScrollRef = useRef(0);
+  const isPausedRef = useRef(false);
+  const pauseUntilRef = useRef(0);
 
-  const visibleTestimonials = [
-    testimonials[index],
-    testimonials[(index + 1) % testimonials.length],
-  ];
+  const reduce = useReducedMotion();
+  const inView = useInView(sectionRef, { amount: 0.15 });
 
-  const changeSlide = (direction) => {
-    setIndex(
-      (previous) =>
-        (previous + direction + testimonials.length) %
-        testimonials.length
-    );
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const parallaxY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [20, -20]);
+
+  const getLoopWidth = () => {
+    const track = trackRef.current;
+    if (!track || track.children.length <= testimonials.length) return 0;
+    const first = track.children[0];
+    const secondSet = track.children[testimonials.length];
+    return secondSet.offsetLeft - first.offsetLeft;
+  };
+
+  useEffect(() => {
+    if (reduce || !inView || activeVideo) return;
+    const track = trackRef.current;
+    if (!track) return;
+
+    floatScrollRef.current = track.scrollLeft;
+    let rafId;
+    let lastTime = performance.now();
+
+    const step = (now) => {
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+
+      if (!isPausedRef.current && now > pauseUntilRef.current) {
+        const loopWidth = getLoopWidth();
+        if (loopWidth > 0) {
+          floatScrollRef.current += 0.55 * (dt / 16.67);
+          if (floatScrollRef.current >= loopWidth) {
+            floatScrollRef.current -= loopWidth;
+          }
+          track.scrollLeft = floatScrollRef.current;
+        }
+      } else {
+        floatScrollRef.current = track.scrollLeft;
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [reduce, inView, activeVideo]);
+
+  const scrollTrack = (dir) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.children[0];
+    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 14;
+    const stepSize = (card ? card.offsetWidth : 200) + gap;
+    const loopWidth = getLoopWidth();
+
+    pauseUntilRef.current = performance.now() + 1600;
+
+    if (dir < 0 && loopWidth > 0 && track.scrollLeft < stepSize) {
+      track.scrollLeft += loopWidth;
+      floatScrollRef.current = track.scrollLeft;
+    } else if (dir > 0 && loopWidth > 0 && track.scrollLeft >= loopWidth) {
+      track.scrollLeft -= loopWidth;
+      floatScrollRef.current = track.scrollLeft;
+    }
+
+    track.scrollBy({
+      left: dir * stepSize,
+      behavior: reduce ? "auto" : "smooth",
+    });
   };
 
   return (
-    <section className="voices" id="placements">
-
+    <section className="voices" id="placements" ref={sectionRef}>
       <div className="container voices-in">
-
-        {/* LEFT HEADING */}
-
         <Reveal className="v-head">
-
-          <span className="voices-tag">
-            HEAR FROM THE
-          </span>
+          <span className="voices-tag">HEAR FROM THE</span>
 
           <h2>
             Voices of
@@ -73,104 +128,105 @@ export default function Testimonials() {
 
           <p>
             Inspiring Stories Of Individuals Who Have
-            <strong> Overcome Challenges</strong> And Achieved
-            Extraordinary <span>Success.</span>
+            <strong> Overcome Challenges</strong> And Achieved Extraordinary{" "}
+            <span>Success.</span>
           </p>
 
-          {/* SLIDER CONTROLS */}
-
           <div className="voices-controls">
-
             <button
+              type="button"
               className="round"
-              onClick={() => changeSlide(-1)}
-              aria-label="Previous testimonial"
+              onClick={() => scrollTrack(-1)}
+              aria-label="Scroll left through videos"
             >
               <ArrowLeft size={17} />
             </button>
 
             <button
+              type="button"
               className="round dark"
-              onClick={() => changeSlide(1)}
-              aria-label="Next testimonial"
+              onClick={() => scrollTrack(1)}
+              aria-label="Scroll right through videos"
             >
               <ArrowRight size={17} />
             </button>
-
           </div>
-
         </Reveal>
 
-        {/* TESTIMONIAL CARDS */}
-
-        <div className="v-cards">
-
-          <AnimatePresence mode="popLayout">
-
-            {visibleTestimonials.map((person, cardIndex) => (
-
-              <motion.article
-                key={person.name}
-                className={`vcard ${cardIndex === 0 ? "dark" : ""}`}
-                initial={{
-                  opacity: 0,
-                  x: 25,
-                }}
-                animate={{
-                  opacity: 1,
-                  x: 0,
-                }}
-                exit={{
-                  opacity: 0,
-                  x: -25,
-                }}
-                transition={{
-                  duration: 0.35,
-                }}
-              >
-
-                {/* STUDENT IMAGE */}
-
-                <div className="v-image-box">
-                  <Img
-                    src={`/images/${person.image}`}
-                    alt={person.name}
-                    className="v-photo"
-                  />
-                </div>
-
-                {/* TESTIMONIAL CONTENT */}
-
-                <div className="v-content">
-
-                  <Quote className="v-quote-icon" size={22} />
-
-                  <p className="v-text">
-                    {person.quote}
-                  </p>
-
-                  <div className="v-line"></div>
-
-                  <div className="v-author">
-                    <h4>
-                      – {person.name}
-                    </h4>
-
-                    <span>{person.role}</span>
-                  </div>
-
-                </div>
-
-              </motion.article>
-
-            ))}
-
-          </AnimatePresence>
-
-        </div>
-
+        <Reveal delay={0.12} className="v-videos-wrap">
+          <motion.div
+            className="v-videos-shell"
+            style={{ y: parallaxY }}
+            onMouseEnter={() => {
+              isPausedRef.current = true;
+            }}
+            onMouseLeave={() => {
+              isPausedRef.current = false;
+            }}
+            onFocusCapture={() => {
+              isPausedRef.current = true;
+            }}
+            onBlurCapture={() => {
+              isPausedRef.current = false;
+            }}
+          >
+            <div
+              className="v-cards v-videos v-videos-track"
+              ref={trackRef}
+              onScroll={() => {
+                if (trackRef.current) {
+                  floatScrollRef.current = trackRef.current.scrollLeft;
+                }
+              }}
+              onWheel={() => {
+                pauseUntilRef.current = performance.now() + 1800;
+              }}
+              onTouchStart={() => {
+                pauseUntilRef.current = performance.now() + 2200;
+              }}
+            >
+              {loopItems.map((person, idx) => (
+                <article
+                  key={`${person.src}-${idx}`}
+                  className="vvideo"
+                  aria-hidden={idx >= testimonials.length ? true : undefined}
+                >
+                  <button
+                    type="button"
+                    className="vvideo-btn"
+                    tabIndex={idx >= testimonials.length ? -1 : 0}
+                    onClick={() =>
+                      setActiveVideo({
+                        ...person,
+                        title: `${person.name} – ${person.role}`,
+                        portrait: true,
+                      })
+                    }
+                    aria-label={`Play video: ${person.name}`}
+                  >
+                    <Img
+                      src={person.poster}
+                      alt={`${person.name}, ${person.role}`}
+                      className="vvideo-img"
+                    />
+                    <span className="vvideo-shade" />
+                    <span className="vvideo-tag">{person.tag}</span>
+                    <span className="vvideo-play">
+                      <Play size={20} fill="currentColor" />
+                    </span>
+                    <span className="vvideo-txt">
+                      <strong>{person.name}</strong>
+                      <small>{person.role}</small>
+                    </span>
+                  </button>
+                </article>
+              ))}
+            </div>
+          </motion.div>
+        </Reveal>
       </div>
 
+      <VideoModal video={activeVideo} onClose={() => setActiveVideo(null)} />
     </section>
   );
 }

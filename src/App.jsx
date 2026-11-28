@@ -1,8 +1,12 @@
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { MessageCircle } from "lucide-react";
 
 import ScrollToTop from "./components/ScrollToTop";
 import { ScrollProgress, PageTransition } from "./components/shared";
+import { LeadModalProvider } from "./components/LeadModal";
+import AdmissionsPopup from "./components/AdmissionsPopup";
+import { SITE } from "./data/siteData";
 
 import Header from "./components/Header";
 import Hero from "./components/Hero";
@@ -18,8 +22,16 @@ import Footer from "./components/Footer";
 
 import About from "./pages/About";
 import Courses from "./pages/Courses";
+import CourseDetail from "./pages/CourseDetail";
 import Placements from "./pages/Placements";
+import Gallery from "./pages/Gallery";
+import Blogs from "./pages/Blogs";
+import BlogDetail from "./pages/BlogDetail";
+import Hire from "./pages/Hire";
+import Careers from "./pages/Careers";
+import Policy from "./pages/Policy";
 import Contact from "./pages/Contact";
+import NotFound from "./pages/NotFound";
 
 function Home() {
   return (
@@ -45,8 +57,18 @@ function AnimatedRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/courses" element={<Courses />} />
+        <Route path="/courses/:slug" element={<CourseDetail />} />
         <Route path="/placements" element={<Placements />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/blogs" element={<Blogs />} />
+        <Route path="/blogs/:slug" element={<BlogDetail />} />
+        <Route path="/hire" element={<Hire />} />
+        <Route path="/careers" element={<Careers />} />
+        <Route path="/privacy" element={<Policy kind="privacy" />} />
+        <Route path="/terms" element={<Policy kind="terms" />} />
+        <Route path="/refund-policy" element={<Policy kind="refund-policy" />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </PageTransition>
   );
@@ -57,14 +79,27 @@ export default function App() {
     <BrowserRouter>
       <ScrollToTop />
       <MotionConfig reducedMotion="user">
-        <ScrollProgress />
-        <Header />
+        <LeadModalProvider>
+          <ScrollProgress />
+          <AdmissionsPopup />
+          <Header />
 
-        <main>
-          <AnimatedRoutes />
-        </main>
+          <main>
+            <AnimatedRoutes />
+          </main>
 
-        <Footer />
+          <Footer />
+
+          <a
+            className="wa-float"
+            href={`https://wa.me/${SITE.whatsapp}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Chat on WhatsApp"
+          >
+            <MessageCircle size={24} />
+          </a>
+        </LeadModalProvider>
       </MotionConfig>
     </BrowserRouter>
   );

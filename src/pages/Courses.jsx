@@ -1,6 +1,8 @@
 
 import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
+import { useLeadModal } from "../components/LeadModal";
 import {
   ShieldCheck,
   Monitor,
@@ -15,7 +17,6 @@ import {
   Plane,
   Users,
   ArrowRight,
-  Download,
   MessageCircle,
   CalendarCheck,
   CheckCircle2,
@@ -149,7 +150,16 @@ function Reveal({ children, className = "", delay = 0 }) {
   );
 }
 
+const COURSE_SLUGS = [
+  "hr-management",
+  "indian-uae-payroll-management",
+  "gcc-accounting",
+  "gcc-pharmacy-licensing",
+];
+
 function CourseCard({ course, index }) {
+  const { openDemo } = useLeadModal();
+
   return (
     <Reveal className="course-card-wrap" delay={index * 0.08}>
       <motion.article
@@ -211,6 +221,22 @@ function CourseCard({ course, index }) {
             {course.tags.map((tag) => (
               <span key={tag}>{tag}</span>
             ))}
+          </div>
+
+          <div className="course-actions">
+            <Link
+              to={`/courses/${COURSE_SLUGS[course.id - 1]}`}
+              className="course-act primary"
+            >
+              View Details
+            </Link>
+            <button
+              type="button"
+              className="course-act"
+              onClick={() => openDemo(course.title)}
+            >
+              Book a Demo
+            </button>
           </div>
         </div>
       </motion.article>
@@ -362,7 +388,7 @@ export default function Courses() {
         <div className="courses-container">
           <Reveal>
             <div className="employer-heading">
-              <span>THE Z INSTITUTION STANDARD</span>
+              <span>THE ZEAKUS INSTITUTION STANDARD</span>
               <h2>
                 Why Leading Employers Hire Our
                 <br />
@@ -442,16 +468,6 @@ export default function Courses() {
             WhatsApp Admissions
           </a>
         </div>
-
-        <a
-          className="course-prospectus"
-          href="/files/placement-report.pdf"
-          download
-        >
-          <Download size={12} />
-          Download Prospectus (PDF)
-        </a>
-
       </div>
     </div>
   </Reveal>

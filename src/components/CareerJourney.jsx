@@ -10,6 +10,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+import { Link } from "react-router-dom";
 import { Reveal, Counter, go } from "./shared";
 import "../styles/CareerJourney.css";
 
@@ -42,7 +43,7 @@ export default function CareerJourney() {
         <Reveal className="career-copy">
 
           <span className="career-tag">
-            Welcome to Zeakus, Z Institution
+            Welcome to Zeakus Institution
           </span>
 
           <h2>
@@ -137,10 +138,10 @@ export default function CareerJourney() {
               </span>
             </div>
 
-            <a href="#placements" className="gallery-link">
+            <Link to="/gallery" className="gallery-link">
               View Gallery
               <ExternalLink size={12} />
-            </a>
+            </Link>
 
           </div>
 
