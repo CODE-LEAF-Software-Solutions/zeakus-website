@@ -878,6 +878,40 @@
   font-weight: 700;
 }
 
+.zca-pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.zca-pw-wrap input {
+  padding-right: 40px !important;
+}
+
+.zca-pw-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.zca-pw-eye:hover {
+  color: var(--purple);
+  background: #f3ecfa;
+}
+
 .zca-back {
   text-align: center;
   color: var(--purple-bright);

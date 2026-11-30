@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import {
   adminApiRequest,
   createLocalAdminAccount,
@@ -37,6 +38,30 @@ function Notice({ kind = "info", children, onClose }) {
           ×
         </button>
       )}
+    </div>
+  );
+}
+
+function PasswordInput({ value, onChange, autoComplete, required = true }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="zca-pw-wrap">
+      <input
+        type={show ? "text" : "password"}
+        value={value}
+        onChange={onChange}
+        autoComplete={autoComplete}
+        required={required}
+      />
+      <button
+        type="button"
+        className="zca-pw-eye"
+        onClick={() => setShow((v) => !v)}
+        aria-label={show ? "Hide password" : "Show password"}
+        title={show ? "Hide password" : "Show password"}
+      >
+        {show ? <EyeOff size={17} /> : <Eye size={17} />}
+      </button>
     </div>
   );
 }
@@ -1222,21 +1247,19 @@ function AccountPanel() {
           </div>
         )}
         <div className="zca-field">
-          <label>New Password (min 6 characters)</label>
-          <input
-            type="password"
+          <label>New Password (min 8 characters)</label>
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            required
+            autoComplete="new-password"
           />
         </div>
         <div className="zca-field">
           <label>Confirm Password</label>
-          <input
-            type="password"
+          <PasswordInput
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            required
+            autoComplete="new-password"
           />
         </div>
         <div className="zca-form-actions">
@@ -1997,23 +2020,19 @@ function LoginScreen({ onLoggedIn }) {
         </label>
         <label>
           Password
-          <input
-            type="password"
+          <PasswordInput
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={needsSetup ? "new-password" : "current-password"}
-            required
           />
         </label>
         {needsSetup && (
           <label>
             Confirm Password
-            <input
-              type="password"
+            <PasswordInput
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               autoComplete="new-password"
-              required
             />
           </label>
         )}
