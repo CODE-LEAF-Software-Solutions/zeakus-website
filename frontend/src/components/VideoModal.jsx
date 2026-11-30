@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 
@@ -20,7 +21,7 @@ export default function VideoModal({ video, onClose }) {
     };
   }, [video, onClose]);
 
-  return (
+  const content = (
     <AnimatePresence>
       {video && (
         <motion.div
@@ -68,4 +69,8 @@ export default function VideoModal({ video, onClose }) {
       )}
     </AnimatePresence>
   );
+
+  return typeof document !== "undefined"
+    ? createPortal(content, document.body)
+    : content;
 }

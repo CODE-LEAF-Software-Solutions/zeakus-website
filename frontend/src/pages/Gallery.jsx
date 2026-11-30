@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Camera,
   ChevronLeft,
@@ -181,62 +182,67 @@ export default function Gallery() {
         </div>
       </section>
 
-      {lightboxIndex !== null && filteredItems[lightboxIndex] && (
-        <div
-          className="xp-lb"
-          role="dialog"
-          aria-modal="true"
-          aria-label={filteredItems[lightboxIndex].title}
-          onClick={() => setLightboxIndex(null)}
-        >
-          <button
-            type="button"
-            className="xp-lb-x"
-            aria-label="Close"
-            onClick={() => setLightboxIndex(null)}
-          >
-            <X size={20} />
-          </button>
+      {lightboxIndex !== null &&
+        filteredItems[lightboxIndex] &&
+        (typeof document !== "undefined"
+          ? createPortal(
+              <div
+                className="xp-lb"
+                role="dialog"
+                aria-modal="true"
+                aria-label={filteredItems[lightboxIndex].title}
+                onClick={() => setLightboxIndex(null)}
+              >
+                <button
+                  type="button"
+                  className="xp-lb-x"
+                  aria-label="Close"
+                  onClick={() => setLightboxIndex(null)}
+                >
+                  <X size={20} />
+                </button>
 
-          <button
-            type="button"
-            className="xp-lb-n prev"
-            aria-label="Previous"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxIndex(
-                (lightboxIndex - 1 + filteredItems.length) %
-                  filteredItems.length
-              );
-            }}
-          >
-            <ChevronLeft size={22} />
-          </button>
+                <button
+                  type="button"
+                  className="xp-lb-n prev"
+                  aria-label="Previous"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex(
+                      (lightboxIndex - 1 + filteredItems.length) %
+                        filteredItems.length
+                    );
+                  }}
+                >
+                  <ChevronLeft size={22} />
+                </button>
 
-          <img
-            src={resolveMedia(filteredItems[lightboxIndex].img, "/images/classroom.png")}
-            alt={filteredItems[lightboxIndex].title}
-            onClick={(e) => e.stopPropagation()}
-          />
+                <img
+                  src={resolveMedia(filteredItems[lightboxIndex].img, "/images/classroom.png")}
+                  alt={filteredItems[lightboxIndex].title}
+                  onClick={(e) => e.stopPropagation()}
+                />
 
-          <button
-            type="button"
-            className="xp-lb-n next"
-            aria-label="Next"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxIndex((lightboxIndex + 1) % filteredItems.length);
-            }}
-          >
-            <ChevronRight size={22} />
-          </button>
+                <button
+                  type="button"
+                  className="xp-lb-n next"
+                  aria-label="Next"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightboxIndex((lightboxIndex + 1) % filteredItems.length);
+                  }}
+                >
+                  <ChevronRight size={22} />
+                </button>
 
-          <p>
-            {filteredItems[lightboxIndex].title} ·{" "}
-            {filteredItems[lightboxIndex].cat}
-          </p>
-        </div>
-      )}
+                <p>
+                  {filteredItems[lightboxIndex].title} ·{" "}
+                  {filteredItems[lightboxIndex].cat}
+                </p>
+              </div>,
+              document.body
+            )
+          : null)}
     </div>
   );
 }
