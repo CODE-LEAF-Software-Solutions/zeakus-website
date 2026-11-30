@@ -1,0 +1,223 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  BriefcaseBusiness,
+  Clock,
+  Search,
+  TrendingUp,
+} from "lucide-react";
+
+import { Img, Reveal } from "../components/shared";
+import { usePageMeta } from "../components/ExtraLayout";
+import { getRouteMeta } from "../data/seo";
+import { useLeadModal } from "../components/LeadModal";
+import { useCms } from "../lib/cms";
+import T from "../components/T";
+import "../styles/pages/GalleryBlogs.css";
+
+const PER_PAGE = 6;
+const formatDate = (d) =>
+  new Date(d).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+export function BlogCard({ post, index = 0 }) {
+  const { resolveMedia } = useCms();
+  const imgSrc = resolveMedia(post.img, "/images/hrm.png");
+
+  return (
+    <Reveal delay={index * 0.06}>
+      <article className="gb-blog-card">
+        <Link to={`/blogs/${post.slug}`} className="gb-blog-img">
+          <Img src={imgSrc} alt={post.title} />
+        </Link>
+        <div className="gb-blog-body">
+          <span className="gb-blog-tag">{post.cat}</span>
+          <h3>
+            <Link to={`/blogs/${post.slug}`}>{post.title}</Link>
+          </h3>
+          <p>{post.excerpt}</p>
+          <div className="gb-blog-meta">
+            <span>{formatDate(post.date)}</span>
+            <span>
+              <Clock size={12} /> {post.read}
+            </span>
+          </div>
+          <Link className="gb-blog-link" to={`/blogs/${post.slug}`}>
+            Read article <ArrowRight size={14} />
+          </Link>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
+export default function Blogs() {
+  const { openEnquiry } = useLeadModal();
+  const { getList, getSlot } = useCms();
+  const BLOGS = getList("blogs");
+  const heroSlot = getSlot("blogs.hero_image", "/images/about-labs.png", {
+    eyebrow: "KNOWLEDGE CENTRE",
+    title: "Industry Roadmaps & Insights",
+  });
+  const [query, setQuery] = useState("");
+  const [cat, setCat] = useState("All");
+  const [page, setPage] = useState(1);
+
+  usePageMeta(getRouteMeta("/blogs"));
+
+  const categories = ["All", ...new Set(BLOGS.map((b) => b.cat))];
+  const filtered = useMemo(
+    () =>
+      BLOGS.filter(
+        (b) =>
+          (cat === "All" || b.cat === cat) &&
+          (b.title + b.excerpt).toLowerCase().includes(query.toLowerCase())
+      ),
+    [BLOGS, query, cat]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const paged = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  return (
+    <div className="gb-page">
+      {/* HERO SECTION */}
+      <section className="gb-hero">
+        <div className="gb-hero-glow gb-glow-one" />
+        <div className="gb-hero-glow gb-glow-two" />
+
+        <div className="gb-container gb-hero-grid">
+          <div className="gb-hero-copy">
+            <h1>
+              Blog &amp; <span>Articles</span>
+            </h1>
+
+            <p>
+              <T
+                k="blogs.hero.desc"
+                d="Career guidance, statutory updates, and practical insights for HR, payroll, GCC accounting, and pharmacy licensing learners across India and the Gulf."
+              />
+            </p>
+
+            <div className="gb-highlights">
+              <div>
+                <BookOpen />
+                <span>Career Guides</span>
+              </div>
+              <i />
+              <div>
+                <TrendingUp />
+                <span>GCC Compliance</span>
+              </div>
+              <i />
+              <div>
+                <BriefcaseBusiness />
+                <span>Payroll &amp; HR</span>
+              </div>
+              <i />
+              <div>
+                <Award />
+                <span>Exam Strategies</span>
+              </div>
+            </div>
+
+            <div className="gb-hero-buttons">
+              <button
+                type="button"
+                className="gb-btn-primary"
+                onClick={() => openEnquiry()}
+              >
+                Enquire Now
+              </button>
+
+              <Link className="gb-btn-outline" to="/courses">
+                Explore Courses
+              </Link>
+            </div>
+          </div>
+
+          <div className="gb-hero-image-card">
+            <img
+              src={heroSlot.src}
+              alt="Practical ERP and career guidance resources at ZEAKUS"
+            />
+            <div className="gb-hero-image-caption">
+              <div>
+                <span>{heroSlot.eyebrow}</span>
+                <strong>{heroSlot.title}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FILTER & ARTICLES GRID */}
+      <section className="gb-list-section">
+        <div className="gb-container">
+          <div className="gb-toolbar">
+            <div className="gb-filters" role="tablist">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={c === cat ? "active" : ""}
+                  onClick={() => {
+                    setCat(c);
+                    setPage(1);
+                  }}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            <label className="gb-search">
+              <Search size={15} />
+              <input
+                type="search"
+                placeholder="Search articles..."
+                aria-label="Search articles"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </label>
+          </div>
+
+          {paged.length ? (
+            <div className="gb-blog-grid">
+              {paged.map((b, i) => (
+                <BlogCard key={b.slug} post={b} index={i} />
+              ))}
+            </div>
+          ) : (
+            <p className="xp-empty">No articles match your search.</p>
+          )}
+
+          {totalPages > 1 && (
+            <div className="xp-pager">
+              {Array.from({ length: totalPages }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={page === i + 1 ? "on" : ""}
+                  onClick={() => setPage(i + 1)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

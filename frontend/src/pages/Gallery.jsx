@@ -1,0 +1,242 @@
+import { useEffect, useState } from "react";
+import {
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  Instagram,
+  Monitor,
+  Users,
+  X,
+} from "lucide-react";
+
+import { Img, Reveal } from "../components/shared";
+import { usePageMeta } from "../components/ExtraLayout";
+import { getRouteMeta } from "../data/seo";
+import { useLeadModal } from "../components/LeadModal";
+import { useCms } from "../lib/cms";
+import T from "../components/T";
+import "../styles/pages/GalleryBlogs.css";
+
+export default function Gallery() {
+  const { openDemo } = useLeadModal();
+  const { getList, getSlot, resolveMedia, siteInfo } = useCms();
+  const GALLERY_ITEMS = getList("gallery");
+  const heroSlot = getSlot("gallery.hero_image", "/images/classroom.png", {
+    eyebrow: "LIFE AT ZEAKUS",
+    title: "Kaloor Smart Campus, Kochi",
+  });
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+
+  usePageMeta(getRouteMeta("/gallery"));
+
+  const categories = ["All", ...new Set(GALLERY_ITEMS.map((item) => item.cat))];
+  const filteredItems = GALLERY_ITEMS.filter(
+    (item) => activeCategory === "All" || item.cat === activeCategory
+  );
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const handleKey = (e) => {
+      if (e.key === "Escape") setLightboxIndex(null);
+      if (e.key === "ArrowRight") {
+        setLightboxIndex((i) => (i + 1) % filteredItems.length);
+      }
+      if (e.key === "ArrowLeft") {
+        setLightboxIndex(
+          (i) => (i - 1 + filteredItems.length) % filteredItems.length
+        );
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      document.body.style.overflow = "";
+    };
+  }, [lightboxIndex, filteredItems.length]);
+
+  return (
+    <div className="gb-page">
+      {/* HERO SECTION */}
+      <section className="gb-hero">
+        <div className="gb-hero-glow gb-glow-one" />
+        <div className="gb-hero-glow gb-glow-two" />
+
+        <div className="gb-container gb-hero-grid">
+          <div className="gb-hero-copy">
+            <h1>
+              Campus <span>Gallery</span>
+            </h1>
+
+            <p>
+              <T
+                k="gallery.hero.desc"
+                d="Explore classroom workshops, live ERP lab sessions, cultural events, and everyday student moments across our Kaloor, Kochi campus."
+              />
+            </p>
+
+            <div className="gb-highlights">
+              <div>
+                <Camera />
+                <span>Classroom Moments</span>
+              </div>
+              <i />
+              <div>
+                <Monitor />
+                <span>Simulated ERP Labs</span>
+              </div>
+              <i />
+              <div>
+                <Users />
+                <span>Student Workshops</span>
+              </div>
+              <i />
+              <div>
+                <GraduationCap />
+                <span>Graduations</span>
+              </div>
+            </div>
+
+            <div className="gb-hero-buttons">
+              <button
+                type="button"
+                className="gb-btn-primary"
+                onClick={() => openDemo()}
+              >
+                Book a Demo Class
+              </button>
+
+              <a
+                href={siteInfo.instagram}
+                target="_blank"
+                rel="noreferrer"
+                className="gb-btn-outline"
+              >
+                <Instagram size={15} />
+                Visit Instagram
+              </a>
+            </div>
+          </div>
+
+          <div className="gb-hero-image-card">
+            <img
+              src={heroSlot.src}
+              alt="ZEAKUS Institution classroom training session"
+            />
+            <div className="gb-hero-image-caption">
+              <div>
+                <span>{heroSlot.eyebrow}</span>
+                <strong>{heroSlot.title}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FILTER & GALLERY GRID */}
+      <section className="gb-list-section">
+        <div className="gb-container">
+          <div className="gb-toolbar centered">
+            <div className="gb-filters">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={cat === activeCategory ? "active" : ""}
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    setLightboxIndex(null);
+                  }}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="gb-gallery-grid">
+            {filteredItems.map((item, idx) => {
+              const imgSrc = resolveMedia(item.img, "/images/classroom.png");
+              return (
+                <Reveal key={item.id || item.title} delay={idx * 0.05}>
+                  <button
+                    type="button"
+                    className="gb-gal-card"
+                    style={{ width: "100%" }}
+                    onClick={() => setLightboxIndex(idx)}
+                    aria-label={`Open ${item.title}`}
+                  >
+                    <Img src={imgSrc} alt={item.title} />
+                    <span>
+                      {item.title}
+                      <small>{item.cat}</small>
+                    </span>
+                  </button>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {lightboxIndex !== null && filteredItems[lightboxIndex] && (
+        <div
+          className="xp-lb"
+          role="dialog"
+          aria-modal="true"
+          aria-label={filteredItems[lightboxIndex].title}
+          onClick={() => setLightboxIndex(null)}
+        >
+          <button
+            type="button"
+            className="xp-lb-x"
+            aria-label="Close"
+            onClick={() => setLightboxIndex(null)}
+          >
+            <X size={20} />
+          </button>
+
+          <button
+            type="button"
+            className="xp-lb-n prev"
+            aria-label="Previous"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIndex(
+                (lightboxIndex - 1 + filteredItems.length) %
+                  filteredItems.length
+              );
+            }}
+          >
+            <ChevronLeft size={22} />
+          </button>
+
+          <img
+            src={resolveMedia(filteredItems[lightboxIndex].img, "/images/classroom.png")}
+            alt={filteredItems[lightboxIndex].title}
+            onClick={(e) => e.stopPropagation()}
+          />
+
+          <button
+            type="button"
+            className="xp-lb-n next"
+            aria-label="Next"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIndex((lightboxIndex + 1) % filteredItems.length);
+            }}
+          >
+            <ChevronRight size={22} />
+          </button>
+
+          <p>
+            {filteredItems[lightboxIndex].title} ·{" "}
+            {filteredItems[lightboxIndex].cat}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

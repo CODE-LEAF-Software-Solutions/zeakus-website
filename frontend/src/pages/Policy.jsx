@@ -1,0 +1,34 @@
+import { AlertCircle } from "lucide-react";
+
+import { POLICIES, SITE } from "../data/siteData";
+import { PageHero, Section, usePageMeta } from "../components/ExtraLayout";
+import { getRouteMeta, NOT_FOUND_META } from "../data/seo";
+import NotFound from "./NotFound";
+
+export default function Policy({ kind }) {
+  const policy = POLICIES[kind];
+
+  usePageMeta(policy ? getRouteMeta(`/${kind}`) : NOT_FOUND_META);
+
+  if (!policy) return <NotFound />;
+
+  return (
+    <div className="xp-page">
+      <PageHero crumbs={[{ label: policy.title }]} title={policy.title} />
+      <Section>
+        <div className="xp-policy">
+          <div className="xp-note warn">
+            <AlertCircle size={18} />
+            <p>{policy.note}</p>
+          </div>
+          {policy.sections.map(([title, text]) => (
+            <div key={title}>
+              <h2>{title}</h2>
+              <p>{text.replace("{email}", SITE.email)}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+    </div>
+  );
+}

@@ -1,0 +1,144 @@
+import { Link } from "react-router-dom";
+import {
+  Star,
+  Clock,
+  MapPin,
+  Wallet,
+  Users,
+  Award,
+  Monitor,
+  BadgeCheck,
+  CheckCircle2,
+  BriefcaseBusiness,
+  Network,
+} from "lucide-react";
+
+import { Img, Reveal } from "./shared";
+import { useLeadModal } from "./LeadModal";
+import { useCms } from "../lib/cms";
+import T from "./T";
+import "../styles/FeaturedCourses.css";
+
+const iconsList = [
+  [Clock, MapPin, Wallet],
+  [Clock, Monitor, BadgeCheck],
+  [Clock, Users, BriefcaseBusiness],
+  [Clock, Network, Award],
+];
+
+const trustItems = [
+  "100% Placement Aid",
+  "Industry-Expert Faculty",
+  "Live Project Work",
+  "Global Certifications",
+];
+
+export default function FeaturedCourses() {
+  const { openDemo } = useLeadModal();
+  const { getList, resolveMedia } = useCms();
+  const courses = getList("courses").slice(0, 4);
+
+  return (
+    <section className="courses" id="courses">
+      <div className="container courses-container">
+        <Reveal className="courses-heading">
+          <h2>
+            <T k="home.courses.title" d="Featured Courses" />
+          </h2>
+
+          <p>
+            <T
+              k="home.courses.sub"
+              d="Career-oriented programmes built around practical skills, industry internships, and international placement pathways."
+            />
+          </p>
+        </Reveal>
+
+        <div className="course-grid">
+          {courses.map((course, index) => {
+            const ic = iconsList[index % iconsList.length];
+            const infoRows = [
+              { icon: ic[0], text: course.cardDuration || course.duration },
+              { icon: ic[1], text: course.cardMode || course.mode },
+              {
+                icon: ic[2],
+                text: course.cardCertificate || "Career Support Included",
+                bold: true,
+              },
+            ];
+            const imageSrc = resolveMedia(
+              course.homeImg || course.img,
+              `/images/${course.img}`
+            );
+
+            return (
+              <Reveal key={course.slug || course.title} delay={index * 0.1} className="course">
+                <div className="c-img">
+                  <Img src={imageSrc} alt={course.title} />
+
+                  <div className="course-image-overlay"></div>
+
+                  <div className="rate">
+                    <Star size={12} fill="currentColor" />
+                    <strong>{course.rating || "4.9"}</strong>
+                    <span>({course.reviews || "250+"})</span>
+                  </div>
+                </div>
+
+                <div className="c-body">
+                  <small className="course-category">PROFESSIONAL TRAINING IN</small>
+
+                  <h3>{course.title}</h3>
+
+                  <ul className="course-info">
+                    {infoRows.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <li
+                          key={item.text}
+                          className={item.bold ? "info-bold" : ""}
+                        >
+                          <Icon size={13} strokeWidth={2} />
+                          <span>{item.text}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  <Link
+                    className="course-details-btn"
+                    to={`/courses/${course.slug}`}
+                  >
+                    Details
+                  </Link>
+
+                  <button
+                    type="button"
+                    className="course-demo-link"
+                    onClick={() => openDemo(course.title)}
+                  >
+                    Book a Demo
+                  </button>
+                </div>
+              </Reveal>
+            );
+          })}
+        </div>
+
+        <Reveal className="trust">
+          {trustItems.map((item) => (
+            <div className="trust-item" key={item}>
+              <CheckCircle2
+                size={15}
+                fill="#009d70"
+                color="#009d70"
+                stroke="white"
+              />
+              <span>{item}</span>
+            </div>
+          ))}
+        </Reveal>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,372 @@
+
+import React from "react";
+import { motion } from "framer-motion";
+import {
+  CalendarDays,
+  TrendingUp,
+  Plane,
+  Network,
+  Handshake,
+  ArrowRight,
+  ChevronRight,
+  GraduationCap,
+  BriefcaseBusiness,
+  Users,
+  Building2,
+  CheckCircle2,
+} from "lucide-react";
+
+import { CountUp } from "../components/shared";
+import { useCms, useSlotImage } from "../lib/cms";
+import { getRouteMeta } from "../data/seo";
+import { usePageMeta } from "../lib/usePageMeta";
+import T from "../components/T";
+import "../styles/pages/Placements.css";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 35 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, ease: "easeOut" },
+  },
+};
+
+const stagger = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.12 },
+  },
+};
+
+const stats = [
+  {
+    label: "Salary Hike",
+    value: "+165%",
+    description: "Average compensation leap post-graduation",
+    icon: TrendingUp,
+  },
+  {
+    label: "Gulf Mobility",
+    value: "42%",
+    description: "Graduates relocated to UAE, Saudi & Qatar",
+    icon: Plane,
+  },
+  {
+    label: "Multi-Offers",
+    value: "3.8",
+    description: "Average offers received per qualified candidate",
+    icon: Network,
+  },
+  {
+    label: "Direct MoUs",
+    value: "100%",
+    description: "Verified institutional placement covenants",
+    icon: Handshake,
+  },
+];
+
+export default function Placements() {
+  usePageMeta(getRouteMeta("/placements"));
+  const { getList, resolveMedia, siteInfo } = useCms();
+  const partners = getList("partners");
+  const achievers = getList("alumni");
+  const steps = getList("pathwaySteps");
+  const heroImage = useSlotImage("placements.hero_image", "/images/placement-hero.png");
+
+  return (
+    <div className="placements-page">
+
+      {/* HERO SECTION */}
+
+      <section className="placement-hero">
+        <div className="placement-hero-content">
+          <span className="placement-eyebrow">
+            <T k="placements.hero.eyebrow" d="CAREER SUCCESS STARTS HERE" />
+          </span>
+
+          <h1>
+            <T k="placements.hero.title1" d="Where Careers" />{" "}
+            <span>
+              <T k="placements.hero.title2" d="Take Off." />
+            </span>
+          </h1>
+
+          <p>
+            <T
+              k="placements.hero.sub"
+              d="Fast-tracking careers across India and the GCC in accounting, healthcare, and enterprise management."
+            />
+          </p>
+
+          <div className="placement-hero-actions">
+            <a href="/contact#admission-form" className="placement-primary-btn">
+              <CalendarDays size={14} />
+              <T k="placements.hero.cta" d="Talk to Career Advisor" />
+            </a>
+          </div>
+        </div>
+
+        <motion.div
+          className="placement-hero-image"
+          initial={{ opacity: 1, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+        >
+          <img
+            src={heroImage}
+            alt="Zeakus Institution graduates celebrating their career achievements"
+          />
+        </motion.div>
+      </section>
+
+
+      {/* CAREER IMPACT */}
+
+      <section className="placement-impact">
+        <div className="placement-container">
+
+          <motion.div
+            className="placement-section-heading"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeUp}
+          >
+            <span>PROVEN OUTCOMES</span>
+            <h2>Career Impact at a Glance</h2>
+          </motion.div>
+
+          <motion.div
+            className="placement-stats-grid"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={stagger}
+          >
+            {stats.map((stat) => {
+              const Icon = stat.icon;
+
+              return (
+                <motion.div
+                  className="placement-stat-card"
+                  key={stat.label}
+                  variants={fadeUp}
+                  whileHover={{ y: -6 }}
+                >
+                  <div className="placement-stat-top">
+                    <span>{stat.label}</span>
+                    <Icon size={16} />
+                  </div>
+
+                  <h3><CountUp value={stat.value} /></h3>
+                  <p>{stat.description}</p>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+
+        </div>
+      </section>
+
+
+      {/* HIRING PARTNERS */}
+
+      <section className="placement-partners">
+        <div className="placement-container">
+
+          <motion.div
+            className="placement-section-heading"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeUp}
+          >
+            <span>RECRUITMENT NETWORK</span>
+            <h2>Our Trusted Hiring Partners</h2>
+          </motion.div>
+
+          <motion.div
+            className="placement-partners-grid"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={stagger}
+          >
+            {partners.map((partner) => (
+              <motion.div
+                className="placement-partner-card"
+                key={partner.name}
+                variants={fadeUp}
+                whileHover={{ y: -5, scale: 1.02 }}
+              >
+                <div
+                  className="placement-partner-logo"
+                  style={{ color: partner.color }}
+                >
+                  {partner.logo}
+                </div>
+
+                <h3>{partner.name}</h3>
+
+                <span className={`partner-category ${partner.type}`}>
+                  {partner.description}
+                </span>
+              </motion.div>
+            ))}
+          </motion.div>
+
+        </div>
+      </section>
+
+
+      {/* ALUMNI SPOTLIGHT */}
+
+      <section className="placement-alumni">
+        <div className="placement-container">
+
+          <motion.div
+            className="placement-section-heading"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeUp}
+          >
+            <span>ALUMNI SPOTLIGHT</span>
+            <h2>Placed Achievers</h2>
+          </motion.div>
+
+          <motion.div
+            className="placement-alumni-grid"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
+            variants={stagger}
+          >
+            {achievers.map((person) => (
+              <motion.article
+                className="placement-alumni-card"
+                key={person.id || person.name}
+                variants={fadeUp}
+                whileHover={{ y: -6 }}
+              >
+                <div className="alumni-image">
+                  <img
+                    src={resolveMedia(person.image, "/images/achiever-1.png")}
+                    alt={person.name}
+                  />
+
+                  <span className="alumni-salary">
+                    {person.salary}
+                  </span>
+                </div>
+
+                <div className="alumni-content">
+                  <h3>{person.name}</h3>
+                  <span className="alumni-role">{person.role}</span>
+                  <p className="alumni-company">{person.company}</p>
+
+                  <div className="alumni-quote">
+                    "{person.quote}"
+                  </div>
+                </div>
+              </motion.article>
+            ))}
+          </motion.div>
+
+        </div>
+      </section>
+
+
+      {/* CAREER PATHWAY */}
+
+      <section className="placement-pathway">
+        <div className="placement-container">
+
+          <motion.div
+            className="placement-section-heading"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeUp}
+          >
+            <span>
+              <T k="placements.pathway.eyebrow" d="SIMPLE PROCESS" />
+            </span>
+            <h2>
+              <T k="placements.pathway.heading" d="4-Step Career Pathway" />
+            </h2>
+          </motion.div>
+
+          <motion.div
+            className="placement-steps-grid"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={stagger}
+          >
+            {steps.map((step) => (
+              <motion.div
+                key={step.id || step.number}
+                className={`placement-step-card step-${step.color || "purple"}`}
+                variants={fadeUp}
+                whileHover={{ y: -5 }}
+              >
+                <span className="step-number">
+                  {step.number}
+                </span>
+
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+
+
+          {/* EMPLOYER CTA */}
+
+          <motion.div
+            className="placement-employer-cta"
+            initial={{ opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+          >
+            <span>
+              <T k="placements.employer.eyebrow" d="EMPLOYER NETWORK" />
+            </span>
+
+            <h2>
+              <T k="placements.employer.heading" d="Looking for Job-Ready Talent?" />
+            </h2>
+
+            <p>
+              <T
+                k="placements.employer.desc"
+                d="Connect directly with pre-screened graduates in Accounting, Healthcare, HR, and Supply Chain."
+              />
+            </p>
+
+            <div className="placement-cta-actions">
+              <a
+                href={`mailto:${siteInfo.email}?subject=Hiring%20from%20Zeakus%20Institution`}
+                className="placement-hire-btn"
+              >
+                Hire from Zeakus Institution
+              </a>
+
+              <a
+                href="/contact#admission-form"
+                className="placement-student-btn"
+              >
+                Apply as Student
+              </a>
+            </div>
+          </motion.div>
+
+        </div>
+      </section>
+
+    </div>
+  );
+}

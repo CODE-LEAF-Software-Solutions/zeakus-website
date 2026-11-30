@@ -1,0 +1,13 @@
+{
+  "name": "ZEAKUS Institution",
+  "short_name": "ZEAKUS",
+  "description": "Career training in HR, payroll, GCC accounting and pharmacy licensing, Kochi.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#40094f",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

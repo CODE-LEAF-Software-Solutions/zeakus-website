@@ -1,0 +1,2147 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  adminApiRequest,
+  createLocalAdminAccount,
+  hasBackendApi,
+  hasLocalAdminAccount,
+  isAdminAuthenticated,
+  loginAdmin,
+  logoutAdmin,
+  useCms,
+} from "../lib/cms";
+import { SLOT_MANIFEST, TEXT_MANIFEST } from "../lib/cmsManifest";
+import "../styles/AdminPage.css";
+
+/* ====================================================================
+   Zeakus Institution — Custom Website Admin (/admin)
+   Controls text, images/videos, structured lists, contact info, logos,
+   and lead submissions across all website pages.
+   ==================================================================== */
+
+const ADMIN_BUILD = "Zeakus CMS 1.0";
+const MAX_IMAGE_MB = 12;
+const MAX_VIDEO_MB = 80;
+
+/* ------------------------------ helpers ------------------------------ */
+
+function Notice({ kind = "info", children, onClose }) {
+  if (!children) return null;
+  return (
+    <div
+      className={`zca-notice ${kind}`}
+      role={kind === "error" ? "alert" : "status"}
+    >
+      <span>{children}</span>
+      {onClose && (
+        <button type="button" onClick={onClose} aria-label="Dismiss">
+          ×
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Thumb({ src, kind }) {
+  if (!src) {
+    return (
+      <div className="zca-thumb empty">{kind === "video" ? "▶" : "—"}</div>
+    );
+  }
+  if (kind === "video") {
+    return (
+      <video
+        className="zca-thumb"
+        src={`${src}#t=0.1`}
+        muted
+        preload="metadata"
+      />
+    );
+  }
+  return <img className="zca-thumb" src={src} alt="" />;
+}
+
+/* ------------------------------ media upload field ------------------------------ */
+
+function FileField({
+  field,
+  currentUrl,
+  file,
+  cleared,
+  urlInput,
+  fallback,
+  required,
+  onPick,
+  onUrlChange,
+  onClear,
+}) {
+  const isVideo = field.type === "video";
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
+
+  const shown = preview || (!cleared ? urlInput || currentUrl : null);
+  const original = !shown && fallback ? fallback : null;
+  const media = shown || original;
+
+  return (
+    <div className="zca-file">
+      {media ? (
+        isVideo ? (
+          <video src={media} controls preload="metadata" />
+        ) : (
+          <img src={media} alt="" />
+        )
+      ) : (
+        <div className="zca-file-empty">
+          No {isVideo ? "video" : "image"} selected
+        </div>
+      )}
+
+      {original && (
+        <small className="zca-file-note">
+          Original design — shown on the website until you upload or link a
+          replacement.
+        </small>
+      )}
+
+      <div className="zca-file-actions">
+        <label className="zca-btn ghost">
+          {shown ? "Replace file" : "Upload file"}
+          <input
+            type="file"
+            accept={
+              isVideo ? "video/mp4,video/webm,video/quicktime" : "image/*"
+            }
+            required={required && !shown}
+            hidden
+            onChange={(e) => {
+              const picked = e.target.files?.[0];
+              if (!picked) return;
+              const limit = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
+              if (picked.size > limit * 1024 * 1024) {
+                window.alert(
+                  `That file is larger than ${limit} MB. Please choose a smaller one.`
+                );
+                e.target.value = "";
+                return;
+              }
+              onPick(picked);
+            }}
+          />
+        </label>
+
+        {(shown || currentUrl) && !required && (
+          <button
+            type="button"
+            className="zca-btn ghost danger"
+            onClick={onClear}
+          >
+            Reset / Remove
+          </button>
+        )}
+      </div>
+
+      <input
+        type="text"
+        value={urlInput ?? ""}
+        onChange={(e) => onUrlChange(e.target.value)}
+        placeholder={
+          isVideo
+            ? "Or paste video path/URL (e.g. /videos/example.mp4)"
+            : "Or paste image path/URL (e.g. /images/hero.png)"
+        }
+      />
+    </div>
+  );
+}
+
+/* ------------------------------ serializing multi-line fields ------------------------------ */
+
+function serializeValue(val, field) {
+  if (val === undefined || val === null) return "";
+  if (field.kind === "csv" && Array.isArray(val)) return val.join(", ");
+  if (field.kind === "lines" && Array.isArray(val)) return val.join("\n");
+  if (field.kind === "paragraphs" && Array.isArray(val)) {
+    return val.join("\n\n");
+  }
+  if (field.kind === "pairs" && Array.isArray(val)) {
+    return val.map(([a, b]) => `${a} | ${b}`).join("\n");
+  }
+  return val;
+}
+
+function parseFieldValue(raw, field) {
+  if (field.type === "checkbox") return Boolean(raw);
+  if (field.type === "number") return Number(raw) || 0;
+  if (field.kind === "csv") {
+    return String(raw || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  if (field.kind === "lines") {
+    return String(raw || "")
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  if (field.kind === "paragraphs") {
+    return String(raw || "")
+      .split(/\r?\n\s*\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  if (field.kind === "pairs") {
+    return String(raw || "")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [title, ...rest] = line.split("|");
+        return [title.trim(), rest.join("|").trim()];
+      });
+  }
+  return String(raw ?? "");
+}
+
+/* ------------------------------ record form ------------------------------ */
+
+function RecordForm({
+  fields,
+  item,
+  defaults = {},
+  noun,
+  onSave,
+  onCancel,
+  saveLabel,
+  resolveMedia,
+}) {
+  const isNew = !item || !item.id;
+  const [values, setValues] = useState(() => {
+    const start = {};
+    fields.forEach((f) => {
+      if (f.type === "heading" || f.type === "image" || f.type === "video") {
+        return;
+      }
+      const source =
+        !isNew && item[f.name] !== undefined ? item[f.name] : defaults[f.name];
+      if (f.type === "checkbox") {
+        start[f.name] = Boolean(source);
+      } else if (f.type === "number") {
+        start[f.name] = source ?? 0;
+      } else {
+        start[f.name] = serializeValue(source, f);
+      }
+    });
+    return start;
+  });
+
+  const [files, setFiles] = useState({});
+  const [urlInputs, setUrlInputs] = useState(() => {
+    const start = {};
+    fields.forEach((f) => {
+      if ((f.type === "image" || f.type === "video") && !isNew && item[f.name]) {
+        const raw = item[f.name];
+        if (!String(raw).startsWith("idb:")) start[f.name] = raw;
+      }
+    });
+    return start;
+  });
+  const [cleared, setCleared] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const set = (name, value) => setValues((v) => ({ ...v, [name]: value }));
+
+  async function submit(e) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const nextRecord = {
+        ...(item || {}),
+        ...defaults,
+      };
+      const mediaUpdates = {};
+
+      fields.forEach((f) => {
+        if (f.type === "heading") return;
+        if (f.type === "image" || f.type === "video") {
+          if (files[f.name]) {
+            mediaUpdates[f.name] = { file: files[f.name] };
+          } else if (cleared[f.name]) {
+            mediaUpdates[f.name] = { cleared: true };
+            nextRecord[f.name] = "";
+          } else if (urlInputs[f.name]?.trim()) {
+            nextRecord[f.name] = urlInputs[f.name].trim();
+          }
+        } else {
+          nextRecord[f.name] = parseFieldValue(values[f.name], f);
+        }
+      });
+
+      await onSave(nextRecord, mediaUpdates);
+    } catch (err) {
+      setError(err.message || "Could not save item.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="zca-form" onSubmit={submit}>
+      <div className="zca-form-head">
+        <h3>{isNew ? `Add ${noun}` : `Edit ${noun}`}</h3>
+        {onCancel && (
+          <button type="button" className="zca-btn ghost" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+      <Notice kind="error" onClose={() => setError("")}>
+        {error}
+      </Notice>
+
+      <div className="zca-fields">
+        {fields.map((f, i) => {
+          if (f.type === "heading") {
+            return (
+              <h4 key={`h-${i}`} className="zca-group">
+                {f.label}
+              </h4>
+            );
+          }
+          const id = `zf-${f.name}`;
+          return (
+            <div
+              className={`zca-field ${f.type === "checkbox" ? "check" : ""}`}
+              key={f.name}
+            >
+              {f.type === "checkbox" ? (
+                <label htmlFor={id} className="zca-check">
+                  <input
+                    id={id}
+                    type="checkbox"
+                    checked={!!values[f.name]}
+                    onChange={(e) => set(f.name, e.target.checked)}
+                  />
+                  <span>{f.label}</span>
+                </label>
+              ) : (
+                <>
+                  <label htmlFor={id}>
+                    {f.label}
+                    {f.required && <em> *</em>}
+                  </label>
+                  {f.type === "textarea" ? (
+                    <textarea
+                      id={id}
+                      rows={f.rows || 3}
+                      value={values[f.name]}
+                      onChange={(e) => set(f.name, e.target.value)}
+                      required={f.required}
+                    />
+                  ) : f.type === "select" ? (
+                    <select
+                      id={id}
+                      value={values[f.name]}
+                      onChange={(e) => set(f.name, e.target.value)}
+                    >
+                      {f.options.map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : f.type === "image" || f.type === "video" ? (
+                    <FileField
+                      field={f}
+                      currentUrl={
+                        !isNew && item[f.name]
+                          ? resolveMedia(item[f.name], item[f.name])
+                          : ""
+                      }
+                      file={files[f.name]}
+                      cleared={cleared[f.name]}
+                      urlInput={urlInputs[f.name] ?? ""}
+                      fallback={f.fallback}
+                      required={f.required}
+                      onPick={(file) => {
+                        setFiles((s) => ({ ...s, [f.name]: file }));
+                        setCleared((s) => ({ ...s, [f.name]: false }));
+                        setUrlInputs((s) => ({ ...s, [f.name]: "" }));
+                      }}
+                      onUrlChange={(val) => {
+                        setUrlInputs((s) => ({ ...s, [f.name]: val }));
+                        setFiles((s) => ({ ...s, [f.name]: null }));
+                        setCleared((s) => ({ ...s, [f.name]: false }));
+                      }}
+                      onClear={() => {
+                        setFiles((s) => ({ ...s, [f.name]: null }));
+                        setUrlInputs((s) => ({ ...s, [f.name]: "" }));
+                        setCleared((s) => ({ ...s, [f.name]: true }));
+                      }}
+                    />
+                  ) : (
+                    <input
+                      id={id}
+                      type={
+                        f.type === "number"
+                          ? "number"
+                          : f.type === "url"
+                          ? "url"
+                          : "text"
+                      }
+                      min={f.type === "number" ? 0 : undefined}
+                      value={values[f.name]}
+                      onChange={(e) => set(f.name, e.target.value)}
+                      required={f.required}
+                    />
+                  )}
+                  {f.help && <small>{f.help}</small>}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="zca-form-actions">
+        <button className="zca-btn primary" type="submit" disabled={saving}>
+          {saving
+            ? "Saving…"
+            : saveLabel || (isNew ? `Add ${noun}` : "Save changes")}
+        </button>
+        {onCancel && (
+          <button type="button" className="zca-btn ghost" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+/* ------------------------------ list panel ------------------------------ */
+
+function ResourcePanel({
+  listKey,
+  noun,
+  nounPlural,
+  fields,
+  defaults,
+  renderMeta,
+  thumbField = "img",
+  thumbFallback = "",
+  intro,
+}) {
+  const {
+    rawState,
+    getList,
+    resolveMedia,
+    saveListItem,
+    deleteListItem,
+    resetList,
+  } = useCms();
+
+  const items = getList(listKey, true);
+  const isCustomized = Array.isArray(rawState.lists[listKey]);
+  const [editing, setEditing] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  if (editing) {
+    return (
+      <RecordForm
+        fields={fields}
+        item={editing === "new" ? null : editing}
+        defaults={defaults}
+        noun={noun}
+        resolveMedia={resolveMedia}
+        onCancel={() => setEditing(null)}
+        onSave={async (nextRecord, mediaUpdates) => {
+          await saveListItem(listKey, nextRecord, mediaUpdates);
+          setEditing(null);
+          setNotice(
+            `${noun[0].toUpperCase()}${noun.slice(1)} saved. The website is updated.`
+          );
+        }}
+      />
+    );
+  }
+
+  async function togglePublished(item) {
+    try {
+      await saveListItem(listKey, {
+        ...item,
+        is_published: item.is_published === false,
+      });
+      const label = item.title || item.name || item.shortTitle || noun;
+      setNotice(
+        item.is_published === false
+          ? `"${label}" is now published.`
+          : `"${label}" is now hidden from the website.`
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleDelete(item) {
+    const label = item.title || item.name || item.shortTitle || noun;
+    if (!window.confirm(`Delete "${label}"? This cannot be undone.`)) return;
+    try {
+      await deleteListItem(listKey, item.id);
+      setNotice(`Deleted "${label}".`);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="zca-panel">
+      {intro && <p className="zca-intro">{intro}</p>}
+      <Notice kind="error" onClose={() => setError("")}>
+        {error}
+      </Notice>
+      <Notice kind="success" onClose={() => setNotice("")}>
+        {notice}
+      </Notice>
+
+      <div className="zca-toolbar">
+        <button
+          type="button"
+          className="zca-btn primary"
+          onClick={() => setEditing("new")}
+        >
+          + Add {noun}
+        </button>
+
+        {isCustomized && (
+          <button
+            type="button"
+            className="zca-btn ghost danger"
+            onClick={() => {
+              if (
+                window.confirm(
+                  `Restore all ${nounPlural} to the original website defaults?`
+                )
+              ) {
+                resetList(listKey);
+                setNotice(`Restored original ${nounPlural}.`);
+              }
+            }}
+          >
+            Reset to defaults
+          </button>
+        )}
+      </div>
+
+      {items.length === 0 ? (
+        <p className="zca-empty">No {nounPlural} yet.</p>
+      ) : (
+        <ul className="zca-list">
+          {items.map((item) => {
+            const rawThumb = thumbField ? item[thumbField] : "";
+            const thumbSrc = rawThumb
+              ? resolveMedia(rawThumb, thumbFallback)
+              : "";
+            const label =
+              item.title ||
+              item.name ||
+              item.shortTitle ||
+              item.label ||
+              `${noun} #${item.id}`;
+            return (
+              <li
+                key={item.id}
+                className={item.is_published === false ? "hidden-item" : ""}
+              >
+                <Thumb
+                  src={thumbSrc}
+                  kind={thumbField === "src" ? "video" : "image"}
+                />
+                <div className="zca-list-main">
+                  <strong>{label}</strong>
+                  <span>{renderMeta ? renderMeta(item) : ""}</span>
+                </div>
+                <span
+                  className={`zca-pill ${
+                    item.is_published === false ? "off" : "on"
+                  }`}
+                >
+                  {item.is_published === false ? "Hidden" : "Published"}
+                </span>
+                <div className="zca-actions">
+                  <button
+                    type="button"
+                    className="zca-btn ghost"
+                    onClick={() => setEditing(item)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="zca-btn ghost"
+                    onClick={() => togglePublished(item)}
+                  >
+                    {item.is_published === false ? "Publish" : "Hide"}
+                  </button>
+                  <button
+                    type="button"
+                    className="zca-btn ghost danger"
+                    onClick={() => handleDelete(item)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------ image / media slots panel ------------------------------ */
+
+function SlotPanel({ groups, intro }) {
+  const { getSlot, saveSlot, resetSlot } = useCms();
+  const [editKey, setEditKey] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  const slots = SLOT_MANIFEST.filter((s) => groups.includes(s.group));
+
+  if (editKey) {
+    const slot = slots.find((s) => s.key === editKey);
+    const live = getSlot(slot.key, slot.defaultImage);
+    const formFields = [
+      {
+        name: "media",
+        label: "Photo",
+        type: "image",
+        fallback: slot.defaultImage,
+      },
+      ...(slot.fields.includes("eyebrow")
+        ? [{ name: "eyebrow", label: "Small label above title" }]
+        : []),
+      ...(slot.fields.includes("title")
+        ? [{ name: "title", label: "Caption Title" }]
+        : []),
+      ...(slot.fields.includes("body")
+        ? [{ name: "body", label: "Caption Subtitle" }]
+        : []),
+    ];
+
+    return (
+      <RecordForm
+        fields={formFields}
+        item={{
+          id: slot.key,
+          media: live.isCustom ? live.src : "",
+          title: live.title,
+          eyebrow: live.eyebrow,
+          body: live.body,
+        }}
+        noun={slot.label}
+        saveLabel="Save"
+        resolveMedia={(_, fb) => fb || live.src}
+        onCancel={() => setEditKey(null)}
+        onSave={async (nextRecord, mediaUpdates) => {
+          await saveSlot(slot.key, {
+            file: mediaUpdates.media?.file || null,
+            clearMedia: Boolean(mediaUpdates.media?.cleared),
+            mediaUrlInput: nextRecord.media || "",
+            title: nextRecord.title,
+            eyebrow: nextRecord.eyebrow,
+            body: nextRecord.body,
+          });
+          setEditKey(null);
+          setNotice(`"${slot.label}" updated on the website.`);
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="zca-panel">
+      {intro && <p className="zca-intro">{intro}</p>}
+      <Notice kind="error" onClose={() => setError("")}>
+        {error}
+      </Notice>
+      <Notice kind="success" onClose={() => setNotice("")}>
+        {notice}
+      </Notice>
+      <div className="zca-slots">
+        {slots.map((slot) => {
+          const live = getSlot(slot.key, slot.defaultImage);
+          return (
+            <article key={slot.key} className="zca-slot">
+              <Thumb src={live.src} />
+              <div className="zca-slot-body">
+                <strong>{slot.label}</strong>
+                <span>{slot.help}</span>
+                <span className={`zca-pill ${live.isCustom ? "on" : "off"}`}>
+                  {live.isCustom ? "Customised" : "Original design"}
+                </span>
+              </div>
+              <div className="zca-actions">
+                <button
+                  type="button"
+                  className="zca-btn ghost"
+                  onClick={() => setEditKey(slot.key)}
+                >
+                  {live.isCustom ? "Edit" : "Customise"}
+                </button>
+                {live.isCustom && (
+                  <button
+                    type="button"
+                    className="zca-btn ghost danger"
+                    onClick={async () => {
+                      if (
+                        window.confirm(
+                          `Reset "${slot.label}" back to the original design?`
+                        )
+                      ) {
+                        await resetSlot(slot.key);
+                        setNotice(`Reset "${slot.label}" to original design.`);
+                      }
+                    }}
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------ page text editor ------------------------------ */
+
+function TextPanel({ page, only = "all", intro }) {
+  const { rawState, updateTexts } = useCms();
+  const entries = useMemo(
+    () =>
+      TEXT_MANIFEST.filter(
+        (e) =>
+          e.page === page &&
+          (only === "settings" ? e.setting : only === "text" ? !e.setting : true)
+      ),
+    [page, only]
+  );
+
+  const [draft, setDraft] = useState({});
+  const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const liveValue = (e) => {
+    const val = rawState.texts[e.key];
+    return typeof val === "string" && val.trim() !== "" ? val : e.text;
+  };
+  const current = (e) =>
+    draft[e.key] !== undefined ? draft[e.key] : liveValue(e);
+  const isEdited = (e) => current(e).trim() !== e.text.trim();
+  const dirtyKeys = entries
+    .filter((e) => draft[e.key] !== undefined && draft[e.key] !== liveValue(e))
+    .map((e) => e.key);
+
+  const q = query.trim().toLowerCase();
+  const visible = entries.filter(
+    (e) =>
+      !q ||
+      (e.label || "").toLowerCase().includes(q) ||
+      current(e).toLowerCase().includes(q) ||
+      e.text.toLowerCase().includes(q)
+  );
+
+  const sections = [];
+  visible.forEach((e) => {
+    let group = sections.find((g) => g.name === e.section);
+    if (!group) sections.push((group = { name: e.section, items: [] }));
+    group.items.push(e);
+  });
+
+  function save() {
+    const updates = {};
+    dirtyKeys.forEach((key) => {
+      updates[key] = draft[key];
+    });
+    updateTexts(updates);
+    setDraft({});
+    setNotice(
+      `Saved ${dirtyKeys.length} change${dirtyKeys.length === 1 ? "" : "s"}. Website updated.`
+    );
+  }
+
+  return (
+    <div className="zca-panel">
+      {intro && <p className="zca-intro">{intro}</p>}
+      <Notice kind="success" onClose={() => setNotice("")}>
+        {notice}
+      </Notice>
+
+      <div className="zca-toolbar">
+        <input
+          className="zca-search"
+          type="search"
+          placeholder="Search headings, buttons, or labels…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <span className="zca-muted">{entries.length} editable fields</span>
+      </div>
+
+      {sections.length === 0 && (
+        <p className="zca-empty">No matching text fields found.</p>
+      )}
+
+      {sections.map((group) => (
+        <details
+          className="zca-textgroup"
+          key={group.name}
+          open={!!q || sections.length === 1}
+        >
+          <summary>
+            <strong>{group.name}</strong>
+            <span>
+              {group.items.length} text{group.items.length === 1 ? "" : "s"}
+              {group.items.some(isEdited) ? " · edited" : ""}
+            </span>
+          </summary>
+
+          <div className="zca-textlist">
+            {group.items.map((e) => {
+              const value = current(e);
+              const long =
+                value.length > 65 ||
+                value.includes("\n") ||
+                e.text.length > 65 ||
+                e.text.includes("\n");
+              const rows = Math.min(
+                7,
+                Math.max(
+                  2,
+                  value.split("\n").length + Math.floor(value.length / 80)
+                )
+              );
+              const id = `zt-${e.key}`;
+
+              return (
+                <div
+                  className={`zca-textrow ${isEdited(e) ? "edited" : ""}`}
+                  key={e.key}
+                >
+                  <label htmlFor={id}>
+                    {e.label}
+                    {isEdited(e) && <em className="zca-edited">edited</em>}
+                  </label>
+                  {long ? (
+                    <textarea
+                      id={id}
+                      rows={rows}
+                      value={value}
+                      onChange={(ev) =>
+                        setDraft((d) => ({ ...d, [e.key]: ev.target.value }))
+                      }
+                    />
+                  ) : (
+                    <input
+                      id={id}
+                      type="text"
+                      value={value}
+                      onChange={(ev) =>
+                        setDraft((d) => ({ ...d, [e.key]: ev.target.value }))
+                      }
+                    />
+                  )}
+                  {e.lines && (
+                    <small>
+                      Press Enter to break lines, matching the original heading layout.
+                    </small>
+                  )}
+                  {isEdited(e) && (
+                    <button
+                      type="button"
+                      className="zca-btn ghost"
+                      onClick={() =>
+                        setDraft((d) => ({ ...d, [e.key]: e.text }))
+                      }
+                    >
+                      Reset to original
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      ))}
+
+      <div className="zca-savebar">
+        <span>
+          {dirtyKeys.length
+            ? `${dirtyKeys.length} unsaved change${dirtyKeys.length === 1 ? "" : "s"}`
+            : "All changes saved"}
+        </span>
+        <button
+          type="button"
+          className="zca-btn primary"
+          disabled={!dirtyKeys.length}
+          onClick={save}
+        >
+          Save changes
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------ leads viewer ------------------------------ */
+
+function LeadsPanel() {
+  const isRemote = hasBackendApi();
+  const [leads, setLeads] = useState([]);
+  const [loading, setLoading] = useState(isRemote);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const load = useCallback(async () => {
+    if (!isRemote) {
+      try {
+        setLeads(
+          JSON.parse(window.localStorage.getItem("zeakus_leads") || "[]")
+        );
+      } catch {
+        setLeads([]);
+      }
+      return;
+    }
+    setLoading(true);
+    try {
+      const data = await adminApiRequest("cms/leads");
+      setLeads(Array.isArray(data) ? data : []);
+      setError("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [isRemote]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function toggleReviewed(item) {
+    if (!isRemote) return;
+    try {
+      await adminApiRequest(`cms/leads/${item.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_reviewed: !item.is_reviewed }),
+      });
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function removeLead(item) {
+    if (!window.confirm(`Delete enquiry from ${item.full_name || item.mobile}?`)) return;
+    try {
+      await adminApiRequest(`cms/leads/${item.id}`, { method: "DELETE" });
+      setNotice("Lead removed.");
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="zca-panel">
+      <p className="zca-intro">
+        {isRemote
+          ? "Live Book a Demo, Admissions Popup, and Quick Enquiry submissions stored in your Django database."
+          : "Recent Book a Demo, Admissions Popup, and Quick Enquiry submissions captured in this browser."}
+      </p>
+      <Notice kind="error" onClose={() => setError("")}>{error}</Notice>
+      <Notice kind="success" onClose={() => setNotice("")}>{notice}</Notice>
+
+      <div className="zca-toolbar">
+        <button type="button" className="zca-btn ghost" onClick={load}>
+          Refresh
+        </button>
+        {!isRemote && leads.length > 0 && (
+          <button
+            type="button"
+            className="zca-btn ghost danger"
+            onClick={() => {
+              if (window.confirm("Clear local enquiry log?")) {
+                window.localStorage.removeItem("zeakus_leads");
+                setLeads([]);
+              }
+            }}
+          >
+            Clear log
+          </button>
+        )}
+      </div>
+
+      {loading ? (
+        <p className="zca-muted">Loading enquiries…</p>
+      ) : leads.length === 0 ? (
+        <p className="zca-empty">No demo or enquiry submissions logged yet.</p>
+      ) : (
+        <div className="zca-leads-table">
+          {leads.map((item, idx) => (
+            <div className="zca-lead-item" key={item.id || idx}>
+              <div className="zca-lead-head">
+                <strong>
+                  {item.full_name || "Visitor"} · {item.course || "General"}
+                </strong>
+                <div className="zca-actions">
+                  <span className={`zca-pill ${item.is_reviewed ? "off" : "on"}`}>
+                    {(item.kind || "enquiry").toUpperCase()}
+                    {isRemote ? (item.is_reviewed ? " · REVIEWED" : " · NEW") : ""}
+                  </span>
+                  {isRemote && (
+                    <>
+                      <button
+                        type="button"
+                        className="zca-btn ghost"
+                        onClick={() => toggleReviewed(item)}
+                      >
+                        {item.is_reviewed ? "Mark New" : "Mark Reviewed"}
+                      </button>
+                      <button
+                        type="button"
+                        className="zca-btn ghost danger"
+                        onClick={() => removeLead(item)}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+              <div className="zca-lead-meta">
+                {item.mobile && <span>Phone: {item.mobile}</span>}
+                {item.email && <span>Email: {item.email}</span>}
+                {item.preferred_contact_method && (
+                  <span>Via: {item.preferred_contact_method}</span>
+                )}
+                {item.preferred_demo_date && (
+                  <span>Date: {item.preferred_demo_date}</span>
+                )}
+                {(item.created_at || item.submittedAt) && (
+                  <span>
+                    {new Date(item.created_at || item.submittedAt).toLocaleString("en-IN")}
+                  </span>
+                )}
+              </div>
+              {item.message && <small>{item.message}</small>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------ backup & account ------------------------------ */
+
+function BackupPanel() {
+  const { exportConfig, importConfig, resetAllCms } = useCms();
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  async function handleExport() {
+    try {
+      const bundle = await exportConfig();
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cms-config.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      setNotice(
+        "Exported cms-config.json! To bake edits permanently into a static/Vercel deploy, place it in public/cms-config.json."
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function handleImport(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      await importConfig(JSON.parse(text));
+      setNotice("Imported configuration and updated the website.");
+    } catch (err) {
+      setError(err.message || "Invalid JSON file.");
+    } finally {
+      e.target.value = "";
+    }
+  }
+
+  return (
+    <div className="zca-panel">
+      <Notice kind="error" onClose={() => setError("")}>
+        {error}
+      </Notice>
+      <Notice kind="success" onClose={() => setNotice("")}>
+        {notice}
+      </Notice>
+
+      <div className="zca-card-box">
+        <h3>Export &amp; Publish Website Config</h3>
+        <p>
+          Export all text edits, course/blog/mentor/gallery updates, and uploaded
+          images/videos as a portable <code>cms-config.json</code> backup. Drop
+          this file into <code>public/cms-config.json</code> before building to
+          publish changes statically to everyone, or import it anytime to restore.
+        </p>
+        <div className="zca-toolbar">
+          <button
+            type="button"
+            className="zca-btn primary"
+            onClick={handleExport}
+          >
+            Export cms-config.json
+          </button>
+          <label className="zca-btn ghost">
+            Import config JSON
+            <input
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={handleImport}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="zca-card-box">
+        <h3>Reset Entire Website to Original Design</h3>
+        <p>
+          Remove all custom text edits, uploaded images/videos, and list changes
+          so every page returns to the original bundled Zeakus design.
+        </p>
+        <button
+          type="button"
+          className="zca-btn ghost danger"
+          onClick={async () => {
+            if (
+              window.confirm(
+                "Reset the entire website CMS to original defaults? This cannot be undone."
+              )
+            ) {
+              await resetAllCms();
+              setNotice("Website reset to original bundled design.");
+            }
+          }}
+        >
+          Reset Everything
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AccountPanel() {
+  const isRemote = hasBackendApi();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  async function save(e) {
+    e.preventDefault();
+    setError("");
+    if (password !== confirm) {
+      setError("Passwords do not match.");
+      return;
+    }
+    try {
+      if (isRemote) {
+        await adminApiRequest("auth/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ new_password: password }),
+        });
+        setPassword("");
+        setConfirm("");
+        setNotice("Staff password updated in the backend database.");
+      } else {
+        await createLocalAdminAccount(username, password);
+        setUsername("");
+        setPassword("");
+        setConfirm("");
+        setNotice("Admin credentials updated successfully.");
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="zca-card-box">
+      <h3>{isRemote ? "Change Staff Password" : "Update Local Admin Login"}</h3>
+      <p>
+        {isRemote
+          ? "Update your password for the Django backend admin account. Manage additional staff accounts in Django /admin."
+          : "Update the username and password used to unlock this admin dashboard in your browser."}
+      </p>
+      <Notice kind="error" onClose={() => setError("")}>
+        {error}
+      </Notice>
+      <Notice kind="success" onClose={() => setNotice("")}>
+        {notice}
+      </Notice>
+      <form className="zca-fields" onSubmit={save}>
+        {!isRemote && (
+          <div className="zca-field">
+            <label>New Username</label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+          </div>
+        )}
+        <div className="zca-field">
+          <label>New Password (min 6 characters)</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <div className="zca-field">
+          <label>Confirm Password</label>
+          <input
+            type="password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+          />
+        </div>
+        <div className="zca-form-actions">
+          <button type="submit" className="zca-btn primary">
+            Save Credentials
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/* ------------------------------ field schemas per section ------------------------------ */
+
+const courseFields = [
+  { type: "heading", label: "Course Card & Basics" },
+  { name: "title", label: "Course Title", required: true },
+  { name: "slug", label: "URL Slug", required: true, help: "e.g. hr-management (no spaces)" },
+  { name: "cat", label: "Short Category Tag", required: true, help: "e.g. HR, Payroll, Accounting, Pharmacy" },
+  { name: "cardCategory", label: "Filter Tab Category", help: "e.g. HR & Corporate" },
+  { name: "badge", label: "Top Image Badge", help: "e.g. Corporate Cohort" },
+  { name: "rating", label: "Rating", help: "e.g. 4.9" },
+  { name: "reviews", label: "Reviews Count", help: "e.g. 420+" },
+  { name: "img", label: "Course Card Photo", type: "image" },
+  { name: "short", label: "Short Summary", type: "textarea", rows: 2 },
+  { name: "cardDescription", label: "Courses Grid Description", type: "textarea", rows: 2 },
+  { name: "cardDuration", label: "Duration Label", help: "e.g. 3 Months Comprehensive" },
+  { name: "cardMode", label: "Learning Mode", help: "e.g. Hybrid (Classroom & Online)" },
+  { name: "cardCertificate", label: "Certificate / Highlights Line" },
+  { name: "tags", label: "Skill Tags", kind: "csv", help: "Comma-separated: SHRM Aligned, HRMS Tools" },
+
+  { type: "heading", label: "Full Course Detail Page" },
+  { name: "duration", label: "Detailed Duration" },
+  { name: "mode", label: "Detailed Format" },
+  { name: "who", label: "Who Should Attend", type: "textarea", rows: 2 },
+  { name: "overview", label: "Detailed Overview", type: "textarea", rows: 3 },
+  { name: "objectives", label: "Learning Objectives", type: "textarea", rows: 4, kind: "lines", help: "One objective per line." },
+  { name: "syllabus", label: "Curriculum Modules", type: "textarea", rows: 5, kind: "pairs", help: "One module per line: Module Title | Topics covered" },
+  { name: "outcomes", label: "Career Outcomes", type: "textarea", rows: 3, kind: "lines", help: "One outcome per line." },
+  { name: "internship", label: "Internship Note", type: "textarea", rows: 2 },
+  { name: "faqs", label: "FAQs", type: "textarea", rows: 3, kind: "pairs", help: "One per line: Question | Answer" },
+
+  { type: "heading", label: "Publishing" },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const featureFields = [
+  { name: "title", label: "Title", required: true },
+  { name: "text", label: "Description", type: "textarea", rows: 2, required: true },
+  { name: "iconKey", label: "Icon", type: "select", options: [["GraduationCap", "Graduation Cap"], ["CalendarDays", "Calendar"], ["Rocket", "Rocket"], ["Award", "Award"], ["Monitor", "Monitor"], ["BriefcaseBusiness", "Briefcase"], ["ShieldCheck", "Shield"], ["Sparkles", "Sparkles"]] },
+  { name: "color", label: "Icon Color", type: "select", options: [["purple", "Purple"], ["pink", "Pink"], ["orange", "Orange"]] },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const voiceFields = [
+  { name: "name", label: "Student Name", required: true },
+  { name: "role", label: "Course / Placement Role", required: true },
+  { name: "tag", label: "Top Badge", help: "e.g. Success Story" },
+  { name: "poster", label: "Poster Thumbnail", type: "image", required: true },
+  { name: "src", label: "Testimonial Video", type: "video", required: true },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const mentorFields = [
+  { name: "name", label: "Mentor Name", required: true },
+  { name: "area", label: "Specialty Area", help: "e.g. GCC LABOR LAW & HR" },
+  { name: "exp", label: "Experience Badge", help: "e.g. 14+ Yrs Exp" },
+  { name: "role", label: "Description", type: "textarea", rows: 2, required: true },
+  { name: "tags", label: "Tags (comma-separated)", kind: "csv" },
+  { name: "img", label: "Photo", type: "image", required: true },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const videoGalleryFields = [
+  { name: "title", label: "Title", required: true },
+  { name: "tag", label: "Category Badge" },
+  { name: "sub", label: "Subtitle", type: "textarea", rows: 2 },
+  { name: "dur", label: "Duration Label", help: "e.g. 12 min" },
+  { name: "img", label: "Cover Photo", type: "image", required: true },
+  { name: "src", label: "Video File", type: "video", required: true },
+  { name: "wide", label: "Wide Featured Card (spans bottom row)", type: "checkbox" },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const storyVideoFields = [
+  { name: "title", label: "Title", required: true },
+  { name: "tag", label: "Category Badge", help: "e.g. FINANCE or HEALTHCARE" },
+  { name: "sub", label: "Subtitle", type: "textarea", rows: 2 },
+  { name: "duration", label: "Duration Label", help: "e.g. 0:08" },
+  { name: "img", label: "Cover Photo", type: "image", required: true },
+  { name: "src", label: "Video File", type: "video", required: true },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const aboutStatFields = [
+  { name: "number", label: "Metric Number", required: true, help: "e.g. 12,000+ or 94%" },
+  { name: "label", label: "Label", required: true },
+  { name: "description", label: "Description", type: "textarea", rows: 2 },
+  { name: "color", label: "Color Style", type: "select", options: [["dark", "Dark Ink"], ["purple", "Brand Purple"]] },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const pillarFields = [
+  { name: "number", label: "Tab Number", required: true, help: "e.g. PILLAR 01" },
+  { name: "shortTitle", label: "Short Tab Title", required: true },
+  { name: "title", label: "Full Panel Heading", required: true },
+  { name: "description", label: "Description", type: "textarea", rows: 4 },
+  { name: "features", label: "Bullet Features", type: "textarea", rows: 4, kind: "lines", help: "One feature per line." },
+  { name: "tag", label: "Image Pill Label" },
+  { name: "subtitle", label: "Image Sub-label" },
+  { name: "footer", label: "Panel Footer Label" },
+  { name: "image", label: "Panel Photo", type: "image" },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const partnerFields = [
+  { name: "name", label: "Company Name", required: true },
+  { name: "logo", label: "Logo Text / Mark", required: true, help: "e.g. Deloitte." },
+  { name: "description", label: "Category Pill", required: true, help: "e.g. Audit & Advisory" },
+  { name: "color", label: "Text Hex Color", help: "e.g. #222222" },
+  { name: "type", label: "Pill Color", type: "select", options: [["purple", "Purple"], ["orange", "Orange"]] },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const alumniFields = [
+  { name: "name", label: "Graduate Name", required: true },
+  { name: "role", label: "Job Role", required: true },
+  { name: "company", label: "Company & City", required: true },
+  { name: "salary", label: "Salary Package Badge", help: "e.g. AED 8,500/mo" },
+  { name: "quote", label: "Quote", type: "textarea", rows: 2 },
+  { name: "image", label: "Graduate Photo", type: "image", required: true },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const stepFields = [
+  { name: "number", label: "Step Number", required: true, help: "e.g. 01" },
+  { name: "title", label: "Step Title", required: true },
+  { name: "description", label: "Description", type: "textarea", rows: 2 },
+  { name: "color", label: "Hover Color Theme", type: "select", options: [["purple", "Deep Purple"], ["lavender", "Violet"], ["orange", "Warm Orange"], ["dark", "Dark Purple"]] },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const galleryFields = [
+  { name: "title", label: "Caption Title", required: true },
+  { name: "cat", label: "Category", required: true, help: "Classroom, Campus, Training, Workshops, Events" },
+  { name: "img", label: "Photo", type: "image", required: true },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const blogFields = [
+  { name: "title", label: "Article Title", required: true },
+  { name: "slug", label: "URL Slug", required: true },
+  { name: "cat", label: "Category", required: true },
+  { name: "date", label: "Publish Date (YYYY-MM-DD)", required: true },
+  { name: "read", label: "Reading Time", help: "e.g. 2 min read" },
+  { name: "excerpt", label: "Short Excerpt", type: "textarea", rows: 2 },
+  { name: "body", label: "Article Paragraphs", type: "textarea", rows: 7, kind: "paragraphs", help: "Separate paragraphs with a blank line." },
+  { name: "img", label: "Cover Photo", type: "image", required: true },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+const helplineFields = [
+  { name: "title", label: "Desk Title", required: true },
+  { name: "description", label: "Description", type: "textarea", rows: 2 },
+  { name: "phone", label: "Phone Number", required: true },
+  { name: "link", label: "WhatsApp URL", type: "url" },
+  { name: "iconKey", label: "Icon", type: "select", options: [["GraduationCap", "Admissions Cap"], ["Headphones", "Headphones"], ["BriefcaseBusiness", "Briefcase"], ["Phone", "Phone"]] },
+  { name: "order", label: "Order", type: "number" },
+  { name: "is_published", label: "Published on website", type: "checkbox" },
+];
+
+/* ------------------------------ shell tabs & navigation ------------------------------ */
+
+function Tabs({ tabs }) {
+  const [active, setActive] = useState(tabs[0].key);
+  const tab = tabs.find((t) => t.key === active) || tabs[0];
+  return (
+    <div className="zca-panel">
+      <div className="zca-tabs" role="tablist">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={t.key === tab.key}
+            className={t.key === tab.key ? "active" : ""}
+            onClick={() => setActive(t.key)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div key={tab.key}>{tab.render()}</div>
+    </div>
+  );
+}
+
+const SECTIONS = [
+  {
+    key: "home",
+    label: "Home Page",
+    hint: "Hero, videos, courses, mentors",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "images",
+            label: "Images & Graphics",
+            render: () => (
+              <SlotPanel
+                groups={["home"]}
+                intro="Replace hero backgrounds, student illustrations, and campus photos on the Home page."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Page Text",
+            render: () => (
+              <TextPanel
+                page="home"
+                intro="Edit every heading, paragraph, badge, and button label across the Home page."
+              />
+            ),
+          },
+          {
+            key: "features",
+            label: "Hero Highlights",
+            render: () => (
+              <ResourcePanel
+                listKey="features"
+                noun="highlight"
+                nounPlural="highlights"
+                fields={featureFields}
+                defaults={{ order: 0, is_published: true, iconKey: "GraduationCap", color: "purple" }}
+                thumbField=""
+                renderMeta={(f) => f.text}
+                intro="The 3 feature cards right below the Home hero."
+              />
+            ),
+          },
+          {
+            key: "voices",
+            label: "Voices of Achievers",
+            render: () => (
+              <ResourcePanel
+                listKey="testimonials"
+                noun="video story"
+                nounPlural="video stories"
+                fields={voiceFields}
+                defaults={{ order: 0, is_published: true, tag: "Success Story" }}
+                thumbField="poster"
+                renderMeta={(v) => v.role}
+                intro="Scrolling video testimonials under 'Voices of Achievers'."
+              />
+            ),
+          },
+          {
+            key: "mentors",
+            label: "Mentors",
+            render: () => (
+              <ResourcePanel
+                listKey="mentors"
+                noun="mentor"
+                nounPlural="mentors"
+                fields={mentorFields}
+                defaults={{ order: 0, is_published: true }}
+                thumbField="img"
+                renderMeta={(m) => `${m.area} · ${m.exp}`}
+                intro="Faculty & mentors shown on the Home page."
+              />
+            ),
+          },
+          {
+            key: "videos",
+            label: "Campus Life Videos",
+            render: () => (
+              <ResourcePanel
+                listKey="videoGallery"
+                noun="video"
+                nounPlural="videos"
+                fields={videoGalleryFields}
+                defaults={{ order: 0, is_published: true }}
+                thumbField="img"
+                renderMeta={(v) => `${v.tag} · ${v.dur}`}
+                intro="Videos displayed in the 'Campus Life' showcase on the Home page."
+              />
+            ),
+          },
+          {
+            key: "storyVideos",
+            label: "Career Insights Videos",
+            render: () => (
+              <ResourcePanel
+                listKey="storyVideos"
+                noun="story video"
+                nounPlural="story videos"
+                fields={storyVideoFields}
+                defaults={{ order: 0, is_published: true }}
+                thumbField="img"
+                renderMeta={(v) => `${v.tag} · ${v.duration}`}
+                intro="Learner journey videos displayed under 'Career Insights & Stories' on the Home page."
+              />
+            ),
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    key: "about",
+    label: "About Page",
+    hint: "Text, photos, stats, pillars",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "images",
+            label: "Banner Photo",
+            render: () => (
+              <SlotPanel
+                groups={["about"]}
+                intro="Hero campus photo & caption card on the About page."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Page Text",
+            render: () => (
+              <TextPanel
+                page="about"
+                intro="Edit About Hero, Mission & Vision cards, Approach intro, and bottom banner text."
+              />
+            ),
+          },
+          {
+            key: "stats",
+            label: "Statistics",
+            render: () => (
+              <ResourcePanel
+                listKey="aboutStats"
+                noun="statistic"
+                nounPlural="statistics"
+                fields={aboutStatFields}
+                defaults={{ order: 0, is_published: true, color: "purple" }}
+                thumbField=""
+                renderMeta={(s) => `${s.number} — ${s.label}`}
+                intro="The 4 institutional metrics below the About Hero."
+              />
+            ),
+          },
+          {
+            key: "pillars",
+            label: "Approach Pillars",
+            render: () => (
+              <ResourcePanel
+                listKey="aboutPillars"
+                noun="pillar"
+                nounPlural="pillars"
+                fields={pillarFields}
+                defaults={{ order: 0, is_published: true }}
+                thumbField="image"
+                renderMeta={(p) => `${p.number} · ${p.shortTitle}`}
+                intro="Interactive pillar tabs under 'Our Approach: How We Prepare You'."
+              />
+            ),
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    key: "courses",
+    label: "Courses Page",
+    hint: "Programs, syllabus, text",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "list",
+            label: "Programs & Syllabus",
+            render: () => (
+              <ResourcePanel
+                listKey="courses"
+                noun="course"
+                nounPlural="courses"
+                fields={courseFields}
+                defaults={{ order: 0, is_published: true, cat: "Career Track" }}
+                thumbField="img"
+                renderMeta={(c) => `${c.cardCategory || c.cat} · ${c.cardDuration || c.duration}`}
+                intro="Manage courses shown across Homepage Featured Courses, /courses, Footer, and Lead forms."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Page Text",
+            render: () => (
+              <TextPanel
+                page="courses"
+                intro="Edit headings and CTA wording on the Courses page."
+              />
+            ),
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    key: "placements",
+    label: "Placements Page",
+    hint: "Banner, partners, alumni, steps",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "images",
+            label: "Hero Banner",
+            render: () => (
+              <SlotPanel
+                groups={["placements"]}
+                intro="Main banner photo on the Placements page."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Page Text",
+            render: () => (
+              <TextPanel
+                page="placements"
+                intro="Edit Placements Hero, Career Pathway heading, and Employer Network text."
+              />
+            ),
+          },
+          {
+            key: "partners",
+            label: "Hiring Partners",
+            render: () => (
+              <ResourcePanel
+                listKey="partners"
+                noun="partner"
+                nounPlural="partners"
+                fields={partnerFields}
+                defaults={{ order: 0, is_published: true, type: "purple", color: "#222222" }}
+                thumbField=""
+                renderMeta={(p) => `${p.description}`}
+                intro="Partner company tiles under 'Our Trusted Hiring Partners'."
+              />
+            ),
+          },
+          {
+            key: "alumni",
+            label: "Placed Achievers",
+            render: () => (
+              <ResourcePanel
+                listKey="alumni"
+                noun="achiever"
+                nounPlural="achievers"
+                fields={alumniFields}
+                defaults={{ order: 0, is_published: true }}
+                thumbField="image"
+                renderMeta={(a) => `${a.role} · ${a.salary}`}
+                intro="Graduate placement cards under 'Placed Achievers'."
+              />
+            ),
+          },
+          {
+            key: "steps",
+            label: "Career Pathway Steps",
+            render: () => (
+              <ResourcePanel
+                listKey="pathwaySteps"
+                noun="step"
+                nounPlural="steps"
+                fields={stepFields}
+                defaults={{ order: 0, is_published: true, color: "purple" }}
+                thumbField=""
+                renderMeta={(s) => `${s.number} · ${s.description}`}
+                intro="The 4 hover-color cards under '4-Step Career Pathway'."
+              />
+            ),
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    key: "gallery",
+    label: "Gallery Page",
+    hint: "Photos & captions",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "photos",
+            label: "Gallery Photos",
+            render: () => (
+              <ResourcePanel
+                listKey="gallery"
+                noun="photo"
+                nounPlural="photos"
+                fields={galleryFields}
+                defaults={{ order: 0, is_published: true, cat: "Campus" }}
+                thumbField="img"
+                renderMeta={(g) => g.cat}
+                intro="Photos displayed in /gallery and lightbox viewer."
+              />
+            ),
+          },
+          {
+            key: "banner",
+            label: "Hero Image",
+            render: () => (
+              <SlotPanel
+                groups={["gallery"]}
+                intro="Featured hero photo on the Gallery page."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Page Text",
+            render: () => (
+              <TextPanel
+                page="gallery"
+                intro="Edit headings and CTA wording on the Gallery page."
+              />
+            ),
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    key: "blogs",
+    label: "Blogs Page",
+    hint: "Articles & cover photos",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "articles",
+            label: "Blog Articles",
+            render: () => (
+              <ResourcePanel
+                listKey="blogs"
+                noun="article"
+                nounPlural="articles"
+                fields={blogFields}
+                defaults={{ order: 0, is_published: true, read: "2 min read", date: new Date().toISOString().slice(0, 10) }}
+                thumbField="img"
+                renderMeta={(b) => `${b.cat} · ${b.date}`}
+                intro="Add, edit, hide, or remove articles displayed in /blogs."
+              />
+            ),
+          },
+          {
+            key: "banner",
+            label: "Hero Image",
+            render: () => (
+              <SlotPanel
+                groups={["blogs"]}
+                intro="Featured hero photo in the Blogs / Knowledge Centre."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Page Text",
+            render: () => (
+              <TextPanel
+                page="blogs"
+                intro="Edit intro and CTA text on the Blogs page."
+              />
+            ),
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    key: "contact",
+    label: "Contact Page",
+    hint: "Campus photo, helplines, text",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "images",
+            label: "Campus Photo",
+            render: () => (
+              <SlotPanel
+                groups={["contact"]}
+                intro="Campus photo and overlay caption on the Contact Us hero."
+              />
+            ),
+          },
+          {
+            key: "helplines",
+            label: "Specialized Helplines",
+            render: () => (
+              <ResourcePanel
+                listKey="helplines"
+                noun="helpline"
+                nounPlural="helplines"
+                fields={helplineFields}
+                defaults={{ order: 0, is_published: true, iconKey: "GraduationCap" }}
+                thumbField=""
+                renderMeta={(h) => `${h.phone}`}
+                intro="Support desk cards at the bottom of the Contact Us page."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Page Text",
+            render: () => (
+              <TextPanel
+                page="contact"
+                intro="Edit headings and enquiry form wording on Contact Us."
+              />
+            ),
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    key: "leads",
+    label: "Enquiries",
+    hint: "Demo bookings & leads",
+    render: () => <LeadsPanel />,
+  },
+  {
+    key: "site",
+    label: "Site-wide",
+    hint: "Logos, contact info, backup",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "contact",
+            label: "Contact & Social",
+            render: () => (
+              <TextPanel
+                page="site"
+                only="settings"
+                intro="Update brand wordmark, phone numbers, WhatsApp, email, campus address, and Instagram once to update Header, Footer, Contact, and Lead forms everywhere."
+              />
+            ),
+          },
+          {
+            key: "logos",
+            label: "Logos",
+            render: () => (
+              <SlotPanel
+                groups={["site"]}
+                intro="Replace Header logo mark or Footer white logo crest."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Popup & Footer Text",
+            render: () => (
+              <TextPanel
+                page="site"
+                only="text"
+                intro="Edit navbar CTA, footer copy, and the 'Admissions Have Started!' popup text."
+              />
+            ),
+          },
+          {
+            key: "backup",
+            label: "Export / Reset",
+            render: () => <BackupPanel />,
+          },
+          {
+            key: "account",
+            label: "Account",
+            render: () => <AccountPanel />,
+          },
+        ]}
+      />
+    ),
+  },
+];
+
+/* ------------------------------ login / first-run setup ------------------------------ */
+
+function LoginScreen({ onLoggedIn }) {
+  const needsSetup = !hasLocalAdminAccount();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      if (needsSetup) {
+        if (password !== confirm) {
+          throw new Error("Passwords do not match.");
+        }
+        await createLocalAdminAccount(username, password);
+      } else {
+        await loginAdmin(username, password);
+      }
+      onLoggedIn();
+    } catch (err) {
+      setError(err.message || "Authentication failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="zca-login">
+      <form onSubmit={submit}>
+        <div className="zca-login-brand">
+          <img src="/images/logo.png" alt="Zeakus Institution" />
+          <h1>Zeakus Admin</h1>
+        </div>
+        <p>
+          {needsSetup
+            ? "First-time setup: create an admin username and password to manage all website pages."
+            : "Website CMS — sign in with your admin credentials."}
+        </p>
+        <Notice kind="error" onClose={() => setError("")}>
+          {error}
+        </Notice>
+        <label>
+          Username
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            required
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={needsSetup ? "new-password" : "current-password"}
+            required
+          />
+        </label>
+        {needsSetup && (
+          <label>
+            Confirm Password
+            <input
+              type="password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              autoComplete="new-password"
+              required
+            />
+          </label>
+        )}
+        <button type="submit" className="zca-btn primary" disabled={busy}>
+          {busy
+            ? "Please wait…"
+            : needsSetup
+            ? "Create Account & Sign In"
+            : "Sign In"}
+        </button>
+        <a href="/" className="zca-back">
+          ← Back to website
+        </a>
+        <small className="zca-build">{ADMIN_BUILD}</small>
+      </form>
+    </div>
+  );
+}
+
+/* ------------------------------ root page ------------------------------ */
+
+export default function AdminPage() {
+  const { reloadRemoteCms } = useCms();
+  const [loggedIn, setLoggedIn] = useState(isAdminAuthenticated);
+  const [active, setActive] = useState("home");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    document.title = "Zeakus Institution — Website Admin";
+    let robots = document.head.querySelector('meta[name="robots"]');
+    const prev = robots?.getAttribute("content");
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.setAttribute("name", "robots");
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute("content", "noindex, nofollow");
+    return () => {
+      if (prev) robots.setAttribute("content", prev);
+      else robots.remove();
+    };
+  }, []);
+
+  if (!loggedIn) {
+    return (
+      <LoginScreen
+        onLoggedIn={() => {
+          setLoggedIn(true);
+          reloadRemoteCms();
+        }}
+      />
+    );
+  }
+
+  const section = SECTIONS.find((s) => s.key === active) || SECTIONS[0];
+
+  return (
+    <div className="zca-shell">
+      {menuOpen && (
+        <button
+          type="button"
+          className="zca-backdrop"
+          aria-label="Close admin menu"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      <aside className={`zca-sidebar ${menuOpen ? "open" : ""}`}>
+        <div className="zca-brand">
+          <img src="/images/logo-white.png" alt="Zeakus" />
+          <div>
+            <strong>Zeakus CMS</strong>
+            <span>Website Admin</span>
+          </div>
+        </div>
+
+        <nav>
+          {SECTIONS.map((s) => (
+            <button
+              type="button"
+              key={s.key}
+              className={s.key === active ? "active" : ""}
+              onClick={() => {
+                setActive(s.key);
+                setMenuOpen(false);
+              }}
+            >
+              <strong>{s.label}</strong>
+              <span>{s.hint}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="zca-sidebar-foot">
+          <a href="/" target="_blank" rel="noreferrer">
+            View website ↗
+          </a>
+          <small className="zca-build">{ADMIN_BUILD}</small>
+          <button
+            type="button"
+            onClick={() => {
+              logoutAdmin();
+              setLoggedIn(false);
+            }}
+          >
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <main className="zca-main">
+        <header className="zca-topbar">
+          <button
+            type="button"
+            className="zca-menu"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Toggle admin menu"
+            aria-expanded={menuOpen}
+          >
+            ☰
+          </button>
+          <h1>{section.label}</h1>
+        </header>
+
+        <div className="zca-content" key={active}>
+          {section.render()}
+        </div>
+      </main>
+    </div>
+  );
+}
