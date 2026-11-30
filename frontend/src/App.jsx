@@ -12,6 +12,7 @@ import { getRouteMeta } from "./data/seo";
 import { usePageMeta } from "./lib/usePageMeta";
 
 import Header from "./components/Header";
+import LogoLoader from "./components/LogoLoader";
 import Hero from "./components/Hero";
 import Features from "./components/Features";
 import CareerJourney from "./components/CareerJourney";
@@ -60,6 +61,7 @@ function SiteLayout() {
   const location = useLocation();
   return (
     <LeadModalProvider>
+      <LogoLoader enabled={location.pathname === "/"} />
       <ScrollProgress />
       <AdmissionsPopup />
       <Header />

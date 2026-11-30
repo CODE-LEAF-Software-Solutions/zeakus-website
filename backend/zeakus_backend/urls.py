@@ -29,6 +29,7 @@ class CurrentUserView(APIView):
 
 
 urlpatterns = [
+    path("", health_check, name="root-health"),
     path("admin/", admin.site.urls),
     path("health/", health_check, name="health-check"),
     path("api/", include("cms.urls")),
