@@ -1,4 +1,5 @@
 import { SITE } from "../data/siteData";
+import { trackFormConversion } from "./analytics";
 
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const DEFAULT_LEAD_EMAIL = "zeakusinstitution@gmail.com";
@@ -115,39 +116,48 @@ export async function submitLead(kind, payload) {
     // Ignore storage quota errors
   }
 
+  let result;
   if (!API_BASE) {
-    return sendLeadEmailDirect(kind, payload);
-  }
-
-  let res;
-  try {
-    res = await fetch(API_BASE + endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    const err = new Error(
-      "Network error. Please check your connection and try again."
-    );
-    err.code = "NETWORK";
-    throw err;
-  }
-
-  if (!res.ok) {
-    const err = new Error(
-      res.status === 429
-        ? "Too many attempts. Please try again in a few minutes."
-        : "We could not submit your request. Please try again."
-    );
-    err.code = res.status === 429 ? "RATE_LIMIT" : "SERVER";
+    result = await sendLeadEmailDirect(kind, payload);
+  } else {
+    let res;
     try {
-      err.fields = (await res.json()).errors;
+      res = await fetch(API_BASE + endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
     } catch {
-      // Ignore invalid JSON error bodies
+      const err = new Error(
+        "Network error. Please check your connection and try again."
+      );
+      err.code = "NETWORK";
+      throw err;
     }
-    throw err;
+
+    if (!res.ok) {
+      const err = new Error(
+        res.status === 429
+          ? "Too many attempts. Please try again in a few minutes."
+          : "We could not submit your request. Please try again."
+      );
+      err.code = res.status === 429 ? "RATE_LIMIT" : "SERVER";
+      try {
+        err.fields = (await res.json()).errors;
+      } catch {
+        // Ignore invalid JSON error bodies
+      }
+      throw err;
+    }
+
+    result = await res.json().catch(() => ({ ok: true }));
   }
 
-  return res.json().catch(() => ({ ok: true }));
+  trackFormConversion({
+    kind,
+    courseName: payload?.course,
+    sourcePage: payload?.source_page,
+  });
+
+  return result;
 }

@@ -62,7 +62,7 @@ function SiteLayout() {
   const location = useLocation();
 
   useEffect(() => {
-    initAnalytics();
+    return initAnalytics();
   }, []);
 
   useEffect(() => {
