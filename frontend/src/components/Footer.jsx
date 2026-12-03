@@ -3,7 +3,6 @@ import {
   MapPin,
   Mail,
   Phone,
-  Instagram,
   ChevronRight,
 } from "lucide-react";
 
@@ -11,6 +10,7 @@ import { motion } from "framer-motion";
 import { useLeadModal } from "./LeadModal";
 import { useCms, useSlotImage } from "../lib/cms";
 import T from "./T";
+import InstagramIcon from "./InstagramIcon";
 import WhatsAppIcon from "./WhatsAppIcon";
 import "../styles/Footer.css";
 
@@ -132,7 +132,7 @@ export default function Footer() {
               rel="noreferrer"
               aria-label="Instagram"
             >
-              <Instagram size={16} />
+              <InstagramIcon size={17} />
             </a>
 
             <a

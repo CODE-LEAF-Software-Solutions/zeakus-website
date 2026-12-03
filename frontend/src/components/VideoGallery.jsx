@@ -6,13 +6,13 @@ import {
   ThumbsUp,
   ArrowRight,
   CirclePlay,
-  Instagram,
 } from "lucide-react";
 
 import { Img, Reveal } from "./shared";
 import VideoModal from "./VideoModal";
 import { useCms } from "../lib/cms";
 import T from "./T";
+import InstagramIcon from "./InstagramIcon";
 import "../styles/VideoGallery.css";
 
 export default function VideoGallery() {
@@ -58,7 +58,7 @@ export default function VideoGallery() {
             rel="noreferrer"
             className="g-insta-btn"
           >
-            <Instagram size={16} />
+            <InstagramIcon size={17} />
             Visit Instagram
           </a>
 

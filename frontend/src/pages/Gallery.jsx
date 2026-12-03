@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
-  Instagram,
   Monitor,
   Users,
   X,
@@ -17,6 +16,7 @@ import { getRouteMeta } from "../data/seo";
 import { useLeadModal } from "../components/LeadModal";
 import { useCms } from "../lib/cms";
 import T from "../components/T";
+import InstagramIcon from "../components/InstagramIcon";
 import "../styles/pages/GalleryBlogs.css";
 
 export default function Gallery() {
@@ -115,7 +115,7 @@ export default function Gallery() {
                 rel="noreferrer"
                 className="gb-btn-outline"
               >
-                <Instagram size={15} />
+                <InstagramIcon size={16} />
                 Visit Instagram
               </a>
             </div>
