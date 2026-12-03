@@ -12,6 +12,12 @@ import {
   verifyAdminSession,
 } from "../lib/cms";
 import { SLOT_MANIFEST, TEXT_MANIFEST } from "../lib/cmsManifest";
+import {
+  AdminUnsavedProvider,
+  useAdminUnsaved,
+  useRegisterUnsaved,
+  useUndoResetForm,
+} from "../lib/useAdminFormSafety";
 import "../styles/AdminPage.css";
 
 /* ====================================================================
@@ -96,6 +102,7 @@ function FileField({
   urlInput,
   fallback,
   required,
+  fileResetKey = 0,
   onPick,
   onUrlChange,
   onClear,
@@ -133,6 +140,7 @@ function FileField({
         <label className="zca-btn ghost">
           {shown ? "Replace file" : "Upload file"}
           <input
+            key={fileResetKey}
             type="file"
             accept={
               isVideo ? "video/mp4,video/webm,video/quicktime" : "image/*"
@@ -240,51 +248,103 @@ function RecordForm({
   onCancel,
   saveLabel,
   resolveMedia,
+  editorId = "record-form",
+  canResetSaved = false,
+  onReloadSaved,
 }) {
   const isNew = !item || !item.id;
-  const [values, setValues] = useState(() => {
-    const start = {};
-    fields.forEach((f) => {
-      if (f.type === "heading" || f.type === "image" || f.type === "video") {
-        return;
-      }
-      const source =
-        !isNew && item[f.name] !== undefined ? item[f.name] : defaults[f.name];
-      if (f.type === "checkbox") {
-        start[f.name] = Boolean(source);
-      } else if (f.type === "number") {
-        start[f.name] = source ?? 0;
-      } else {
-        start[f.name] = serializeValue(source, f);
-      }
-    });
-    return start;
+  const [savedItem, setSavedItem] = useState(item);
+  const itemKey = `${editorId}:${isNew ? "new" : item.id}`;
+
+  useEffect(() => {
+    setSavedItem(item);
+  }, [itemKey, item]);
+
+  const buildSnapshot = useCallback(
+    (sourceOverride) => {
+      const target = sourceOverride || savedItem || item;
+      const targetIsNew = !target || !target.id;
+      const startValues = {};
+      const startUrls = {};
+
+      fields.forEach((f) => {
+        if (f.type === "heading") return;
+        if (f.type === "image" || f.type === "video") {
+          const raw = !targetIsNew && target[f.name] ? target[f.name] : "";
+          startUrls[f.name] = raw && !String(raw).startsWith("idb:") ? raw : "";
+          return;
+        }
+        const source =
+          !targetIsNew && target[f.name] !== undefined
+            ? target[f.name]
+            : defaults[f.name];
+        if (f.type === "checkbox") {
+          startValues[f.name] = Boolean(source);
+        } else if (f.type === "number") {
+          startValues[f.name] = source ?? 0;
+        } else {
+          startValues[f.name] = serializeValue(source, f);
+        }
+      });
+
+      return {
+        values: startValues,
+        files: {},
+        urlInputs: startUrls,
+        cleared: {},
+      };
+    },
+    [defaults, fields, item, savedItem]
+  );
+
+  const handleReload = useCallback(async () => {
+    if (!onReloadSaved) return savedItem;
+    const fresh = await onReloadSaved();
+    if (fresh) setSavedItem(fresh);
+    return fresh || savedItem;
+  }, [onReloadSaved, savedItem]);
+
+  const {
+    values,
+    files,
+    urlInputs,
+    cleared,
+    fileResetKey,
+    hasChanges,
+    saving,
+    setSaving,
+    resetting,
+    error,
+    setError,
+    notice,
+    setNotice,
+    updateValue,
+    pickFile,
+    changeUrl,
+    clearMedia,
+    undoChanges,
+    confirmResetToSaved,
+    guardClose,
+    markSaved,
+  } = useUndoResetForm({
+    editorId,
+    itemKey,
+    buildSnapshot,
+    onReloadSaved: handleReload,
   });
 
-  const [files, setFiles] = useState({});
-  const [urlInputs, setUrlInputs] = useState(() => {
-    const start = {};
-    fields.forEach((f) => {
-      if ((f.type === "image" || f.type === "video") && !isNew && item[f.name]) {
-        const raw = item[f.name];
-        if (!String(raw).startsWith("idb:")) start[f.name] = raw;
-      }
-    });
-    return start;
-  });
-  const [cleared, setCleared] = useState({});
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const set = (name, value) => setValues((v) => ({ ...v, [name]: value }));
+  const set = updateValue;
+  const activeItem = savedItem || item;
 
   async function submit(e) {
     e.preventDefault();
+    if (saving || resetting || !hasChanges) return;
     setSaving(true);
     setError("");
+    setNotice("");
     try {
       const nextRecord = {
-        ...(item || {}),
+        ...(activeItem || {}),
         ...defaults,
       };
       const mediaUpdates = {};
@@ -306,6 +366,7 @@ function RecordForm({
       });
 
       await onSave(nextRecord, mediaUpdates);
+      markSaved();
     } catch (err) {
       setError(err.message || "Could not save item.");
     } finally {
@@ -316,15 +377,30 @@ function RecordForm({
   return (
     <form className="zca-form" onSubmit={submit}>
       <div className="zca-form-head">
-        <h3>{isNew ? `Add ${noun}` : `Edit ${noun}`}</h3>
+        <div className="zca-form-title">
+          <h3>{isNew ? `Add ${noun}` : `Edit ${noun}`}</h3>
+          {hasChanges ? (
+            <span className="zca-dirty-pill">Unsaved changes</span>
+          ) : !isNew ? (
+            <span className="zca-saved-pill">All changes saved</span>
+          ) : null}
+        </div>
         {onCancel && (
-          <button type="button" className="zca-btn ghost" onClick={onCancel}>
+          <button
+            type="button"
+            className="zca-btn ghost"
+            disabled={saving || resetting}
+            onClick={() => guardClose(onCancel)}
+          >
             Cancel
           </button>
         )}
       </div>
       <Notice kind="error" onClose={() => setError("")}>
         {error}
+      </Notice>
+      <Notice kind="success" onClose={() => setNotice("")}>
+        {notice}
       </Notice>
 
       <div className="zca-fields">
@@ -382,8 +458,8 @@ function RecordForm({
                     <FileField
                       field={f}
                       currentUrl={
-                        !isNew && item[f.name]
-                          ? resolveMedia(item[f.name], item[f.name])
+                        activeItem && activeItem[f.name]
+                          ? resolveMedia(activeItem[f.name], activeItem[f.name])
                           : ""
                       }
                       file={files[f.name]}
@@ -391,21 +467,10 @@ function RecordForm({
                       urlInput={urlInputs[f.name] ?? ""}
                       fallback={f.fallback}
                       required={f.required}
-                      onPick={(file) => {
-                        setFiles((s) => ({ ...s, [f.name]: file }));
-                        setCleared((s) => ({ ...s, [f.name]: false }));
-                        setUrlInputs((s) => ({ ...s, [f.name]: "" }));
-                      }}
-                      onUrlChange={(val) => {
-                        setUrlInputs((s) => ({ ...s, [f.name]: val }));
-                        setFiles((s) => ({ ...s, [f.name]: null }));
-                        setCleared((s) => ({ ...s, [f.name]: false }));
-                      }}
-                      onClear={() => {
-                        setFiles((s) => ({ ...s, [f.name]: null }));
-                        setUrlInputs((s) => ({ ...s, [f.name]: "" }));
-                        setCleared((s) => ({ ...s, [f.name]: true }));
-                      }}
+                      fileResetKey={fileResetKey}
+                      onPick={(file) => pickFile(f.name, file)}
+                      onUrlChange={(val) => changeUrl(f.name, val)}
+                      onClear={() => clearMedia(f.name)}
                     />
                   ) : (
                     <input
@@ -432,13 +497,40 @@ function RecordForm({
       </div>
 
       <div className="zca-form-actions">
-        <button className="zca-btn primary" type="submit" disabled={saving}>
+        <button
+          className="zca-btn primary"
+          type="submit"
+          disabled={saving || resetting || !hasChanges}
+        >
           {saving
             ? "Saving…"
             : saveLabel || (isNew ? `Add ${noun}` : "Save changes")}
         </button>
+        <button
+          type="button"
+          className="zca-btn ghost"
+          disabled={!hasChanges || saving || resetting}
+          onClick={undoChanges}
+        >
+          Undo changes
+        </button>
+        {canResetSaved && !isNew && (
+          <button
+            type="button"
+            className="zca-btn ghost danger"
+            disabled={saving || resetting}
+            onClick={() => confirmResetToSaved({ noun })}
+          >
+            {resetting ? "Resetting…" : "Reset to saved version"}
+          </button>
+        )}
         {onCancel && (
-          <button type="button" className="zca-btn ghost" onClick={onCancel}>
+          <button
+            type="button"
+            className="zca-btn ghost"
+            disabled={saving || resetting}
+            onClick={() => guardClose(onCancel)}
+          >
             Cancel
           </button>
         )}
@@ -464,6 +556,7 @@ function ResourcePanel({
     rawState,
     getList,
     resolveMedia,
+    reloadRemoteCms,
     saveListItem,
     deleteListItem,
     resetList,
@@ -476,12 +569,32 @@ function ResourcePanel({
   const [error, setError] = useState("");
 
   if (editing) {
+    const isNew = editing === "new";
+    const liveEditingItem = isNew
+      ? null
+      : items.find((x) => x.id === editing.id) || editing;
+
     return (
       <RecordForm
         fields={fields}
-        item={editing === "new" ? null : editing}
+        item={liveEditingItem}
         defaults={defaults}
         noun={noun}
+        editorId={`list:${listKey}:${isNew ? "new" : editing.id}`}
+        canResetSaved={!isNew}
+        onReloadSaved={async () => {
+          if (isNew) return null;
+          if (hasBackendApi()) {
+            const bundle = await adminApiRequest("public/cms");
+            await reloadRemoteCms();
+            const list = bundle?.lists?.[listKey] || [];
+            const found = list.find((x) => x.id === editing.id);
+            if (found) return found;
+          } else {
+            await reloadRemoteCms();
+          }
+          return (getList(listKey, true) || []).find((x) => x.id === editing.id) || editing;
+        }}
         resolveMedia={resolveMedia}
         onCancel={() => setEditing(null)}
         onSave={async (nextRecord, mediaUpdates) => {
@@ -632,7 +745,7 @@ function ResourcePanel({
 /* ------------------------------ image / media slots panel ------------------------------ */
 
 function SlotPanel({ groups, intro }) {
-  const { getSlot, saveSlot, resetSlot } = useCms();
+  const { getSlot, reloadRemoteCms, saveSlot, resetSlot } = useCms();
   const [editKey, setEditKey] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -671,7 +784,41 @@ function SlotPanel({ groups, intro }) {
           body: live.body,
         }}
         noun={slot.label}
-        saveLabel="Save"
+        editorId={`slot:${slot.key}`}
+        canResetSaved
+        onReloadSaved={async () => {
+          if (hasBackendApi()) {
+            const bundle = await adminApiRequest("public/cms");
+            await reloadRemoteCms();
+            const srv = bundle?.slots?.[slot.key];
+            if (srv) {
+              return {
+                id: slot.key,
+                media: srv.media || srv.resolved_url || srv.src || "",
+                title: srv.title || "",
+                eyebrow: srv.eyebrow || "",
+                body: srv.body || "",
+              };
+            }
+            return {
+              id: slot.key,
+              media: "",
+              title: "",
+              eyebrow: "",
+              body: "",
+            };
+          }
+          await reloadRemoteCms();
+          const refreshed = getSlot(slot.key, slot.defaultImage);
+          return {
+            id: slot.key,
+            media: refreshed.isCustom ? refreshed.src : "",
+            title: refreshed.title,
+            eyebrow: refreshed.eyebrow,
+            body: refreshed.body,
+          };
+        }}
+        saveLabel="Save changes"
         resolveMedia={(_, fb) => fb || live.src}
         onCancel={() => setEditKey(null)}
         onSave={async (nextRecord, mediaUpdates) => {
@@ -750,7 +897,8 @@ function SlotPanel({ groups, intro }) {
 /* ------------------------------ page text editor ------------------------------ */
 
 function TextPanel({ page, only = "all", intro }) {
-  const { rawState, updateTexts } = useCms();
+  const { rawState, reloadRemoteCms, updateTexts } = useCms();
+  const { requestConfirm } = useAdminUnsaved();
   const entries = useMemo(
     () =>
       TEXT_MANIFEST.filter(
@@ -764,6 +912,9 @@ function TextPanel({ page, only = "all", intro }) {
   const [draft, setDraft] = useState({});
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   const liveValue = (e) => {
     const val = rawState.texts[e.key];
@@ -775,6 +926,8 @@ function TextPanel({ page, only = "all", intro }) {
   const dirtyKeys = entries
     .filter((e) => draft[e.key] !== undefined && draft[e.key] !== liveValue(e))
     .map((e) => e.key);
+
+  useRegisterUnsaved(`text:${page}:${only}`, dirtyKeys.length > 0);
 
   const q = query.trim().toLowerCase();
   const visible = entries.filter(
@@ -792,21 +945,69 @@ function TextPanel({ page, only = "all", intro }) {
     group.items.push(e);
   });
 
-  function save() {
+  async function save() {
+    if (saving || resetting || dirtyKeys.length === 0) return;
     const updates = {};
     dirtyKeys.forEach((key) => {
       updates[key] = draft[key];
     });
-    updateTexts(updates);
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await updateTexts(updates);
+      setDraft({});
+      setNotice(
+        `Saved ${dirtyKeys.length} change${dirtyKeys.length === 1 ? "" : "s"}. Website updated.`
+      );
+    } catch (err) {
+      setError(err?.message || "Could not save text changes.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function undoChanges() {
+    if (saving || resetting || dirtyKeys.length === 0) return;
     setDraft({});
-    setNotice(
-      `Saved ${dirtyKeys.length} change${dirtyKeys.length === 1 ? "" : "s"}. Website updated.`
-    );
+    setError("");
+    setNotice("Discarded unsaved text changes.");
+  }
+
+  function confirmResetToSaved() {
+    if (saving || resetting) return;
+    requestConfirm({
+      title: "Reset text fields to saved version?",
+      message:
+        "This will discard all unsaved text edits on this screen and restore the last saved version from the server. Published website text will not be deleted.",
+      confirmLabel: "Reset to saved version",
+      cancelLabel: "Keep editing",
+      tone: "warning",
+      onConfirm: async () => {
+        setResetting(true);
+        setError("");
+        try {
+          if (hasBackendApi()) {
+            await adminApiRequest("public/cms");
+          }
+          await reloadRemoteCms();
+          setDraft({});
+          setNotice("Restored the last saved version.");
+        } catch (err) {
+          setError(err?.message || "Could not reload the saved version.");
+        } finally {
+          setResetting(false);
+        }
+      },
+    });
   }
 
   return (
     <div className="zca-panel">
       {intro && <p className="zca-intro">{intro}</p>}
+      <Notice kind="error" onClose={() => setError("")}>
+        {error}
+      </Notice>
       <Notice kind="success" onClose={() => setNotice("")}>
         {notice}
       </Notice>
@@ -909,19 +1110,41 @@ function TextPanel({ page, only = "all", intro }) {
       ))}
 
       <div className="zca-savebar">
-        <span>
-          {dirtyKeys.length
-            ? `${dirtyKeys.length} unsaved change${dirtyKeys.length === 1 ? "" : "s"}`
-            : "All changes saved"}
-        </span>
-        <button
-          type="button"
-          className="zca-btn primary"
-          disabled={!dirtyKeys.length}
-          onClick={save}
-        >
-          Save changes
-        </button>
+        <div className="zca-savebar-status">
+          {dirtyKeys.length ? (
+            <span className="zca-dirty-pill">
+              {dirtyKeys.length} unsaved change{dirtyKeys.length === 1 ? "" : "s"}
+            </span>
+          ) : (
+            <span className="zca-saved-pill">All changes saved</span>
+          )}
+        </div>
+        <div className="zca-savebar-actions">
+          <button
+            type="button"
+            className="zca-btn ghost"
+            disabled={!dirtyKeys.length || saving || resetting}
+            onClick={undoChanges}
+          >
+            Undo changes
+          </button>
+          <button
+            type="button"
+            className="zca-btn ghost danger"
+            disabled={saving || resetting}
+            onClick={confirmResetToSaved}
+          >
+            {resetting ? "Resetting…" : "Reset to saved version"}
+          </button>
+          <button
+            type="button"
+            className="zca-btn primary"
+            disabled={!dirtyKeys.length || saving || resetting}
+            onClick={save}
+          >
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -1449,6 +1672,7 @@ const helplineFields = [
 
 function Tabs({ tabs }) {
   const [active, setActive] = useState(tabs[0].key);
+  const { guardNavigation } = useAdminUnsaved();
   const tab = tabs.find((t) => t.key === active) || tabs[0];
   return (
     <div className="zca-panel">
@@ -1460,7 +1684,10 @@ function Tabs({ tabs }) {
             role="tab"
             aria-selected={t.key === tab.key}
             className={t.key === tab.key ? "active" : ""}
-            onClick={() => setActive(t.key)}
+            onClick={() => {
+              if (t.key === tab.key) return;
+              guardNavigation(() => setActive(t.key));
+            }}
           >
             {t.label}
           </button>
@@ -2059,55 +2286,10 @@ function LoginScreen({ onLoggedIn, initialError = "" }) {
 
 /* ------------------------------ root page ------------------------------ */
 
-export default function AdminPage() {
-  const { reloadRemoteCms } = useCms();
-  const [loggedIn, setLoggedIn] = useState(isAdminAuthenticated);
-  const [sessionNotice, setSessionNotice] = useState("");
+function AdminWorkspace({ onSignOut }) {
   const [active, setActive] = useState("home");
-
-  useEffect(() => {
-    const onExpired = () => {
-      setSessionNotice("Your admin session expired. Please sign in again.");
-      setLoggedIn(false);
-    };
-    window.addEventListener("zeakus_auth_expired", onExpired);
-    return () => window.removeEventListener("zeakus_auth_expired", onExpired);
-  }, []);
-
-  useEffect(() => {
-    if (!loggedIn) return;
-    verifyAdminSession();
-  }, [loggedIn]);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    document.title = "Zeakus Institution — Website Admin";
-    let robots = document.head.querySelector('meta[name="robots"]');
-    const prev = robots?.getAttribute("content");
-    if (!robots) {
-      robots = document.createElement("meta");
-      robots.setAttribute("name", "robots");
-      document.head.appendChild(robots);
-    }
-    robots.setAttribute("content", "noindex, nofollow");
-    return () => {
-      if (prev) robots.setAttribute("content", prev);
-      else robots.remove();
-    };
-  }, []);
-
-  if (!loggedIn) {
-    return (
-      <LoginScreen
-        initialError={sessionNotice}
-        onLoggedIn={() => {
-          setSessionNotice("");
-          setLoggedIn(true);
-          reloadRemoteCms();
-        }}
-      />
-    );
-  }
+  const { hasUnsavedChanges, guardNavigation } = useAdminUnsaved();
 
   const section = SECTIONS.find((s) => s.key === active) || SECTIONS[0];
 
@@ -2138,8 +2320,11 @@ export default function AdminPage() {
               key={s.key}
               className={s.key === active ? "active" : ""}
               onClick={() => {
-                setActive(s.key);
                 setMenuOpen(false);
+                if (s.key === active) return;
+                guardNavigation(() => {
+                  setActive(s.key);
+                });
               }}
             >
               <strong>{s.label}</strong>
@@ -2156,8 +2341,12 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => {
-              logoutAdmin();
-              setLoggedIn(false);
+              guardNavigation(onSignOut, {
+                title: "Sign out with unsaved changes?",
+                message:
+                  "You have unsaved edits. Signing out will discard them without modifying the website.",
+                confirmLabel: "Sign out & discard",
+              });
             }}
           >
             Sign out
@@ -2177,12 +2366,76 @@ export default function AdminPage() {
             ☰
           </button>
           <h1>{section.label}</h1>
+          {hasUnsavedChanges && (
+            <span className="zca-dirty-pill">Unsaved changes</span>
+          )}
         </header>
 
         <div className="zca-content" key={active}>
           {section.render()}
         </div>
       </main>
+
     </div>
+  );
+}
+
+export default function AdminPage() {
+  const { reloadRemoteCms } = useCms();
+  const [loggedIn, setLoggedIn] = useState(isAdminAuthenticated);
+  const [sessionNotice, setSessionNotice] = useState("");
+
+  useEffect(() => {
+    const onExpired = () => {
+      setSessionNotice("Your admin session expired. Please sign in again.");
+      setLoggedIn(false);
+    };
+    window.addEventListener("zeakus_auth_expired", onExpired);
+    return () => window.removeEventListener("zeakus_auth_expired", onExpired);
+  }, []);
+
+  useEffect(() => {
+    if (!loggedIn) return;
+    verifyAdminSession();
+  }, [loggedIn]);
+
+  useEffect(() => {
+    document.title = "Zeakus Institution — Website Admin";
+    let robots = document.head.querySelector('meta[name="robots"]');
+    const prev = robots?.getAttribute("content");
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.setAttribute("name", "robots");
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute("content", "noindex, nofollow");
+    return () => {
+      if (prev) robots.setAttribute("content", prev);
+      else robots.remove();
+    };
+  }, []);
+
+  if (!loggedIn) {
+    return (
+      <LoginScreen
+        initialError={sessionNotice}
+        onLoggedIn={() => {
+          setSessionNotice("");
+          setLoggedIn(true);
+          reloadRemoteCms();
+        }}
+      />
+    );
+  }
+
+  return (
+    <AdminUnsavedProvider>
+      <AdminWorkspace
+        onSignOut={() => {
+          logoutAdmin();
+          setLoggedIn(false);
+        }}
+      />
+    </AdminUnsavedProvider>
   );
 }

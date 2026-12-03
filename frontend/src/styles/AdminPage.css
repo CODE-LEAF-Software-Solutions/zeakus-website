@@ -1038,4 +1038,107 @@
     padding: 15px 14px;
     border-radius: 13px;
   }
+
+  .zca-form-actions,
+  .zca-savebar-actions {
+    width: 100%;
+  }
+
+  .zca-form-actions .zca-btn,
+  .zca-savebar-actions .zca-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
+
+/* Unsaved status pills, action groups & confirmation modal */
+.zca-form-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.zca-dirty-pill,
+.zca-saved-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.zca-dirty-pill {
+  background: #fef0d3;
+  color: #a35e00;
+  border: 1px solid #f7cf86;
+}
+
+.zca-saved-pill {
+  background: #edf9f0;
+  color: #157347;
+  border: 1px solid #bde5c8;
+}
+
+.zca-savebar-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zca-savebar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.zca-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(25, 6, 40, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+.zca-modal {
+  width: min(460px, 100%);
+  padding: 24px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 64px rgba(18, 4, 38, 0.34);
+}
+
+.zca-modal h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #210b2d;
+}
+
+.zca-modal p {
+  margin: 0 0 20px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.zca-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.zca-btn[disabled] {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
