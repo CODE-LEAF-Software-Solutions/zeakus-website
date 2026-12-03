@@ -72,7 +72,7 @@ export default function Placements() {
   const partners = getList("partners");
   const achievers = getList("alumni");
   const steps = getList("pathwaySteps");
-  const heroImage = useSlotImage("placements.hero_image", "/images/placement-hero.png");
+  const heroImage = useSlotImage("placements.hero_image", "/images/placement-hero.webp");
 
   return (
     <div className="placements-page">
@@ -252,7 +252,7 @@ export default function Placements() {
               >
                 <div className="alumni-image">
                   <img
-                    src={resolveMedia(person.image, "/images/achiever-1.png")}
+                    src={resolveMedia(person.image, "/images/achiever-1.webp")}
                     alt={person.name}
                   />
 

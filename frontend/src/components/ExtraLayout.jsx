@@ -24,6 +24,7 @@ export function PageHero({
   crumbs = [],
   children,
   image,
+  imageAlt = "",
 }) {
   return (
     <section className="xp-hero">
@@ -49,7 +50,13 @@ export function PageHero({
         </Reveal>
         {image && (
           <Reveal className="xp-hero-img" delay={0.1}>
-            <img src={image} alt="" loading="eager" />
+            <img
+              src={image}
+              alt={imageAlt}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+            />
           </Reveal>
         )}
       </div>

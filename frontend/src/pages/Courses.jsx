@@ -37,7 +37,7 @@ const courses = [
     badge: "Corporate Cohort",
     rating: "4.9",
     reviews: "420+",
-    image: "/images/course-hrm.png",
+    image: "/images/course-hrm.webp",
     title: "Human Resource Management (HRM)",
     description:
       "Practical HR fundamentals, talent acquisition, UAE labour law, corporate HR operations and employee management.",
@@ -52,7 +52,7 @@ const courses = [
     badge: "Dual Country Track",
     rating: "4.9",
     reviews: "380+",
-    image: "/images/course-payroll.png",
+    image: "/images/course-payroll.webp",
     title: "Indian & UAE Payroll Management",
     description:
       "Statutory compliance including PF, ESI, TDS, gratuity, UAE WPS wage protection and payroll administration.",
@@ -67,7 +67,7 @@ const courses = [
     badge: "High Demand",
     rating: "4.8",
     reviews: "510+",
-    image: "/images/course-accounting.png",
+    image: "/images/course-accounting.webp",
     title: "GCC Accounting & Taxation",
     description:
       "Intensive training in UAE corporate tax, GCC VAT filing, accounting, bookkeeping and financial reporting.",
@@ -82,7 +82,7 @@ const courses = [
     badge: "98% Pass Rate",
     rating: "4.95",
     reviews: "290+",
-    image: "/images/course-pharmacy.png",
+    image: "/images/course-pharmacy.webp",
     title: "GCC Pharmacy Licensing",
     description:
       "Rigorous preparation and mock test banks for DHA Dubai, MOH UAE, HAAD and other GCC licensing exams.",
@@ -157,7 +157,7 @@ function Reveal({ children, className = "", delay = 0 }) {
 function CourseCard({ course, index }) {
   const { openDemo } = useLeadModal();
   const { resolveMedia } = useCms();
-  const imageSrc = resolveMedia(course.img, "/images/course-hrm.png");
+  const imageSrc = resolveMedia(course.img, "/images/course-hrm.webp");
   const tags = Array.isArray(course.tags)
     ? course.tags
     : String(course.tags || "")

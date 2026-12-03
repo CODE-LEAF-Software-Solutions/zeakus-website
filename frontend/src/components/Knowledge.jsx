@@ -166,7 +166,7 @@ export default function Knowledge() {
                 v.img?.startsWith("idb:") || v.img?.startsWith("/") || v.img?.startsWith("http")
                   ? v.img
                   : `/images/${v.img}`;
-              const imgSrc = resolveMedia(rawImg, "/images/story-1.jpg");
+              const imgSrc = resolveMedia(rawImg, "/images/story-1.webp");
               const vidSrc = resolveMedia(v.src, "/videos/story-1.mp4");
 
               return (

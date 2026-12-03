@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { MessageCircle } from "lucide-react";
@@ -10,6 +10,7 @@ import AdmissionsPopup from "./components/AdmissionsPopup";
 import { CmsProvider, useCms } from "./lib/cms";
 import { getRouteMeta } from "./data/seo";
 import { usePageMeta } from "./lib/usePageMeta";
+import { initAnalytics, trackPageView } from "./lib/analytics";
 
 import Header from "./components/Header";
 import LogoLoader from "./components/LogoLoader";
@@ -59,6 +60,15 @@ function Home() {
 function SiteLayout() {
   const { siteInfo } = useCms();
   const location = useLocation();
+
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(`${location.pathname}${location.search}`);
+  }, [location.pathname, location.search]);
+
   return (
     <LeadModalProvider>
       <LogoLoader enabled={location.pathname === "/"} />

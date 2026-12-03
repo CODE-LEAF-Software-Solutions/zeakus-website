@@ -11,7 +11,7 @@ import {
   usePageMeta,
 } from "../components/ExtraLayout";
 import { useLeadModal } from "../components/LeadModal";
-import { getRouteMeta, NOT_FOUND_META } from "../data/seo";
+import { getRouteMeta, NOT_FOUND_META, SITE_ORIGIN, absoluteUrl } from "../data/seo";
 import NotFound from "./NotFound";
 
 export default function CourseDetail() {
@@ -20,12 +20,14 @@ export default function CourseDetail() {
   const cmsCourses = getList("courses");
   const course = cmsCourses.find((c) => c.slug === slug);
   const { openDemo, openEnquiry } = useLeadModal();
-  const courseImg = course ? resolveMedia(course.img, "/images/course-hrm.png") : "";
+  const courseImg = course ? resolveMedia(course.img, "/images/course-hrm.webp") : "";
+
+  const courseUrl = absoluteUrl(`/courses/${slug}`);
 
   usePageMeta(
     course
       ? getRouteMeta(`/courses/${slug}`) || {
-          title: `${course.title} in Kochi – ZEAKUS Institution`,
+          title: `${course.title} Course in Kochi – ZEAKUS Institution`,
           description: course.short || course.cardDescription,
           path: `/courses/${slug}`,
           image: course.img || course.cardImage,
@@ -35,11 +37,21 @@ export default function CourseDetail() {
               "@type": "Course",
               name: course.title,
               description: course.overview || course.short,
+              url: courseUrl,
               provider: {
-                "@type": "Organization",
+                "@type": "EducationalOrganization",
                 name: siteInfo.name,
-                sameAs: siteInfo.instagram,
+                url: `${SITE_ORIGIN}/`,
               },
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+                { "@type": "ListItem", position: 2, name: "Courses", item: absoluteUrl("/courses") },
+                { "@type": "ListItem", position: 3, name: course.title, item: courseUrl },
+              ],
             },
           ],
         }
@@ -58,6 +70,7 @@ export default function CourseDetail() {
         title={course.title}
         text={course.short}
         image={courseImg}
+        imageAlt={`${course.title} training at ZEAKUS Institution, Kochi`}
       >
         <button
           type="button"

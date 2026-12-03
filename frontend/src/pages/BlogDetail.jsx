@@ -5,7 +5,7 @@ import { Img } from "../components/shared";
 import { PageHero, Section, usePageMeta } from "../components/ExtraLayout";
 import { BlogCard } from "./Blogs";
 import { useCms } from "../lib/cms";
-import { getRouteMeta, NOT_FOUND_META } from "../data/seo";
+import { getRouteMeta, NOT_FOUND_META, SITE_ORIGIN, absoluteUrl } from "../data/seo";
 import NotFound from "./NotFound";
 
 const formatDate = (d) =>
@@ -20,7 +20,7 @@ export default function BlogDetail() {
   const { getList, resolveMedia, siteInfo } = useCms();
   const BLOGS = getList("blogs");
   const post = BLOGS.find((b) => b.slug === slug);
-  const url = `https://zeakusinstitution.com/blogs/${slug}`;
+  const url = absoluteUrl(`/blogs/${slug}`);
 
   usePageMeta(
     post
@@ -36,9 +36,25 @@ export default function BlogDetail() {
               "@type": "Article",
               headline: post.title,
               datePublished: post.date,
+              dateModified: post.date,
               description: post.excerpt,
+              image: post.img ? absoluteUrl(post.img) : undefined,
               author: { "@type": "Organization", name: siteInfo.name },
+              publisher: {
+                "@type": "Organization",
+                name: siteInfo.name,
+                logo: { "@type": "ImageObject", url: absoluteUrl("/images/logo.png") },
+              },
               mainEntityOfPage: url,
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+                { "@type": "ListItem", position: 2, name: "Blog", item: absoluteUrl("/blogs") },
+                { "@type": "ListItem", position: 3, name: post.title, item: url },
+              ],
             },
           ],
         }
@@ -52,7 +68,7 @@ export default function BlogDetail() {
   const paragraphs = Array.isArray(post.body)
     ? post.body
     : String(post.body || "").split(/\r?\n\s*\r?\n/).filter(Boolean);
-  const postImg = resolveMedia(post.img, "/images/hrm.png");
+  const postImg = resolveMedia(post.img, "/images/hrm.webp");
 
   return (
     <div className="xp-page">

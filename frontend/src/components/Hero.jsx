@@ -98,9 +98,9 @@ const decorationImages = [
 
 export default function Hero() {
   const { openDemo } = useLeadModal();
-  const heroBg = useSlotImage("home.hero_bg", "/images/hero-bg.png");
-  const studentFemale = useSlotImage("home.hero_student_female", "/images/hero-student-1.png");
-  const studentMale = useSlotImage("home.hero_student_male", "/images/hero-student-2.png");
+  const heroBg = useSlotImage("home.hero_bg", "/images/hero-bg.webp");
+  const studentFemale = useSlotImage("home.hero_student_female", "/images/hero-student-1.webp");
+  const studentMale = useSlotImage("home.hero_student_male", "/images/hero-student-2.webp");
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
   useEffect(() => {
@@ -240,7 +240,7 @@ export default function Hero() {
             >
               <Img
                 src={studentFemale}
-                alt="Female graduate student"
+                alt="ZEAKUS Institution student trained in HR and payroll management"
                 eager
               />
             </motion.div>
@@ -257,7 +257,7 @@ export default function Hero() {
             >
               <Img
                 src={studentMale}
-                alt="Male graduate student"
+                alt="ZEAKUS Institution graduate prepared for GCC corporate careers"
                 eager
               />
             </motion.div>

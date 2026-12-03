@@ -5,12 +5,12 @@ import { SITE, COURSES, BLOGS, POLICIES } from "./siteData.js";
 
 const nodeEnv = (k) => (typeof process !== "undefined" ? process.env?.[k] : undefined);
 
-// Set VITE_SITE_URL in Vercel (e.g. https://zeakusinstitution.com). Used for
+// Set VITE_SITE_URL in Vercel (e.g. https://www.zeakusinstitution.com). Used for
 // canonical URLs, Open Graph URLs, sitemap.xml and robots.txt.
 export const SITE_ORIGIN = (
   import.meta.env?.VITE_SITE_URL ||
   nodeEnv("VITE_SITE_URL") ||
-  "https://zeakusinstitution.com"
+  "https://www.zeakusinstitution.com"
 ).replace(/\/$/, "");
 
 export const BRAND = "ZEAKUS Institution";
@@ -23,7 +23,7 @@ const abs = (p) => (/^https?:\/\//.test(p) ? p : SITE_ORIGIN + p);
 
 export const STATIC_PAGES = {
   "/": {
-    title: "ZEAKUS Institution Kochi | HRM, Payroll, GCC Accounting & Pharmacy Licensing Courses",
+    title: "ZEAKUS Institution Kochi | HRM, Payroll, GCC Accounting & Pharmacy",
     description:
       "Career-focused training in HR management, Indian & UAE payroll, GCC accounting and GCC pharmacy licensing at ZEAKUS Institution, Kaloor, Kochi. Book a free demo class.",
     priority: "1.0",
@@ -108,6 +108,16 @@ const orgJsonLd = () => ({
   sameAs: [SITE.instagram, SITE.facebook].filter(Boolean),
 });
 
+const websiteJsonLd = () => ({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": SITE_ORIGIN + "/#website",
+  name: BRAND,
+  url: SITE_ORIGIN + "/",
+  publisher: { "@id": SITE_ORIGIN + "/#organization" },
+  inLanguage: "en-IN",
+});
+
 const crumbs = (items) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -125,35 +135,79 @@ export function getRouteMeta(path) {
 
   if (STATIC_PAGES[clean]) {
     const p = STATIC_PAGES[clean];
-    const ld = clean === "/" ? [orgJsonLd()] : [];
+    const ld = clean === "/" ? [orgJsonLd(), websiteJsonLd()] : [];
     if (clean !== "/") ld.push(crumbs([["Home", "/"], [p.title.split(" – ")[0].split(" |")[0], clean]]));
     return { ...p, path: clean, jsonLd: ld };
   }
 
+  const COURSE_SEO_OVERRIDES = {
+    "hr-management": {
+      title: "HR Management Course in Kochi (with Internship) – ZEAKUS Institution",
+      description:
+        "Practical HR Management course in Kochi covering recruitment, payroll, labour law & HR analytics, with optional 1-month HR internship. Online & offline classes.",
+    },
+    "indian-uae-payroll-management": {
+      title: "Indian & UAE Payroll Management Course in Kochi – ZEAKUS Institution",
+      description:
+        "Hands-on Indian & UAE Payroll Management course in Kochi covering PF, ESI, TDS, UAE WPS, gratuity and statutory compliance for India & GCC careers.",
+    },
+    "gcc-accounting": {
+      title: "GCC Accounting Course in Kerala – ZEAKUS Institution",
+      description:
+        "Practical GCC Accounting course in Kerala focused on Gulf VAT, bookkeeping, financial reporting & office workflows for India and GCC finance roles.",
+    },
+    "gcc-pharmacy-licensing": {
+      title: "GCC Pharmacy Licensing Preparation Course in Kerala – ZEAKUS",
+      description:
+        "Structured GCC Pharmacy Licensing exam preparation in Kochi & online with subject-wise classes, exam strategy and mock assessments for pharmacy graduates.",
+    },
+  };
+
   const course = COURSES.find((c) => `/courses/${c.slug}` === clean);
   if (course) {
+    const seoOverride = COURSE_SEO_OVERRIDES[course.slug];
+    const validFaqs = (course.faqs || []).filter(
+      ([q, a]) => q && a && !/to be confirmed/i.test(a)
+    );
+    const jsonLd = [
+      {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        name: course.title,
+        description: course.overview,
+        url: abs(clean),
+        provider: {
+          "@type": "EducationalOrganization",
+          name: SITE.name,
+          url: SITE_ORIGIN + "/",
+        },
+      },
+      crumbs([["Home", "/"], ["Courses", "/courses"], [course.title, clean]]),
+    ];
+
+    if (validFaqs.length > 0) {
+      jsonLd.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: validFaqs.map(([q, a]) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: a,
+          },
+        })),
+      });
+    }
+
     return {
-      title: `${course.title} Course in Kochi – ZEAKUS Institution`,
-      description: course.short,
+      title: seoOverride?.title || `${course.title} Course in Kochi – ZEAKUS Institution`,
+      description: seoOverride?.description || course.short,
       path: clean,
       image: course.img,
       priority: "0.8",
       changefreq: "monthly",
-      jsonLd: [
-        {
-          "@context": "https://schema.org",
-          "@type": "Course",
-          name: course.title,
-          description: course.overview,
-          url: abs(clean),
-          provider: {
-            "@type": "EducationalOrganization",
-            name: SITE.name,
-            url: SITE_ORIGIN + "/",
-          },
-        },
-        crumbs([["Home", "/"], ["Courses", "/courses"], [course.title, clean]]),
-      ],
+      jsonLd,
     };
   }
 

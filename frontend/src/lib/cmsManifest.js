@@ -26,7 +26,7 @@ export const SLOT_MANIFEST = [
     label: "Hero Background Graphic",
     help: "Decorative purple backdrop image behind the homepage hero card.",
     fields: ["image"],
-    defaultImage: "/images/hero-bg.png",
+    defaultImage: "/images/hero-bg.webp",
   },
   {
     key: "home.hero_student_female",
@@ -34,7 +34,7 @@ export const SLOT_MANIFEST = [
     label: "Hero Student (Left / Female)",
     help: "Transparent portrait illustration shown on the left side of the hero.",
     fields: ["image"],
-    defaultImage: "/images/hero-student-1.png",
+    defaultImage: "/images/hero-student-1.webp",
   },
   {
     key: "home.hero_student_male",
@@ -42,7 +42,7 @@ export const SLOT_MANIFEST = [
     label: "Hero Student (Right / Male)",
     help: "Transparent portrait illustration shown on the right side of the hero.",
     fields: ["image"],
-    defaultImage: "/images/hero-student-2.png",
+    defaultImage: "/images/hero-student-2.webp",
   },
   {
     key: "home.career_classroom",
@@ -50,7 +50,7 @@ export const SLOT_MANIFEST = [
     label: "Career Journey Campus Photo",
     help: "Photo in the 'Your Career Journey Starts Here' section.",
     fields: ["image"],
-    defaultImage: "/images/classroom.png",
+    defaultImage: "/images/classroom.webp",
   },
 
   // ABOUT PAGE
@@ -60,7 +60,7 @@ export const SLOT_MANIFEST = [
     label: "About Hero Campus Photo",
     help: "Featured photo card at the top right of the About Us page.",
     fields: ["image", "eyebrow", "title"],
-    defaultImage: "/images/about-hero.png",
+    defaultImage: "/images/about-hero.webp",
   },
 
   // PLACEMENTS PAGE
@@ -70,7 +70,7 @@ export const SLOT_MANIFEST = [
     label: "Placements Hero Banner",
     help: "Wide graduate cohort photo at the top of the Placements page.",
     fields: ["image"],
-    defaultImage: "/images/placement-hero.png",
+    defaultImage: "/images/placement-hero.webp",
   },
 
   // GALLERY HERO
@@ -80,7 +80,7 @@ export const SLOT_MANIFEST = [
     label: "Gallery Hero Featured Image",
     help: "Right-side featured photo in the Gallery page hero.",
     fields: ["image", "eyebrow", "title"],
-    defaultImage: "/images/classroom.png",
+    defaultImage: "/images/classroom.webp",
   },
 
   // BLOGS HERO
@@ -90,7 +90,7 @@ export const SLOT_MANIFEST = [
     label: "Blogs Hero Featured Image",
     help: "Right-side featured photo in the Blogs / Knowledge Centre hero.",
     fields: ["image", "eyebrow", "title"],
-    defaultImage: "/images/about-labs.png",
+    defaultImage: "/images/about-labs.webp",
   },
 
   // CONTACT PAGE
@@ -100,7 +100,7 @@ export const SLOT_MANIFEST = [
     label: "Contact Campus Photo",
     help: "Campus photo shown in the top hero of the Contact Us page.",
     fields: ["image", "title", "body"],
-    defaultImage: "/images/campus.png",
+    defaultImage: "/images/campus.webp",
   },
 ];
 
@@ -844,56 +844,56 @@ export const DEFAULT_LISTS = {
         badge: "Corporate Cohort",
         rating: "4.9",
         reviews: "420+",
-        cardImage: "/images/course-hrm.png",
+        cardImage: "/images/course-hrm.webp",
         cardDuration: "3 mos training + 3 mos internship",
         cardMode: "Offline • Kaloor Campus",
         cardCertificate: "Fee on enquiry (Installments)",
         cardDescription:
           "Practical HR fundamentals, talent acquisition, UAE labour law, corporate HR operations and employee management.",
         tags: ["SHRM Aligned", "HRMS Tools", "UAE Labor Law"],
-        homeImg: "/images/hrm.png",
+        homeImg: "/images/hrm.webp",
       },
       {
         cardCategory: "Payroll & Statutory",
         badge: "Dual Country Track",
         rating: "4.9",
         reviews: "380+",
-        cardImage: "/images/course-payroll.png",
+        cardImage: "/images/course-payroll.webp",
         cardDuration: "3 Months Comprehensive",
         cardMode: "Hybrid (Classroom & Online)",
         cardCertificate: "Dual Country Cert. (IND • UAE)",
         cardDescription:
           "Statutory compliance including PF, ESI, TDS, gratuity, UAE WPS wage protection and payroll administration.",
         tags: ["Tally Prime", "UAE WPS", "Excel Advanced"],
-        homeImg: "/images/payroll.jpg",
+        homeImg: "/images/payroll.webp",
       },
       {
         cardCategory: "GCC Accounting & Tax",
         badge: "High Demand",
         rating: "4.8",
         reviews: "510+",
-        cardImage: "/images/course-accounting.png",
+        cardImage: "/images/course-accounting.webp",
         cardDuration: "3.5 Months Intensive",
         cardMode: "Offline & Executive Batches",
         cardCertificate: "Tally Prime, Zoho & QuickBooks",
         cardDescription:
           "Intensive training in UAE corporate tax, GCC VAT filing, accounting, bookkeeping and financial reporting.",
         tags: ["UAE VAT", "Corporate Tax", "Zoho Books"],
-        homeImg: "/images/accounting.jpg",
+        homeImg: "/images/accounting.webp",
       },
       {
         cardCategory: "Pharmacy Licensing",
         badge: "98% Pass Rate",
         rating: "4.95",
         reviews: "290+",
-        cardImage: "/images/course-pharmacy.png",
+        cardImage: "/images/course-pharmacy.webp",
         cardDuration: "2.5 Months Fast-Track",
         cardMode: "Online & Offline Lab Sessions",
         cardCertificate: "98% First-Attempt Success",
         cardDescription:
           "Rigorous preparation and mock test banks for DHA Dubai, MOH UAE, HAAD and other GCC licensing exams.",
         tags: ["DHA + MOH", "HAAD / DOH", "Prometric Banks"],
-        homeImg: "/images/pharmacy.jpg",
+        homeImg: "/images/pharmacy.webp",
       },
     ][idx] || {};
 
@@ -993,7 +993,7 @@ export const DEFAULT_LISTS = {
       id: "mentor-1",
       order: 0,
       is_published: true,
-      img: "/images/mentor-1.jpg",
+      img: "/images/mentor-1.webp",
       exp: "14+ Yrs Exp",
       area: "GCC LABOR LAW & HR",
       name: "Dr. Kavitha Menon",
@@ -1004,7 +1004,7 @@ export const DEFAULT_LISTS = {
       id: "mentor-2",
       order: 1,
       is_published: true,
-      img: "/images/mentor-2.jpg",
+      img: "/images/mentor-2.webp",
       exp: "12+ Yrs Exp",
       area: "PAYROLL & TAXATION",
       name: "Rajesh Nair, FCA",
@@ -1015,7 +1015,7 @@ export const DEFAULT_LISTS = {
       id: "mentor-3",
       order: 2,
       is_published: true,
-      img: "/images/mentor-3.jpg",
+      img: "/images/mentor-3.webp",
       exp: "10+ Yrs Exp",
       area: "CORPORATE VAT & AUDIT",
       name: "Mohammed Farhan, CMA",
@@ -1026,7 +1026,7 @@ export const DEFAULT_LISTS = {
       id: "mentor-4",
       order: 3,
       is_published: true,
-      img: "/images/mentor-4.jpg",
+      img: "/images/mentor-4.webp",
       exp: "98% Pass Rate",
       area: "CLINICAL LICENSURE",
       name: "Dr. Sarah Joseph, PharmD",
@@ -1042,7 +1042,7 @@ export const DEFAULT_LISTS = {
       tag: "THE Z PODCAST • EP. 14",
       title: "Careers in UAE & GCC Corporate World",
       sub: "Insider tips with industry practitioners & mentors",
-      img: "/images/video-1.jpg",
+      img: "/images/video-1.webp",
       src: "/videos/podcast.mp4",
       dur: "24 min",
       wide: false,
@@ -1056,7 +1056,7 @@ export const DEFAULT_LISTS = {
       tag: "GRADUATION SPOTLIGHT",
       title: "Meet the Class of 2026 Achievers",
       sub: "Placement stories across Top 4 consultancies & hospitals",
-      img: "/images/video-2.jpg",
+      img: "/images/video-2.webp",
       src: "/videos/class2026.mp4",
       dur: "12 min",
       wide: false,
@@ -1070,7 +1070,7 @@ export const DEFAULT_LISTS = {
       tag: "CAMPUS LIFE & CULTURAL FEST",
       title: "Zeakus Institution Vibes!",
       sub: "Ripples annual fest, acoustic jams, hackathons & leadership meetups",
-      img: "/images/video-3.jpg",
+      img: "/images/video-3.webp",
       src: "/videos/vibes.mp4",
       dur: "Highlights • 4K",
       wide: true,
@@ -1086,7 +1086,7 @@ export const DEFAULT_LISTS = {
       tag: "FINANCE",
       title: "From Fresher to Financial Analyst at Al Ahsan",
       sub: "B.Com to Corporate GCC",
-      img: "/images/story-1.jpg",
+      img: "/images/story-1.webp",
       src: "/videos/story-1.mp4",
       duration: "0:08",
     },
@@ -1097,7 +1097,7 @@ export const DEFAULT_LISTS = {
       tag: "HEALTHCARE",
       title: "Cracking MOH Pharmacy Licensure on 1st",
       sub: "PharmD Specialist Track",
-      img: "/images/story-2.jpg",
+      img: "/images/story-2.webp",
       src: "/videos/story-2.mp4",
       duration: "0:08",
     },
@@ -1110,7 +1110,7 @@ export const DEFAULT_LISTS = {
       number: "PILLAR 01",
       shortTitle: "Simulated Labs & ERP",
       title: "Industry-Simulated Labs & Hands-on ERP",
-      image: "/images/about-labs.png",
+      image: "/images/about-labs.webp",
       description:
         "Live enterprise sandbox environments with SAP S/4HANA, Tally Prime Gold, and clinical EHR dispensaries for real-world transaction handling. Students learn on enterprise-tier software architectures from day one.",
       features: [
@@ -1129,7 +1129,7 @@ export const DEFAULT_LISTS = {
       number: "PILLAR 02",
       shortTitle: "Dual GCC & India Law",
       title: "Dual GCC & India Regulatory Framework",
-      image: "/images/about-labs.png",
+      image: "/images/about-labs.webp",
       description:
         "Learn the statutory and regulatory frameworks used across India and GCC markets. Our curriculum connects practical business operations with UAE corporate tax, VAT, payroll and Indian compliance.",
       features: [
@@ -1148,7 +1148,7 @@ export const DEFAULT_LISTS = {
       number: "PILLAR 03",
       shortTitle: "Practitioner Mentorship",
       title: "Direct Practitioner Mentorship",
-      image: "/images/about-labs.png",
+      image: "/images/about-labs.webp",
       description:
         "Learn directly from industry practitioners, experienced finance leaders, HR professionals and licensed healthcare experts through practical workshops and guided case studies.",
       features: [
@@ -1167,7 +1167,7 @@ export const DEFAULT_LISTS = {
       number: "PILLAR 04",
       shortTitle: "100% Placement & MoUs",
       title: "Placement Support & Corporate Partnerships",
-      image: "/images/about-labs.png",
+      image: "/images/about-labs.webp",
       description:
         "Our career development pathway connects graduates with hiring networks across Kochi, Dubai and the wider GCC. Get structured interview preparation and professional career guidance.",
       features: [
@@ -1229,10 +1229,10 @@ export const DEFAULT_LISTS = {
     { id: "part-8", order: 7, is_published: true, name: "Sobha Realty", logo: "◉ SOBHA", color: "#8b7957", description: "Procurement & Finance", type: "purple" },
   ],
   alumni: [
-    { id: "alum-1", order: 0, is_published: true, name: "Mohammed Shanil", role: "Senior Accountant", company: "Al Jashan Trading • Dubai", salary: "AED 8,500/mo", quote: "Cracked my Dubai interview on the first round.", image: "/images/achiever-1.png" },
-    { id: "alum-2", order: 1, is_published: true, name: "Dr. Sarah Joseph", role: "Clinical Pharmacist", company: "Aster Hospital • Abu Dhabi", salary: "AED 14,000/mo", quote: "Cleared all licensing before boarding my flight.", image: "/images/achiever-2.png" },
-    { id: "alum-3", order: 2, is_published: true, name: "Akhil Varghese", role: "Payroll Specialist", company: "Landmark Group • Dubai", salary: "AED 7,200/mo", quote: "GCC regulatory knowledge gave me an instant edge.", image: "/images/achiever-3.png" },
-    { id: "alum-4", order: 3, is_published: true, name: "Ananya Menon", role: "HR Executive", company: "LuLu Group • Kochi", salary: "₹6.5 LPA", quote: "Real mock interviews prepared me thoroughly.", image: "/images/achiever-4.png" },
+    { id: "alum-1", order: 0, is_published: true, name: "Mohammed Shanil", role: "Senior Accountant", company: "Al Jashan Trading • Dubai", salary: "AED 8,500/mo", quote: "Cracked my Dubai interview on the first round.", image: "/images/achiever-1.webp" },
+    { id: "alum-2", order: 1, is_published: true, name: "Dr. Sarah Joseph", role: "Clinical Pharmacist", company: "Aster Hospital • Abu Dhabi", salary: "AED 14,000/mo", quote: "Cleared all licensing before boarding my flight.", image: "/images/achiever-2.webp" },
+    { id: "alum-3", order: 2, is_published: true, name: "Akhil Varghese", role: "Payroll Specialist", company: "Landmark Group • Dubai", salary: "AED 7,200/mo", quote: "GCC regulatory knowledge gave me an instant edge.", image: "/images/achiever-3.webp" },
+    { id: "alum-4", order: 3, is_published: true, name: "Ananya Menon", role: "HR Executive", company: "LuLu Group • Kochi", salary: "₹6.5 LPA", quote: "Real mock interviews prepared me thoroughly.", image: "/images/achiever-4.webp" },
   ],
   pathwaySteps: [
     { id: "step-1", order: 0, is_published: true, number: "01", title: "Learn & Practice", description: "Hands-on ERP, clinical tools & live simulated software training.", color: "purple" },
@@ -1241,15 +1241,15 @@ export const DEFAULT_LISTS = {
     { id: "step-4", order: 3, is_published: true, number: "04", title: "Campus Drives", description: "Direct hiring interviews, fast visa issuance & Day One onboarding.", color: "dark" },
   ],
   gallery: [
-    { id: "gal-1", order: 0, is_published: true, title: "Classroom session", cat: "Classroom", img: "/images/classroom.png" },
-    { id: "gal-2", order: 1, is_published: true, title: "Campus", cat: "Campus", img: "/images/campus.png" },
-    { id: "gal-3", order: 2, is_published: true, title: "Practical training lab", cat: "Training", img: "/images/about-labs.png" },
-    { id: "gal-4", order: 3, is_published: true, title: "Learning at ZEAKUS", cat: "Classroom", img: "/images/about-hero.png" },
-    { id: "gal-5", order: 4, is_published: true, title: "Career guidance", cat: "Workshops", img: "/images/placement-hero.png" },
-    { id: "gal-6", order: 5, is_published: true, title: "Student story", cat: "Events", img: "/images/story-1.jpg" },
-    { id: "gal-7", order: 6, is_published: true, title: "Campus Life & Cultural Fest", cat: "Events", img: "/images/video-3.jpg" },
-    { id: "gal-8", order: 7, is_published: true, title: "The Z Podcast Studio", cat: "Workshops", img: "/images/video-1.jpg" },
-    { id: "gal-9", order: 8, is_published: true, title: "Class of 2026 Spotlight", cat: "Campus", img: "/images/video-2.jpg" },
+    { id: "gal-1", order: 0, is_published: true, title: "Classroom session", cat: "Classroom", img: "/images/classroom.webp" },
+    { id: "gal-2", order: 1, is_published: true, title: "Campus", cat: "Campus", img: "/images/campus.webp" },
+    { id: "gal-3", order: 2, is_published: true, title: "Practical training lab", cat: "Training", img: "/images/about-labs.webp" },
+    { id: "gal-4", order: 3, is_published: true, title: "Learning at ZEAKUS", cat: "Classroom", img: "/images/about-hero.webp" },
+    { id: "gal-5", order: 4, is_published: true, title: "Career guidance", cat: "Workshops", img: "/images/placement-hero.webp" },
+    { id: "gal-6", order: 5, is_published: true, title: "Student story", cat: "Events", img: "/images/story-1.webp" },
+    { id: "gal-7", order: 6, is_published: true, title: "Campus Life & Cultural Fest", cat: "Events", img: "/images/video-3.webp" },
+    { id: "gal-8", order: 7, is_published: true, title: "The Z Podcast Studio", cat: "Workshops", img: "/images/video-1.webp" },
+    { id: "gal-9", order: 8, is_published: true, title: "Class of 2026 Spotlight", cat: "Campus", img: "/images/video-2.webp" },
   ],
   blogs: [
     {
@@ -1259,7 +1259,7 @@ export const DEFAULT_LISTS = {
       slug: "how-to-start-a-career-in-human-resources",
       title: "How to Start a Career in Human Resources",
       cat: "HR Management",
-      img: "/images/hrm.png",
+      img: "/images/hrm.webp",
       excerpt: "A beginner-friendly look at the skills and first steps for an HR career.",
       body: [
         "Human resources blends people skills with process knowledge.",
@@ -1276,7 +1276,7 @@ export const DEFAULT_LISTS = {
       slug: "payroll-basics-india-vs-uae",
       title: "Payroll Basics: India vs UAE",
       cat: "Payroll Management",
-      img: "/images/payroll.jpg",
+      img: "/images/payroll.webp",
       excerpt: "Key differences between Indian statutory payroll and UAE WPS-based payroll.",
       body: [
         "Indian payroll involves PF, ESI and TDS.",
@@ -1293,7 +1293,7 @@ export const DEFAULT_LISTS = {
       slug: "preparing-for-pharmacy-licensing-exams",
       title: "Preparing for Pharmacy Licensing Exams",
       cat: "Career Guidance",
-      img: "/images/pharmacy.jpg",
+      img: "/images/pharmacy.webp",
       excerpt: "Study planning tips for licensing exam candidates.",
       body: [
         "Build a subject-wise plan.",

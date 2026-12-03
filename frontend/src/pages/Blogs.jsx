@@ -28,7 +28,7 @@ const formatDate = (d) =>
 
 export function BlogCard({ post, index = 0 }) {
   const { resolveMedia } = useCms();
-  const imgSrc = resolveMedia(post.img, "/images/hrm.png");
+  const imgSrc = resolveMedia(post.img, "/images/hrm.webp");
 
   return (
     <Reveal delay={index * 0.06}>
@@ -61,7 +61,7 @@ export default function Blogs() {
   const { openEnquiry } = useLeadModal();
   const { getList, getSlot } = useCms();
   const BLOGS = getList("blogs");
-  const heroSlot = getSlot("blogs.hero_image", "/images/about-labs.png", {
+  const heroSlot = getSlot("blogs.hero_image", "/images/about-labs.webp", {
     eyebrow: "KNOWLEDGE CENTRE",
     title: "Industry Roadmaps & Insights",
   });

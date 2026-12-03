@@ -32,7 +32,16 @@ export function Img({ src, alt, className = "", eager = false }) {
   const [failed, setFailed] = useState(false);
   return (
     <div className={`img-wrap ${className}`}>
-      {!failed && <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} onError={() => setFailed(true)} />}
+      {!failed && (
+        <img
+          src={src}
+          alt={alt}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={eager ? "high" : undefined}
+          onError={() => setFailed(true)}
+        />
+      )}
       {failed && <span className="img-fallback">{alt}</span>}
     </div>
   );

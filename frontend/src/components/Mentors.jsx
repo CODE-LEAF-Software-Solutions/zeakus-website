@@ -51,7 +51,7 @@ export default function Mentors() {
             const rawImg = mentor.img?.startsWith("idb:") || mentor.img?.startsWith("/") || mentor.img?.startsWith("http")
               ? mentor.img
               : `/images/${mentor.img}`;
-            const imgSrc = resolveMedia(rawImg, "/images/mentor-1.jpg");
+            const imgSrc = resolveMedia(rawImg, "/images/mentor-1.webp");
             const tags = Array.isArray(mentor.tags)
               ? mentor.tags
               : String(mentor.tags || "")

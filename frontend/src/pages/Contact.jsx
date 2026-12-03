@@ -62,7 +62,7 @@ function Contact() {
   const { getList, getSlot, siteInfo } = useCms();
   const helplines = getList("helplines");
   const programs = getList("courses").map((c) => c.title);
-  const heroSlot = getSlot("contact.hero_image", "/images/campus.png", {
+  const heroSlot = getSlot("contact.hero_image", "/images/campus.webp", {
     title: "Global Academic Hubs",
     body: "Kochi Infopark",
   });

@@ -24,7 +24,7 @@ export const COURSES = [
     cat: "HR",
     duration: "3 months training + 3 months internship (subject to confirmation)",
     mode: "Offline",
-    img: "/images/course-hrm.png",
+    img: "/images/course-hrm.webp",
     short:
       "Learn HR fundamentals, recruitment concepts and day-to-day HR operations with practical training.",
     overview:
@@ -78,7 +78,7 @@ export const COURSES = [
     cat: "Payroll",
     duration: TBC,
     mode: "Offline",
-    img: "/images/course-payroll.png",
+    img: "/images/course-payroll.webp",
     short:
       "Master Indian and UAE payroll including PF, ESI, TDS, gratuity and WPS.",
     overview:
@@ -129,7 +129,7 @@ export const COURSES = [
     cat: "Accounting",
     duration: TBC,
     mode: "Offline",
-    img: "/images/course-accounting.png",
+    img: "/images/course-accounting.webp",
     short:
       "Practical GCC accounting with VAT, corporate tax and financial reporting.",
     overview:
@@ -164,7 +164,7 @@ export const COURSES = [
     cat: "Pharmacy",
     duration: TBC,
     mode: "Online & Offline",
-    img: "/images/course-pharmacy.png",
+    img: "/images/course-pharmacy.webp",
     short:
       "Subject-based exam preparation with guidance and practice assessments for GCC pharmacy licensing.",
     overview:
@@ -202,7 +202,7 @@ export const BLOGS = [
     slug: "how-to-start-a-career-in-human-resources",
     title: "How to Start a Career in Human Resources",
     cat: "HR Management",
-    img: "/images/hrm.png",
+    img: "/images/hrm.webp",
     excerpt:
       "A beginner-friendly look at the skills and first steps for an HR career.",
     body: [
@@ -217,7 +217,7 @@ export const BLOGS = [
     slug: "payroll-basics-india-vs-uae",
     title: "Payroll Basics: India vs UAE",
     cat: "Payroll Management",
-    img: "/images/payroll.jpg",
+    img: "/images/payroll.webp",
     excerpt:
       "Key differences between Indian statutory payroll and UAE WPS-based payroll.",
     body: [
@@ -232,7 +232,7 @@ export const BLOGS = [
     slug: "preparing-for-pharmacy-licensing-exams",
     title: "Preparing for Pharmacy Licensing Exams",
     cat: "Career Guidance",
-    img: "/images/pharmacy.jpg",
+    img: "/images/pharmacy.webp",
     excerpt: "Study planning tips for licensing exam candidates.",
     body: [
       "Build a subject-wise plan.",
@@ -248,47 +248,47 @@ export const GALLERY_ITEMS = [
   {
     title: "Classroom session",
     cat: "Classroom",
-    img: "/images/classroom.png",
+    img: "/images/classroom.webp",
   },
   {
     title: "Campus",
     cat: "Campus",
-    img: "/images/campus.png",
+    img: "/images/campus.webp",
   },
   {
     title: "Practical training lab",
     cat: "Training",
-    img: "/images/about-labs.png",
+    img: "/images/about-labs.webp",
   },
   {
     title: "Learning at ZEAKUS",
     cat: "Classroom",
-    img: "/images/about-hero.png",
+    img: "/images/about-hero.webp",
   },
   {
     title: "Career guidance",
     cat: "Workshops",
-    img: "/images/placement-hero.png",
+    img: "/images/placement-hero.webp",
   },
   {
     title: "Student story",
     cat: "Events",
-    img: "/images/story-1.jpg",
+    img: "/images/story-1.webp",
   },
   {
     title: "Campus Life & Cultural Fest",
     cat: "Events",
-    img: "/images/video-3.jpg",
+    img: "/images/video-3.webp",
   },
   {
     title: "The Z Podcast Studio",
     cat: "Workshops",
-    img: "/images/video-1.jpg",
+    img: "/images/video-1.webp",
   },
   {
     title: "Class of 2026 Spotlight",
     cat: "Campus",
-    img: "/images/video-2.jpg",
+    img: "/images/video-2.webp",
   },
 ];
 

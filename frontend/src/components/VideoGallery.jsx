@@ -80,7 +80,7 @@ export default function VideoGallery() {
             const rawImg = v.img?.startsWith("idb:") || v.img?.startsWith("/") || v.img?.startsWith("http")
               ? v.img
               : `/images/${v.img}`;
-            const imgSrc = resolveMedia(rawImg, "/images/video-1.jpg");
+            const imgSrc = resolveMedia(rawImg, "/images/video-1.webp");
             const videoSrc = resolveMedia(v.src, "/videos/podcast.mp4");
 
             return (

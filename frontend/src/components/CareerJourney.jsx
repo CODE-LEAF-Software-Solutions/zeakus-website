@@ -36,7 +36,7 @@ const perks = [
 ];
 
 export default function CareerJourney() {
-  const campusPhoto = useSlotImage("home.career_classroom", "/images/classroom.png");
+  const campusPhoto = useSlotImage("home.career_classroom", "/images/classroom.webp");
 
   return (
     <section className="career" id="about">

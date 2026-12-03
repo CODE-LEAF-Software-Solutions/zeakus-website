@@ -72,7 +72,7 @@ export default function About() {
   const { getList, getSlot, resolveMedia } = useCms();
   const statistics = getList("aboutStats");
   const pillars = getList("aboutPillars");
-  const heroSlot = getSlot("about.hero_image", "/images/about-hero.png", {
+  const heroSlot = getSlot("about.hero_image", "/images/about-hero.webp", {
     eyebrow: "ACADEMIC HUB & SMART CAMPUS",
     title: "Kochi & Dubai Cohorts",
   });
@@ -360,7 +360,7 @@ export default function About() {
 
                   <div className="about-pillar-image">
                     <img
-                      src={resolveMedia(currentPillar.image, "/images/about-labs.png")}
+                      src={resolveMedia(currentPillar.image, "/images/about-labs.webp")}
                       alt={currentPillar.title}
                     />
 

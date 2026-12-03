@@ -23,7 +23,7 @@ export default function Gallery() {
   const { openDemo } = useLeadModal();
   const { getList, getSlot, resolveMedia, siteInfo } = useCms();
   const GALLERY_ITEMS = getList("gallery");
-  const heroSlot = getSlot("gallery.hero_image", "/images/classroom.png", {
+  const heroSlot = getSlot("gallery.hero_image", "/images/classroom.webp", {
     eyebrow: "LIFE AT ZEAKUS",
     title: "Kaloor Smart Campus, Kochi",
   });
@@ -159,7 +159,7 @@ export default function Gallery() {
 
           <div className="gb-gallery-grid">
             {filteredItems.map((item, idx) => {
-              const imgSrc = resolveMedia(item.img, "/images/classroom.png");
+              const imgSrc = resolveMedia(item.img, "/images/classroom.webp");
               return (
                 <Reveal key={item.id || item.title} delay={idx * 0.05}>
                   <button
@@ -218,7 +218,7 @@ export default function Gallery() {
                 </button>
 
                 <img
-                  src={resolveMedia(filteredItems[lightboxIndex].img, "/images/classroom.png")}
+                  src={resolveMedia(filteredItems[lightboxIndex].img, "/images/classroom.webp")}
                   alt={filteredItems[lightboxIndex].title}
                   onClick={(e) => e.stopPropagation()}
                 />
