@@ -8,7 +8,7 @@
   left: 0;
   z-index: 1000;
   width: 100%;
-  height: clamp(86px, 10.6vh, 106px);
+  height: clamp(66px, 9.2vh, 96px);
   background: #ffffff;
   border-bottom: 1px solid #f2ecf7;
   transition: box-shadow 0.3s ease, background 0.3s ease;
@@ -52,8 +52,8 @@
 }
 
 .logo-mark {
-  width: clamp(74px, 9.4vh, 92px);
-  height: clamp(74px, 9.4vh, 92px);
+  width: clamp(56px, 8vh, 84px);
+  height: clamp(56px, 8vh, 84px);
   flex-shrink: 0;
 
   display: flex;

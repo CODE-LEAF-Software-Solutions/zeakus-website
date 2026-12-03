@@ -4,7 +4,7 @@
 
 .hero {
   width: 100%;
-  padding: clamp(10px, 1.8vh, 20px) 0 clamp(18px, 2.8vh, 30px);
+  padding: clamp(6px, 1vh, 14px) 0 clamp(10px, 1.6vh, 18px);
   background: #ffffff;
   overflow: hidden;
 }
@@ -19,7 +19,7 @@
 .hero-card {
   position: relative;
   width: 100%;
-  min-height: clamp(465px, calc(100dvh - 134px), 585px);
+  min-height: clamp(390px, calc(100dvh - 118px), 570px);
   display: flex;
   align-items: center;
   isolation: isolate;
@@ -134,10 +134,10 @@
 
 
 .hero-copy > p {
-  max-width: 440px;
+  max-width: 515px;
   color: #55485c;
-  font-size: 15px;
-  line-height: 1.75;
+  font-size: 14.5px;
+  line-height: 1.62;
 }
 
 /* =====================================
@@ -444,6 +444,55 @@
 
   .hero-visual {
     width: 51%;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 760px) {
+
+  .hero {
+    padding: 6px 0 10px;
+  }
+
+  .hero-card {
+    min-height: clamp(390px, calc(100dvh - 96px), 540px);
+    height: auto;
+  }
+
+  .hero-copy {
+    width: 52%;
+    padding: 14px 0 14px 5.5%;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(28px, 3.2vw, 40px);
+    line-height: 1.08;
+    margin: 8px 0 6px;
+  }
+
+  .hero-copy > p {
+    max-width: 520px;
+    font-size: 13px;
+    line-height: 1.48;
+  }
+
+  .hero-btns {
+    margin-top: 12px;
+    gap: 10px;
+  }
+
+  .hero-primary-btn,
+  .hero-secondary-btn {
+    min-height: 40px;
+    padding: 0 18px;
+  }
+
+  .hero-proof {
+    margin-top: 12px;
+  }
+
+  .hero-avatars span {
+    width: 30px;
+    height: 30px;
   }
 }
 
