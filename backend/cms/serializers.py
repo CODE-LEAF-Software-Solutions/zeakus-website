@@ -57,13 +57,33 @@ class ContentItemSerializer(serializers.ModelSerializer):
         ]
 
     def to_internal_value(self, data):
-        mutable = data.copy() if hasattr(data, "copy") else dict(data)
+        if hasattr(data, "dict"):
+            # Convert QueryDict (multipart/form-data) to a plain dict so DRF
+            # JSONField parses the decoded payload dict instead of coercing it
+            # back through HTML input handling.
+            mutable = data.dict()
+        elif hasattr(data, "copy"):
+            mutable = dict(data.copy())
+        else:
+            mutable = dict(data)
+
         raw_payload = mutable.get("payload")
         if isinstance(raw_payload, str):
-            try:
-                mutable["payload"] = json.loads(raw_payload)
-            except json.JSONDecodeError:
-                pass
+            raw_str = raw_payload.strip()
+            if raw_str == "":
+                mutable["payload"] = {}
+            else:
+                try:
+                    parsed = json.loads(raw_str)
+                except json.JSONDecodeError:
+                    raise serializers.ValidationError(
+                        {"payload": "Value must be valid JSON."}
+                    )
+                if not isinstance(parsed, dict):
+                    raise serializers.ValidationError(
+                        {"payload": "Payload must be a JSON object."}
+                    )
+                mutable["payload"] = parsed
         return super().to_internal_value(mutable)
 
     def get_frontend_item(self, obj):

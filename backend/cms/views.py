@@ -132,6 +132,14 @@ class ContentItemViewSet(viewsets.ModelViewSet):
             qs = qs.filter(is_published=True)
         return qs
 
+    def perform_update(self, serializer):
+        instance = serializer.instance
+        if self.request.data.get("clear_image") in ("1", "true", True):
+            instance.image = None
+        if self.request.data.get("clear_video") in ("1", "true", True):
+            instance.video = None
+        serializer.save()
+
     @action(detail=False, methods=["post"], url_path="sync-list")
     def sync_list(self, request):
         """Seed or overwrite an entire list_key cleanly before individual item edits."""

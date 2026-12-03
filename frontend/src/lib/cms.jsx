@@ -79,7 +79,10 @@ function getRefreshToken() {
   }
 }
 
+let authEpoch = 0;
+
 function setAuthTokens({ access, refresh }) {
+  authEpoch += 1;
   try {
     if (access) window.localStorage.setItem(ACCESS_TOKEN_KEY, access);
     if (refresh) window.localStorage.setItem(REFRESH_TOKEN_KEY, refresh);
@@ -90,6 +93,8 @@ function setAuthTokens({ access, refresh }) {
 }
 
 function clearAuthTokens() {
+  authEpoch += 1;
+  refreshPromise = null;
   try {
     window.localStorage.removeItem(ACCESS_TOKEN_KEY);
     window.localStorage.removeItem(REFRESH_TOKEN_KEY);
@@ -142,7 +147,7 @@ export function hasLocalAdminAccount() {
 
 export function isAdminAuthenticated() {
   if (hasBackendApi()) {
-    return Boolean(getAccessToken());
+    return Boolean(getAccessToken() || getRefreshToken());
   }
   try {
     return window.sessionStorage.getItem(SESSION_KEY) === "1" && hasLocalAdminAccount();
@@ -198,23 +203,47 @@ async function extractErrorMessage(response) {
   return `Request failed (${response.status})`;
 }
 
+let refreshPromise = null;
+
 async function refreshAccessToken() {
   const refresh = getRefreshToken();
-  if (!refresh || !API_BASE) return false;
-  try {
-    const res = await fetch(`${API_BASE}/api/auth/token/refresh/`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh }),
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    if (!data?.access) return false;
-    setAuthTokens({ access: data.access, refresh: data.refresh || refresh });
-    return true;
-  } catch {
-    return false;
+  if (!refresh || !API_BASE) return { ok: false, expired: true };
+
+  if (!refreshPromise) {
+    const startEpoch = authEpoch;
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/token/refresh/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh }),
+        });
+        if (authEpoch !== startEpoch) {
+          return { ok: false, expired: false };
+        }
+        if (res.status === 400 || res.status === 401) {
+          return { ok: false, expired: true };
+        }
+        if (!res.ok) {
+          return { ok: false, expired: false };
+        }
+        const data = await res.json();
+        if (authEpoch !== startEpoch) {
+          return { ok: false, expired: false };
+        }
+        if (!data?.access) {
+          return { ok: false, expired: true };
+        }
+        setAuthTokens({ access: data.access, refresh: data.refresh || refresh });
+        return { ok: true, expired: false };
+      } catch {
+        return { ok: false, expired: false };
+      } finally {
+        refreshPromise = null;
+      }
+    })();
   }
+  return refreshPromise;
 }
 
 export async function adminApiRequest(path, options = {}) {
@@ -239,11 +268,19 @@ export async function adminApiRequest(path, options = {}) {
   };
 
   let res = await doFetch(getAccessToken());
-  if (res.status === 401 && (await refreshAccessToken())) {
-    res = await doFetch(getAccessToken());
+  if (res.status === 401) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed.ok) {
+      res = await doFetch(getAccessToken());
+    } else if (!refreshed.expired) {
+      throw new Error("Server is waking up or temporarily unreachable. Please try saving again in a moment.");
+    }
   }
   if (res.status === 401) {
     clearAuthTokens();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("zeakus_auth_expired"));
+    }
     throw new Error("Session expired. Please sign in again.");
   }
   if (!res.ok) {
@@ -300,6 +337,24 @@ export async function loginAdmin(usernameOrObj, passwordArg) {
 
 export function logoutAdmin() {
   clearAuthTokens();
+}
+
+export async function verifyAdminSession() {
+  if (!hasBackendApi() || !isAdminAuthenticated()) return true;
+  try {
+    const me = await adminApiRequest("auth/me");
+    if (!me?.is_staff) {
+      clearAuthTokens();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("zeakus_auth_expired"));
+      }
+      return false;
+    }
+    return true;
+  } catch {
+    // Transient wakeup/network errors keep tokens intact; 401 already dispatches zeakus_auth_expired
+    return isAdminAuthenticated();
+  }
 }
 
 /* ----------------------------- Context / State ----------------------------- */
@@ -639,12 +694,18 @@ export function CmsProvider({ children }) {
         let pickedImageField = existing?.image_field_name || "";
         let pickedImageFile = null;
         let pickedVideoFile = null;
+        let clearedImage = false;
+        let clearedVideo = false;
 
         Object.entries(mediaUpdates || {}).forEach(([fieldName, info]) => {
+          const isVideoField =
+            fieldName === "videoSrc" || fieldName === "video" || fieldName === "src";
           if (info?.cleared) {
             cleanPayload[fieldName] = "";
+            if (isVideoField) clearedVideo = true;
+            else clearedImage = true;
           } else if (info?.file) {
-            if (info.file.type?.startsWith("video/") || fieldName === "videoSrc" || fieldName === "video" || fieldName === "src") {
+            if (info.file.type?.startsWith("video/") || isVideoField) {
               pickedVideoFile = info.file;
             } else {
               pickedImageFile = info.file;
@@ -680,6 +741,8 @@ export function CmsProvider({ children }) {
 
         if (pickedImageFile) form.append("image", pickedImageFile);
         if (pickedVideoFile) form.append("video", pickedVideoFile);
+        if (clearedImage) form.append("clear_image", "1");
+        if (clearedVideo) form.append("clear_video", "1");
 
         if (dbId) {
           await adminApiRequest(`cms/items/${dbId}`, {

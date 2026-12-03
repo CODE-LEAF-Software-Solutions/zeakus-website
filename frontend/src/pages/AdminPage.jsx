@@ -9,6 +9,7 @@ import {
   loginAdmin,
   logoutAdmin,
   useCms,
+  verifyAdminSession,
 } from "../lib/cms";
 import { SLOT_MANIFEST, TEXT_MANIFEST } from "../lib/cmsManifest";
 import "../styles/AdminPage.css";
@@ -1965,13 +1966,17 @@ const SECTIONS = [
 
 /* ------------------------------ login / first-run setup ------------------------------ */
 
-function LoginScreen({ onLoggedIn }) {
+function LoginScreen({ onLoggedIn, initialError = "" }) {
   const needsSetup = !hasLocalAdminAccount();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (initialError) setError(initialError);
+  }, [initialError]);
 
   async function submit(e) {
     e.preventDefault();
@@ -2057,7 +2062,22 @@ function LoginScreen({ onLoggedIn }) {
 export default function AdminPage() {
   const { reloadRemoteCms } = useCms();
   const [loggedIn, setLoggedIn] = useState(isAdminAuthenticated);
+  const [sessionNotice, setSessionNotice] = useState("");
   const [active, setActive] = useState("home");
+
+  useEffect(() => {
+    const onExpired = () => {
+      setSessionNotice("Your admin session expired. Please sign in again.");
+      setLoggedIn(false);
+    };
+    window.addEventListener("zeakus_auth_expired", onExpired);
+    return () => window.removeEventListener("zeakus_auth_expired", onExpired);
+  }, []);
+
+  useEffect(() => {
+    if (!loggedIn) return;
+    verifyAdminSession();
+  }, [loggedIn]);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -2079,7 +2099,9 @@ export default function AdminPage() {
   if (!loggedIn) {
     return (
       <LoginScreen
+        initialError={sessionNotice}
         onLoggedIn={() => {
+          setSessionNotice("");
           setLoggedIn(true);
           reloadRemoteCms();
         }}

@@ -1,6 +1,17 @@
+import io
+import json
+import shutil
+import tempfile
+
+from datetime import timedelta
+
+from PIL import Image
+from django.conf import settings
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import ContentItem, LeadSubmission, SiteText
 
@@ -103,3 +114,164 @@ class ZeakusCmsApiTests(TestCase):
             format="json",
         )
         self.assertEqual(strong.status_code, 200)
+
+    def test_multipart_content_item_create_patch_and_clear_image(self):
+        tmp_media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp_media, True)
+
+        buf = io.BytesIO()
+        Image.new("RGB", (2, 2), (120, 40, 180)).save(buf, format="PNG")
+        tiny_png = buf.getvalue()
+
+        with override_settings(MEDIA_ROOT=tmp_media):
+            self.client.force_authenticate(user=self.staff)
+
+            # Invalid JSON payload returns 400
+            bad_res = self.client.post(
+                "/api/cms/items/",
+                {
+                    "list_key": "courses",
+                    "item_id": "course-bad",
+                    "payload": "{not valid json",
+                },
+                format="multipart",
+            )
+            self.assertEqual(bad_res.status_code, 400)
+            self.assertIn("payload", bad_res.json())
+
+            # Valid multipart POST with image + JSON-encoded payload
+            img = SimpleUploadedFile("course.png", tiny_png, content_type="image/png")
+            create_res = self.client.post(
+                "/api/cms/items/",
+                {
+                    "list_key": "courses",
+                    "item_id": "course-1",
+                    "image_field_name": "cardImage",
+                    "order": "0",
+                    "is_published": "true",
+                    "payload": json.dumps(
+                        {
+                            "title": "Human Resource Management",
+                            "slug": "hr-management",
+                            "cat": "HR",
+                            "objectives": ["Recruitment", "Payroll"],
+                        }
+                    ),
+                    "image": img,
+                },
+                format="multipart",
+            )
+            self.assertEqual(create_res.status_code, 201, create_res.content)
+            item_id = create_res.json()["id"]
+            self.assertEqual(
+                create_res.json()["frontend_item"]["title"],
+                "Human Resource Management",
+            )
+            self.assertIn("/media/", create_res.json()["frontend_item"]["cardImage"])
+
+            # Multipart PATCH (course edit without re-uploading file)
+            patch_res = self.client.patch(
+                f"/api/cms/items/{item_id}/",
+                {
+                    "list_key": "courses",
+                    "item_id": "course-1",
+                    "image_field_name": "cardImage",
+                    "order": "1",
+                    "is_published": "true",
+                    "payload": json.dumps(
+                        {
+                            "title": "HR Management (Updated)",
+                            "slug": "hr-management",
+                            "cat": "HR",
+                            "objectives": ["Recruitment", "HR Analytics"],
+                        }
+                    ),
+                },
+                format="multipart",
+            )
+            self.assertEqual(patch_res.status_code, 200, patch_res.content)
+            self.assertEqual(
+                patch_res.json()["frontend_item"]["title"],
+                "HR Management (Updated)",
+            )
+
+            # Clear image via clear_image flag
+            clear_res = self.client.patch(
+                f"/api/cms/items/{item_id}/",
+                {
+                    "list_key": "courses",
+                    "item_id": "course-1",
+                    "image_field_name": "cardImage",
+                    "order": "1",
+                    "is_published": "true",
+                    "clear_image": "1",
+                    "payload": json.dumps({"title": "HR Management (Updated)", "cardImage": ""}),
+                },
+                format="multipart",
+            )
+            self.assertEqual(clear_res.status_code, 200, clear_res.content)
+            obj = ContentItem.objects.get(pk=item_id)
+            self.assertFalse(bool(obj.image))
+
+    def test_jwt_token_obtain_refresh_and_expired_refresh(self):
+        # Verify SimpleJWT lifetimes match 45 min access + 14 day refresh
+        self.assertEqual(settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"], timedelta(minutes=45))
+        self.assertEqual(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"], timedelta(days=14))
+        self.assertFalse(settings.SIMPLE_JWT.get("ROTATE_REFRESH_TOKENS", False))
+
+        # Obtain JWT pair
+        login_res = self.client.post(
+            "/api/auth/token/",
+            {"username": "admin_staff", "password": "StrongPass!123"},
+            format="json",
+        )
+        self.assertEqual(login_res.status_code, 200)
+        access = login_res.json()["access"]
+        refresh = login_res.json()["refresh"]
+
+        # Authenticated request works
+        me_res = self.client.get(
+            "/api/auth/me/",
+            HTTP_AUTHORIZATION=f"Bearer {access}",
+        )
+        self.assertEqual(me_res.status_code, 200)
+        self.assertTrue(me_res.json()["is_staff"])
+
+        # Refresh endpoint issues a new access token cleanly
+        refresh_res = self.client.post(
+            "/api/auth/token/refresh/",
+            {"refresh": refresh},
+            format="json",
+        )
+        self.assertEqual(refresh_res.status_code, 200)
+        new_access = refresh_res.json()["access"]
+        me_res2 = self.client.get(
+            "/api/auth/me/",
+            HTTP_AUTHORIZATION=f"Bearer {new_access}",
+        )
+        self.assertEqual(me_res2.status_code, 200)
+
+        # Concurrent/repeated refresh with non-rotating refresh token remains valid
+        refresh_res2 = self.client.post(
+            "/api/auth/token/refresh/",
+            {"refresh": refresh},
+            format="json",
+        )
+        self.assertEqual(refresh_res2.status_code, 200)
+
+        # Expired refresh token is rejected with 401
+        expired = RefreshToken.for_user(self.staff)
+        expired.set_exp(lifetime=-timedelta(minutes=5))
+        bad_refresh = self.client.post(
+            "/api/auth/token/refresh/",
+            {"refresh": str(expired)},
+            format="json",
+        )
+        self.assertEqual(bad_refresh.status_code, 401)
+
+        # Invalid access token returns 401
+        bad_me = self.client.get(
+            "/api/auth/me/",
+            HTTP_AUTHORIZATION="Bearer invalid.token.value",
+        )
+        self.assertEqual(bad_me.status_code, 401)
