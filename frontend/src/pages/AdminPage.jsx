@@ -18,6 +18,11 @@ import {
   useRegisterUnsaved,
   useUndoResetForm,
 } from "../lib/useAdminFormSafety";
+import {
+  FieldHelpTooltip,
+  HelpButton,
+  HelpPanel,
+} from "../components/AdminHelpCentre";
 import "../styles/AdminPage.css";
 
 /* ====================================================================
@@ -419,21 +424,27 @@ function RecordForm({
               key={f.name}
             >
               {f.type === "checkbox" ? (
-                <label htmlFor={id} className="zca-check">
-                  <input
-                    id={id}
-                    type="checkbox"
-                    checked={!!values[f.name]}
-                    onChange={(e) => set(f.name, e.target.checked)}
-                  />
-                  <span>{f.label}</span>
-                </label>
+                <div className="zca-field-label-row">
+                  <label htmlFor={id} className="zca-check">
+                    <input
+                      id={id}
+                      type="checkbox"
+                      checked={!!values[f.name]}
+                      onChange={(e) => set(f.name, e.target.checked)}
+                    />
+                    <span>{f.label}</span>
+                  </label>
+                  <FieldHelpTooltip field={f} editorId={editorId} />
+                </div>
               ) : (
                 <>
-                  <label htmlFor={id}>
-                    {f.label}
-                    {f.required && <em> *</em>}
-                  </label>
+                  <div className="zca-field-label-row">
+                    <label htmlFor={id}>
+                      {f.label}
+                      {f.required && <em> *</em>}
+                    </label>
+                    <FieldHelpTooltip field={f} editorId={editorId} />
+                  </div>
                   {f.type === "textarea" ? (
                     <textarea
                       id={id}
@@ -2289,6 +2300,7 @@ function LoginScreen({ onLoggedIn, initialError = "" }) {
 function AdminWorkspace({ onSignOut }) {
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const { hasUnsavedChanges, guardNavigation } = useAdminUnsaved();
 
   const section = SECTIONS.find((s) => s.key === active) || SECTIONS[0];
@@ -2366,9 +2378,15 @@ function AdminWorkspace({ onSignOut }) {
             ☰
           </button>
           <h1>{section.label}</h1>
-          {hasUnsavedChanges && (
-            <span className="zca-dirty-pill">Unsaved changes</span>
-          )}
+          <div className="zca-topbar-right">
+            {hasUnsavedChanges && (
+              <span className="zca-dirty-pill">Unsaved changes</span>
+            )}
+            <HelpButton
+              open={helpOpen}
+              onClick={() => setHelpOpen((prev) => !prev)}
+            />
+          </div>
         </header>
 
         <div className="zca-content" key={active}>
@@ -2376,6 +2394,11 @@ function AdminWorkspace({ onSignOut }) {
         </div>
       </main>
 
+      <HelpPanel
+        open={helpOpen}
+        activeSection={active}
+        onClose={() => setHelpOpen(false)}
+      />
     </div>
   );
 }
