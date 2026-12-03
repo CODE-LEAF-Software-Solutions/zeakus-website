@@ -4,7 +4,6 @@ import {
   Mail,
   Phone,
   Instagram,
-  MessageCircle,
   ChevronRight,
 } from "lucide-react";
 
@@ -12,6 +11,7 @@ import { motion } from "framer-motion";
 import { useLeadModal } from "./LeadModal";
 import { useCms, useSlotImage } from "../lib/cms";
 import T from "./T";
+import WhatsAppIcon from "./WhatsAppIcon";
 import "../styles/Footer.css";
 
 const software = [
@@ -141,7 +141,7 @@ export default function Footer() {
               rel="noreferrer"
               aria-label="WhatsApp"
             >
-              <MessageCircle size={16} />
+              <WhatsAppIcon size={16} />
             </a>
           </div>
         </motion.div>

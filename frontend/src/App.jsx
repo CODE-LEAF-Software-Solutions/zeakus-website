@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
 
 import ScrollToTop from "./components/ScrollToTop";
+import WhatsAppIcon from "./components/WhatsAppIcon";
 import { ScrollProgress, PageTransition } from "./components/shared";
 import { LeadModalProvider } from "./components/LeadModal";
 import AdmissionsPopup from "./components/AdmissionsPopup";
@@ -107,7 +107,7 @@ function SiteLayout() {
         rel="noreferrer"
         aria-label="Chat on WhatsApp"
       >
-        <MessageCircle size={24} />
+        <WhatsAppIcon size={54} />
       </a>
     </LeadModalProvider>
   );

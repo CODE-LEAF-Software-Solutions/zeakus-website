@@ -17,13 +17,13 @@ import {
   Clock,
   Loader2,
   Mail,
-  MessageCircle,
   Monitor,
   Phone,
   ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
+import WhatsAppIcon from "./WhatsAppIcon";
 
 import {
   buildWhatsAppLink,
@@ -35,7 +35,7 @@ import { useCms, useSlotImage } from "../lib/cms";
 
 const METHODS = [
   { label: "Phone call", icon: Phone },
-  { label: "WhatsApp", icon: MessageCircle },
+  { label: "WhatsApp", icon: WhatsAppIcon },
   { label: "Email", icon: Mail },
 ];
 
@@ -275,7 +275,7 @@ function LeadModal({ state, onClose }) {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <MessageCircle size={13} />
+                      <WhatsAppIcon size={13} />
                       WhatsApp
                     </a>
                   </div>
@@ -323,7 +323,7 @@ function LeadModal({ state, onClose }) {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <MessageCircle size={15} />
+                        <WhatsAppIcon size={15} />
                         Confirm on WhatsApp
                       </a>
                       <button
@@ -516,7 +516,7 @@ function LeadModal({ state, onClose }) {
                               target="_blank"
                               rel="noreferrer"
                             >
-                              <MessageCircle size={13} /> WhatsApp
+                              <WhatsAppIcon size={13} /> WhatsApp
                             </a>
                           </div>
                         </div>

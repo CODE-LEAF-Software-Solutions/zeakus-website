@@ -10,7 +10,6 @@ import {
   GraduationCap,
   ArrowDown,
   ArrowRight,
-  MessageCircle,
   Headphones,
   BriefcaseBusiness,
   Instagram,
@@ -28,6 +27,7 @@ import { isValidPhone, submitLead } from "../lib/api";
 import { useCms } from "../lib/cms";
 import { getRouteMeta } from "../data/seo";
 import { usePageMeta } from "../lib/usePageMeta";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 import T from "../components/T";
 
 const fadeUp = {
@@ -54,7 +54,7 @@ const HELPLINE_ICONS = {
   BriefcaseBusiness,
   Phone,
   Mail,
-  MessageCircle,
+  MessageCircle: WhatsAppIcon,
 };
 
 function Contact() {
@@ -244,7 +244,7 @@ function Contact() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <MessageCircle size={14} />
+                  <WhatsAppIcon size={14} />
                   WhatsApp Kochi
                 </a>
 

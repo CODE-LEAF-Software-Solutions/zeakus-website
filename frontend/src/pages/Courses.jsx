@@ -21,12 +21,12 @@ import {
   Plane,
   Users,
   ArrowRight,
-  MessageCircle,
   CalendarCheck,
   CheckCircle2,
   BookOpen,
   FileText,
 } from "lucide-react";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 
 import "../styles/pages/Courses.css";
 
@@ -494,7 +494,7 @@ export default function Courses() {
             rel="noreferrer"
             className="course-cta-secondary"
           >
-            <MessageCircle size={14} />
+            <WhatsAppIcon size={14} />
             WhatsApp Admissions
           </a>
         </div>

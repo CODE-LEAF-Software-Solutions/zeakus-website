@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Clock, Facebook, Linkedin, MessageCircle, Share2 } from "lucide-react";
+import { ArrowLeft, Clock, Facebook, Linkedin, Share2 } from "lucide-react";
+import WhatsAppIcon from "../components/WhatsAppIcon";
 
 import { Img } from "../components/shared";
 import { PageHero, Section, usePageMeta } from "../components/ExtraLayout";
@@ -99,7 +100,7 @@ export default function BlogDetail() {
               rel="noreferrer"
               aria-label="Share on WhatsApp"
             >
-              <MessageCircle size={15} />
+              <WhatsAppIcon size={15} />
             </a>
             <a
               href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`}

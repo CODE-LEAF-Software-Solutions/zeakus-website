@@ -3,9 +3,9 @@ import {
   Smartphone,
   Phone,
   MapPin,
-  MessageCircle,
   CheckCircle2,
 } from "lucide-react";
+import WhatsAppIcon from "./WhatsAppIcon";
 
 import { Reveal } from "./shared";
 import { useLeadModal } from "./LeadModal";
@@ -167,7 +167,7 @@ export default function AdmissionCTA() {
               target="_blank"
               rel="noreferrer"
             >
-              <MessageCircle size={16} />
+              <WhatsAppIcon size={16} />
               Chat on WhatsApp
             </a>
 

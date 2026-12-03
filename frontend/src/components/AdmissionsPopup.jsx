@@ -5,7 +5,6 @@ import {
   Calendar,
   CheckCircle2,
   MapPin,
-  MessageSquare,
   Phone,
   X,
   Zap,
@@ -14,6 +13,7 @@ import {
 import { buildWhatsAppLink, isValidPhone, submitLead } from "../lib/api";
 import { useCms } from "../lib/cms";
 import T from "./T";
+import WhatsAppIcon from "./WhatsAppIcon";
 
 const LAST_SHOWN_KEY = "zeakus_welcome_popup_last_shown";
 const SUBMITTED_KEY = "zeakus_welcome_popup_submitted";
@@ -287,7 +287,7 @@ export default function AdmissionsPopup() {
                   rel="noreferrer"
                   className="adm-popup-advisor"
                 >
-                  <MessageSquare size={15} />
+                  <WhatsAppIcon size={16} />
                   Chat with Academic Advisor
                 </a>
 
