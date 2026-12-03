@@ -40,12 +40,12 @@ export default function AdmissionsPopup() {
   useEffect(() => {
     if (isSubmitted()) return;
 
-    let delay = 450;
+    let delay = 7500;
     try {
       const lastShown = Number(localStorage.getItem(LAST_SHOWN_KEY) || 0);
       const elapsed = Date.now() - lastShown;
       if (lastShown && elapsed < COOLDOWN_MS) {
-        delay = Math.max(5000, REMINDER_MS - elapsed);
+        delay = Math.max(7500, REMINDER_MS - elapsed);
       }
     } catch {
       // Ignore storage errors

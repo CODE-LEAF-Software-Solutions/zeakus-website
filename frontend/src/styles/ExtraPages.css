@@ -882,11 +882,12 @@
 .lead-box {
   position: relative;
   width: min(880px, 100%);
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
   background: #ffffff;
   border-radius: 24px;
   padding: 0;
+  outline: none;
   box-shadow: 0 32px 80px rgba(18, 4, 38, 0.45);
 }
 
@@ -1837,12 +1838,27 @@
 }
 
 @media (max-width: 780px) {
+  .lead-overlay {
+    padding: 12px;
+    align-items: start;
+  }
+  .lead-box {
+    max-height: calc(100dvh - 24px);
+    margin: auto 0;
+  }
   .lead-layout {
     grid-template-columns: 1fr;
   }
   .lead-aside {
     border-radius: 24px 24px 0 0;
-    padding: 22px 22px 18px;
+    padding: 18px 48px 16px 18px;
+  }
+  .lead-brand {
+    margin-bottom: 12px;
+  }
+  .lead-aside h4 {
+    font-size: 18px;
+    margin-bottom: 6px;
   }
   .lead-perks,
   .lead-aside-foot {
@@ -1850,9 +1866,11 @@
   }
   .lead-aside-copy {
     margin-bottom: 0;
+    font-size: 12px;
+    line-height: 1.5;
   }
   .lead-main {
-    padding: 22px 20px 20px;
+    padding: 18px 18px 20px;
   }
 }
 
@@ -1873,15 +1891,19 @@
   .xp-checks {
     grid-template-columns: 1fr;
   }
+  .lead-overlay {
+    padding: 8px;
+  }
   .lead-box {
     border-radius: 18px;
+    max-height: calc(100dvh - 16px);
   }
   .lead-aside {
     border-radius: 18px 18px 0 0;
-    padding: 20px 18px 16px;
+    padding: 16px 46px 14px 16px;
   }
   .lead-main {
-    padding: 20px 18px 18px;
+    padding: 16px 16px 18px;
   }
   .lead-grid,
   .lead-demo-schedule {

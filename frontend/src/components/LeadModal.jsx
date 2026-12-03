@@ -73,6 +73,7 @@ function LeadModal({ state, onClose }) {
   const [status, setStatus] = useState("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const nameRef = useRef(null);
+  const boxRef = useRef(null);
 
   const isDemo = state?.kind === "demo";
 
@@ -84,7 +85,20 @@ function LeadModal({ state, onClose }) {
     setErrorMsg("");
     document.body.style.overflow = "hidden";
 
-    const timer = setTimeout(() => nameRef.current?.focus(), 80);
+    if (boxRef.current) {
+      boxRef.current.scrollTop = 0;
+    }
+
+    const timer = setTimeout(() => {
+      const desktopPointer =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(pointer: fine) and (min-width: 781px)")?.matches;
+      if (desktopPointer) {
+        nameRef.current?.focus();
+      } else {
+        boxRef.current?.focus({ preventScroll: true });
+      }
+    }, 80);
     const onKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
@@ -203,6 +217,8 @@ function LeadModal({ state, onClose }) {
           onClick={onClose}
         >
           <motion.div
+            ref={boxRef}
+            tabIndex={-1}
             className="lead-box"
             role="dialog"
             aria-modal="true"
