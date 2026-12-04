@@ -1534,7 +1534,7 @@ const courseFields = [
   { name: "objectives", label: "Learning Objectives", type: "textarea", rows: 4, kind: "lines", help: "One objective per line." },
   { name: "syllabus", label: "Curriculum Modules", type: "textarea", rows: 5, kind: "pairs", help: "One module per line: Module Title | Topics covered" },
   { name: "outcomes", label: "Career Outcomes", type: "textarea", rows: 3, kind: "lines", help: "One outcome per line." },
-  { name: "internship", label: "Internship Note", type: "textarea", rows: 2 },
+  { name: "benefits", label: "Course Benefits", type: "textarea", rows: 4, kind: "lines", help: "One benefit per line." },
   { name: "faqs", label: "FAQs", type: "textarea", rows: 3, kind: "pairs", help: "One per line: Question | Answer" },
 
   { type: "heading", label: "Publishing" },

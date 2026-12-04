@@ -923,7 +923,7 @@ export const DEFAULT_LISTS = {
       who: c.who,
       syllabus: c.syllabus,
       outcomes: c.outcomes,
-      internship: c.internship,
+      benefits: c.benefits || [],
       faqs: c.faqs,
     };
   }),

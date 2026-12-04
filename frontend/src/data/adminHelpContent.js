@@ -183,7 +183,7 @@ export const HELP_TOPICS = [
       "Select 'Courses Page' from the sidebar.",
       "Under 'Programs & Syllabus', click '+ Add course' to create a program or click 'Edit' beside an existing course.",
       "Fill in 'Course Card & Basics' (Title *, URL Slug *, Short Category Tag *, photo, summary, tags).",
-      "Scroll to 'Full Course Detail Page' to add Learning Objectives, Curriculum Modules, Career Outcomes, Internship Note, and FAQs.",
+      "Scroll to 'Full Course Detail Page' to add Learning Objectives, Curriculum Modules, Career Outcomes, Course Benefits, and FAQs.",
       "Under 'Publishing', set the numeric Order and confirm 'Published on website' is checked, then click 'Save changes'.",
       "Switch to the 'Page Text' tab if you want to edit headings or CTA wording on /courses.",
     ],
@@ -622,6 +622,10 @@ const FIELD_HELP_COMMON = {
   objectives: {
     title: "One Item Per Line",
     body: "Press Enter after each objective so every line becomes a clean bullet point on the course page.",
+  },
+  benefits: {
+    title: "One Benefit Per Line",
+    body: "Press Enter after each course benefit (e.g. internship, placement assistance, certification) to display each one as its own bullet in the 'Course Benefits' card on the course page.",
   },
   outcomes: {
     title: "One Outcome Per Line",

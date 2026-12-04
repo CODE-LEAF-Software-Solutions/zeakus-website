@@ -63,8 +63,11 @@ export const COURSES = [
       "Practical exposure through internship",
       "Career guidance and placement assistance",
     ],
-    internship:
-      "3-month internship following the training (subject to confirmation). Placement assistance is provided as a student benefit.",
+    benefits: [
+      "Practical, hands-on HR training",
+      "3-month internship following the training (subject to confirmation)",
+      "Career guidance and placement assistance",
+    ],
     faqs: [
       [
         "Is an internship included?",
@@ -115,7 +118,10 @@ export const COURSES = [
       "Compliance awareness",
       "Practical payroll exercises",
     ],
-    internship: `Internship details: ${TBC}.`,
+    benefits: [
+      "Practical, hands-on training",
+      "Career guidance and placement assistance",
+    ],
     faqs: [
       [
         "Are both countries covered?",
@@ -155,7 +161,10 @@ export const COURSES = [
       "VAT and tax understanding",
       "Report preparation skills",
     ],
-    internship: `Internship details: ${TBC}.`,
+    benefits: [
+      "Practical, hands-on training",
+      "Career guidance and placement assistance",
+    ],
     faqs: [["Is software training included?", `Details: ${TBC}.`]],
   },
   {
@@ -192,7 +201,10 @@ export const COURSES = [
       "Familiarity with exam pattern",
       "Confidence through mock tests",
     ],
-    internship: "Not applicable.",
+    benefits: [
+      "Mock tests and exam-pattern practice",
+      "Guidance for licensing exam preparation",
+    ],
     faqs: [["Which exams are covered?", `Exam details: ${TBC}.`]],
   },
 ];

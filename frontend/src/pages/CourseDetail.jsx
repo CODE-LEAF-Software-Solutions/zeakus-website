@@ -23,6 +23,7 @@ export default function CourseDetail() {
   const courseImg = course ? resolveMedia(course.img, "/images/course-hrm.webp") : "";
 
   const courseUrl = absoluteUrl(`/courses/${slug}`);
+  const benefits = Array.isArray(course?.benefits) ? course.benefits : [];
 
   usePageMeta(
     course
@@ -159,8 +160,12 @@ export default function CourseDetail() {
 
           <Reveal className="xp-card pad" delay={0.08}>
             <Briefcase size={20} />
-            <h3>Internship &amp; career support</h3>
-            <p>{course.internship}</p>
+            <h3>Course Benefits</h3>
+            <ul className="xp-list">
+              {benefits.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
             <p className="xp-muted">
               Course fees are shared during counselling.
             </p>
