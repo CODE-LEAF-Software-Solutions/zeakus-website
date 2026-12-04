@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import {
   adminApiRequest,
@@ -23,6 +23,7 @@ import {
   HelpButton,
   HelpPanel,
 } from "../components/AdminHelpCentre";
+import { optimizeImageFile } from "../lib/imageOptimize";
 import "../styles/AdminPage.css";
 
 /* ====================================================================
@@ -97,6 +98,159 @@ function Thumb({ src, kind }) {
   return <img className="zca-thumb" src={src} alt="" />;
 }
 
+/* ------------------------------ image cropper (fixed-ratio photos) ------------------------------ */
+
+function ImageCropper({ file, width, height, onCancel, onDone }) {
+  const canvasRef = useRef(null);
+  const imgRef = useRef(null);
+  const dragRef = useRef(null);
+  const [ready, setReady] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [busy, setBusy] = useState(false);
+
+  const layout = useCallback(
+    (img, z, p) => {
+      const base = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+      const scale = base * z;
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      const x = Math.min(0, Math.max(width - dw, p.x));
+      const y = Math.min(0, Math.max(height - dh, p.y));
+      return { dw, dh, x, y };
+    },
+    [width, height]
+  );
+
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      imgRef.current = img;
+      // Start centred horizontally, biased to the top so faces are not cut off.
+      const base = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+      const dw = img.naturalWidth * base;
+      const dh = img.naturalHeight * base;
+      setPos({ x: (width - dw) / 2, y: (height - dh) * 0.2 });
+      setReady(true);
+    };
+    img.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file, width, height]);
+
+  useEffect(() => {
+    const img = imgRef.current;
+    const canvas = canvasRef.current;
+    if (!ready || !img || !canvas) return;
+    const { dw, dh, x, y } = layout(img, zoom, pos);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, x, y, dw, dh);
+  }, [ready, zoom, pos, layout, width, height]);
+
+  const onZoom = (next) => {
+    const img = imgRef.current;
+    if (!img) return setZoom(next);
+    // Keep the centre of the frame fixed while zooming.
+    const cur = layout(img, zoom, pos);
+    const fx = (width / 2 - cur.x) / cur.dw;
+    const fy = (height / 2 - cur.y) / cur.dh;
+    const base = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+    const nw = img.naturalWidth * base * next;
+    const nh = img.naturalHeight * base * next;
+    setZoom(next);
+    setPos({ x: width / 2 - fx * nw, y: height / 2 - fy * nh });
+  };
+
+  const onPointerDown = (e) => {
+    const rect = canvasRef.current.getBoundingClientRect();
+    dragRef.current = {
+      sx: e.clientX,
+      sy: e.clientY,
+      ratio: width / rect.width,
+      start: imgRef.current ? layout(imgRef.current, zoom, pos) : pos,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d || !imgRef.current) return;
+    setPos({
+      x: d.start.x + (e.clientX - d.sx) * d.ratio,
+      y: d.start.y + (e.clientY - d.sy) * d.ratio,
+    });
+  };
+  const onPointerUp = () => {
+    dragRef.current = null;
+  };
+
+  const confirm = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    setBusy(true);
+    canvas.toBlob(
+      (blob) => {
+        setBusy(false);
+        if (!blob) {
+          window.alert("Could not process this image. Please try another one.");
+          return;
+        }
+        const base = (file.name || "photo").replace(/\.[^.]+$/, "");
+        onDone(new File([blob], `${base}.webp`, { type: "image/webp" }));
+      },
+      "image/webp",
+      0.9
+    );
+  };
+
+  return (
+    <div className="zca-crop-overlay" role="dialog" aria-modal="true">
+      <div className="zca-crop-box">
+        <h3>Adjust photo</h3>
+        <p className="zca-crop-help">
+          Drag the photo to position the face, and use the slider to zoom. This
+          is exactly how it will appear on the website.
+        </p>
+        <canvas
+          ref={canvasRef}
+          width={width}
+          height={height}
+          className="zca-crop-canvas"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        />
+        <label className="zca-crop-zoom">
+          Zoom
+          <input
+            type="range"
+            min="1"
+            max="3"
+            step="0.02"
+            value={zoom}
+            onChange={(e) => onZoom(Number(e.target.value))}
+          />
+        </label>
+        <div className="zca-crop-actions">
+          <button type="button" className="zca-btn ghost" onClick={onCancel}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="zca-btn"
+            onClick={confirm}
+            disabled={!ready || busy}
+          >
+            {busy ? "Processing…" : "Use this photo"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------ media upload field ------------------------------ */
 
 function FileField({
@@ -113,6 +267,7 @@ function FileField({
   onClear,
 }) {
   const isVideo = field.type === "video";
+  const [cropSource, setCropSource] = useState(null);
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
 
@@ -152,18 +307,34 @@ function FileField({
             }
             required={required && !shown}
             hidden
-            onChange={(e) => {
-              const picked = e.target.files?.[0];
+            onChange={async (e) => {
+              const input = e.target;
+              const picked = input.files?.[0];
               if (!picked) return;
               const limit = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
               if (picked.size > limit * 1024 * 1024) {
                 window.alert(
                   `That file is larger than ${limit} MB. Please choose a smaller one.`
                 );
-                e.target.value = "";
+                input.value = "";
                 return;
               }
-              onPick(picked);
+              const croppable =
+                field.crop &&
+                !isVideo &&
+                /^image\/(jpeg|png|webp)$/i.test(picked.type);
+              if (croppable) {
+                setCropSource(picked);
+                input.value = "";
+                return;
+              }
+              if (isVideo) {
+                onPick(picked);
+                return;
+              }
+              // Every other image is resized + converted to WebP before upload.
+              onPick(await optimizeImageFile(picked));
+              input.value = "";
             }}
           />
         </label>
@@ -189,6 +360,18 @@ function FileField({
             : "Or paste image path/URL (e.g. /images/hero.png)"
         }
       />
+      {cropSource && field.crop && (
+        <ImageCropper
+          file={cropSource}
+          width={field.crop.width}
+          height={field.crop.height}
+          onCancel={() => setCropSource(null)}
+          onDone={(cropped) => {
+            setCropSource(null);
+            onPick(cropped);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1634,7 +1817,7 @@ const alumniFields = [
   { name: "company", label: "Company & City", required: true },
   { name: "salary", label: "Salary Package Badge", help: "e.g. AED 8,500/mo" },
   { name: "quote", label: "Quote", type: "textarea", rows: 2 },
-  { name: "image", label: "Graduate Photo", type: "image", required: true },
+  { name: "image", label: "Graduate Photo", type: "image", required: true, crop: { width: 674, height: 470 }, help: "Landscape head-and-shoulders photo. You can position and zoom it after choosing the file." },
   { name: "order", label: "Order", type: "number" },
   { name: "is_published", label: "Published on website", type: "checkbox" },
 ];

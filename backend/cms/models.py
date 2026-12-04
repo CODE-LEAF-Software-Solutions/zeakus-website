@@ -1,5 +1,6 @@
 from django.db import models
 
+from .imaging import fit_field_file, optimize_field_file
 from .validators import validate_image_size, validate_video_file
 
 
@@ -46,6 +47,11 @@ class MediaSlot(models.Model):
         verbose_name = "Media slot"
         verbose_name_plural = "Media slots"
 
+    def save(self, *args, **kwargs):
+        if self.image and not self.image._committed:
+            optimize_field_file(self.image)
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.key
 
@@ -78,6 +84,17 @@ class ContentItem(models.Model):
         ordering = ["list_key", "order", "id"]
         verbose_name = "Content item"
         verbose_name_plural = "Content items"
+
+    def save(self, *args, **kwargs):
+        # Placed Achievers photos are always stored in the card's landscape
+        # head-and-shoulders shape (only when a new file was just uploaded).
+        # Every other image is resized (max 1600px) and converted to WebP.
+        if self.image and not self.image._committed:
+            if self.list_key == "alumni":
+                fit_field_file(self.image)
+            else:
+                optimize_field_file(self.image)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         label = (self.payload or {}).get("title") or (self.payload or {}).get("name") or self.item_id

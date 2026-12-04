@@ -1639,3 +1639,71 @@
     padding-top: max(16px, env(safe-area-inset-top));
   }
 }
+
+/* Photo cropper (fixed-ratio uploads, e.g. Placed Achievers) */
+.zca-crop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 4, 30, 0.6);
+}
+
+.zca-crop-box {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.zca-crop-box h3 {
+  margin: 0;
+}
+
+.zca-crop-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.zca-crop-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  cursor: grab;
+  touch-action: none;
+  background: #fff;
+}
+
+.zca-crop-canvas:active {
+  cursor: grabbing;
+}
+
+.zca-crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.zca-crop-zoom input {
+  flex: 1;
+}
+
+.zca-crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
