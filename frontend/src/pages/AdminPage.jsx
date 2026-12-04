@@ -1814,7 +1814,7 @@ const partnerFields = [
 const alumniFields = [
   { name: "name", label: "Graduate Name", required: true },
   { name: "role", label: "Job Role", required: true },
-  { name: "company", label: "Company & City", required: true },
+  { name: "company", label: "Company & City", help: "Optional. Leave blank to hide the company line on the card." },
   { name: "salary", label: "Salary Package Badge", help: "e.g. AED 8,500/mo" },
   { name: "quote", label: "Quote", type: "textarea", rows: 2 },
   { name: "image", label: "Graduate Photo", type: "image", required: true, crop: { width: 674, height: 470 }, help: "Landscape head-and-shoulders photo. You can position and zoom it after choosing the file." },

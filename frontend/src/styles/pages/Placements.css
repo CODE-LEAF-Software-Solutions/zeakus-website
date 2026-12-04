@@ -394,6 +394,11 @@
   transition: color 0.3s ease;
 }
 
+/* when the optional company line is left blank */
+.alumni-role + .alumni-quote {
+  margin-top: 8px;
+}
+
 .alumni-company {
   font-size: 10px;
   color: #79717c;

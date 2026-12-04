@@ -264,7 +264,9 @@ export default function Placements() {
                 <div className="alumni-content">
                   <h3>{person.name}</h3>
                   <span className="alumni-role">{person.role}</span>
-                  <p className="alumni-company">{person.company}</p>
+                  {person.company && (
+                    <p className="alumni-company">{person.company}</p>
+                  )}
 
                   <div className="alumni-quote">
                     "{person.quote}"
