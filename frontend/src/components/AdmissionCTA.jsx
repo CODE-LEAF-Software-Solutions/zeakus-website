@@ -16,7 +16,7 @@ import "../styles/AdmissionCTA.css";
 
 export default function AdmissionCTA() {
   const { openDemo } = useLeadModal();
-  const { siteInfo, getList } = useCms();
+  const { siteInfo, getList, getText } = useCms();
   const programs = getList("courses").map((c) => c.title);
   const [form, setForm] = useState({
     contact: "",
@@ -35,13 +35,13 @@ export default function AdmissionCTA() {
     const phoneRegex = /^\+?[\d\s-]{10,14}$/;
 
     if (!value) {
-      newErrors.contact = "Please enter your mobile or email.";
+      newErrors.contact = getText("home.ctax.err_empty", "Please enter your mobile or email.");
     } else if (!emailRegex.test(value) && !phoneRegex.test(value)) {
-      newErrors.contact = "Please enter a valid email or mobile number.";
+      newErrors.contact = getText("home.ctax.err_invalid", "Please enter a valid email or mobile number.");
     }
 
     if (!form.program) {
-      newErrors.program = "Please select a programme.";
+      newErrors.program = getText("home.ctax.err_program", "Please select a programme.");
     }
 
     return newErrors;
@@ -73,7 +73,7 @@ export default function AdmissionCTA() {
       setDone(true);
     } catch {
       setErrors({
-        contact: "Unable to submit right now. Please try WhatsApp or Call.",
+        contact: getText("home.ctax.err_submit", "Unable to submit right now. Please try WhatsApp or Call."),
       });
     } finally {
       setSending(false);
@@ -101,9 +101,7 @@ export default function AdmissionCTA() {
 
           {done ? (
             <div className="cta-success">
-              <CheckCircle2 size={22} />
-              Thank you! Your admission enquiry has been received.
-            </div>
+              <CheckCircle2 size={22} /><T k="home.ctax.thank_you_your_admission_enquiry" d="Thank you! Your admission enquiry has been received." /></div>
           ) : (
             <form className="cta-form" onSubmit={handleSubmit} noValidate>
               <div className="cta-field">
@@ -111,7 +109,7 @@ export default function AdmissionCTA() {
 
                 <input
                   type="text"
-                  placeholder="Enter mobile or email..."
+                  placeholder={getText("home.ctax.enter_mobile_or_email", "Enter mobile or email...")}
                   value={form.contact}
                   onChange={(e) => {
                     setForm({ ...form, contact: e.target.value });
@@ -134,7 +132,7 @@ export default function AdmissionCTA() {
                   aria-label="Select programme"
                   aria-invalid={!!errors.program}
                 >
-                  <option value="">Select Program</option>
+                  <option value=""><T k="home.ctax.select_program" d="Select Program" /></option>
 
                   {programs.map((program) => (
                     <option key={program} value={program}>
@@ -147,7 +145,7 @@ export default function AdmissionCTA() {
               </div>
 
               <button type="submit" className="cta-submit" disabled={sending}>
-                {sending ? "Sending…" : "Get Prospectus"}
+                {sending ? getText("home.ctax.btn_loading", "Sending…") : getText("home.ctax.btn", "Get Prospectus")}
               </button>
             </form>
           )}
@@ -156,9 +154,7 @@ export default function AdmissionCTA() {
             type="button"
             className="cta-demo"
             onClick={() => openDemo()}
-          >
-            Or Book a Demo Class
-          </button>
+          ><T k="home.ctax.or_book_a_demo_class" d="Or Book a Demo Class" /></button>
 
           <div className="cta-contact">
             <a
@@ -167,9 +163,7 @@ export default function AdmissionCTA() {
               target="_blank"
               rel="noreferrer"
             >
-              <WhatsAppIcon size={16} />
-              Chat on WhatsApp
-            </a>
+              <WhatsAppIcon size={16} /><T k="home.ctax.chat_on_whatsapp" d="Chat on WhatsApp" /></a>
 
             <a className="cta-phone" href={`tel:${siteInfo.phone1.replace(/\s/g, "")}`}>
               <Phone size={15} />
@@ -177,9 +171,7 @@ export default function AdmissionCTA() {
             </a>
 
             <span className="cta-location">
-              <MapPin size={16} />
-              Kochi Campus • Mon-Sat 9AM-6:30PM
-            </span>
+              <MapPin size={16} /><T k="home.ctax.kochi_campus_mon_sat_9am" d="Kochi Campus • Mon-Sat 9AM-6:30PM" /></span>
           </div>
         </Reveal>
       </div>

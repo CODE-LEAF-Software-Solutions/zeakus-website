@@ -19,23 +19,21 @@ import "../styles/Knowledge.css";
 const articles = [
   {
     icon: TrendingUp,
-    tag: "SKILL GAPS",
-    title: "Essential Skills For Finance & Accounting Jobs",
-    text: "Bridge the critical talent gap with GCC VAT, corporate tax strategy, and automated payroll mastery.",
-    more:
-      "Employers across the GCC expect practical knowledge of VAT returns, e-invoicing, payroll systems and cloud accounting tools. Build these skills through live projects and workplace-focused training.",
-    meta: "5 min read • Practical Guide",
-    cta: "Explore Guide",
+    tag: <T k="home.insights.article1_tag" d="SKILL GAPS" />,
+    title: <T k="home.insights.article1_title" d="Essential Skills For Finance & Accounting Jobs" />,
+    text: <T k="home.insights.article1_text" d="Bridge the critical talent gap with GCC VAT, corporate tax strategy, and automated payroll mastery." />,
+    more: <T k="home.insights.article1_more" d="Employers across the GCC expect practical knowledge of VAT returns, e-invoicing, payroll systems and cloud accounting tools. Build these skills through live projects and workplace-focused training." />,
+    meta: <T k="home.insights.article1_meta" d="5 min read • Practical Guide" />,
+    cta: <T k="home.insights.article1_cta" d="Explore Guide" />,
   },
   {
     icon: GraduationCap,
-    tag: "BEST COURSES",
-    title: "How To Find Best Accounting & Healthcare Courses?",
-    text: "A complete roadmap to choosing industry-accredited certifications recognized in India & the Gulf.",
-    more:
-      "Compare accreditation, internship opportunities, faculty experience, practical training and placement support before selecting your professional course.",
-    meta: "7 min read • Comparison",
-    cta: "Read Comparison",
+    tag: <T k="home.insights.article2_tag" d="BEST COURSES" />,
+    title: <T k="home.insights.article2_title" d="How To Find Best Accounting & Healthcare Courses?" />,
+    text: <T k="home.insights.article2_text" d="A complete roadmap to choosing industry-accredited certifications recognized in India & the Gulf." />,
+    more: <T k="home.insights.article2_more" d="Compare accreditation, internship opportunities, faculty experience, practical training and placement support before selecting your professional course." />,
+    meta: <T k="home.insights.article2_meta" d="7 min read • Comparison" />,
+    cta: <T k="home.insights.article2_cta" d="Read Comparison" />,
   },
 ];
 
@@ -78,7 +76,7 @@ export default function Knowledge() {
 
             return (
               <Reveal
-                key={a.title}
+                key={i}
                 delay={i * 0.12}
                 className={`article article-${i + 1}`}
               >
@@ -117,7 +115,7 @@ export default function Knowledge() {
                       setOpen(open === i ? null : i)
                     }
                   >
-                    {open === i ? "Show Less" : a.cta}
+                    {open === i ? <T k="home.insights.show_less" d="Show Less" /> : a.cta}
                     <ArrowRight size={14} />
                   </button>
                 </div>
@@ -133,18 +131,11 @@ export default function Knowledge() {
           <div className="kl-copy">
 
             <span className="kl-label">
-              <UsersRound size={15} />
-              LEARNERS
-            </span>
+              <UsersRound size={15} /><T k="home.insights.learners" d="LEARNERS" /></span>
 
-            <h3>
-              Hear From The Learners Of Zeakus Institution
-            </h3>
+            <h3><T k="home.insights.hear_from_the_learners_of" d="Hear From The Learners Of Zeakus Institution" /></h3>
 
-            <p>
-              Watch honest journey stories from students who
-              transitioned from campus to corporate careers.
-            </p>
+            <p><T k="home.insights.watch_honest_journey_stories_from" d="Watch honest journey stories from students who transitioned from campus to corporate careers." /></p>
 
             <div className="kl-alumni">
               <div className="kl-alumni-icon">
@@ -152,8 +143,8 @@ export default function Knowledge() {
               </div>
 
               <div>
-                <strong>1,200+ Alumni Network</strong>
-                <span>Placed in UAE, Qatar &amp; India</span>
+                <strong><T k="home.insights.1_200_alumni_network" d="1,200+ Alumni Network" /></strong>
+                <span><T k="home.insights.placed_in_uae_qatar_india" d="Placed in UAE, Qatar & India" /></span>
               </div>
             </div>
 

@@ -41,34 +41,34 @@ const stagger = {
 
 const stats = [
   {
-    label: "Salary Hike",
+    label: <T k="placements.stat1_label" d="Salary Hike" />,
     value: "+165%",
-    description: "Average compensation leap post-graduation",
+    description: <T k="placements.stat1_description" d="Average compensation leap post-graduation" />,
     icon: TrendingUp,
   },
   {
-    label: "Gulf Mobility",
+    label: <T k="placements.stat2_label" d="Gulf Mobility" />,
     value: "42%",
-    description: "Graduates relocated to UAE, Saudi & Qatar",
+    description: <T k="placements.stat2_description" d="Graduates relocated to UAE, Saudi & Qatar" />,
     icon: Plane,
   },
   {
-    label: "Multi-Offers",
+    label: <T k="placements.stat3_label" d="Multi-Offers" />,
     value: "3.8",
-    description: "Average offers received per qualified candidate",
+    description: <T k="placements.stat3_description" d="Average offers received per qualified candidate" />,
     icon: Network,
   },
   {
-    label: "Direct MoUs",
+    label: <T k="placements.stat4_label" d="Direct MoUs" />,
     value: "100%",
-    description: "Verified institutional placement covenants",
+    description: <T k="placements.stat4_description" d="Verified institutional placement covenants" />,
     icon: Handshake,
   },
 ];
 
 export default function Placements() {
   usePageMeta(getRouteMeta("/placements"));
-  const { getList, resolveMedia, siteInfo } = useCms();
+  const { getList, resolveMedia, siteInfo, getText } = useCms();
   const partners = getList("partners");
   const achievers = getList("alumni");
   const steps = getList("pathwaySteps");
@@ -133,8 +133,8 @@ export default function Placements() {
             viewport={{ once: true }}
             variants={fadeUp}
           >
-            <span>PROVEN OUTCOMES</span>
-            <h2>Career Impact at a Glance</h2>
+            <span><T k="placements.x.proven_outcomes" d="PROVEN OUTCOMES" /></span>
+            <h2><T k="placements.x.career_impact_at_a_glance" d="Career Impact at a Glance" /></h2>
           </motion.div>
 
           <motion.div
@@ -144,13 +144,13 @@ export default function Placements() {
             viewport={{ once: true, amount: 0.2 }}
             variants={stagger}
           >
-            {stats.map((stat) => {
+            {stats.map((stat, statIndex) => {
               const Icon = stat.icon;
 
               return (
                 <motion.div
                   className="placement-stat-card"
-                  key={stat.label}
+                  key={stat.icon?.displayName || stat.value}
                   variants={fadeUp}
                   whileHover={{ y: -6 }}
                 >
@@ -159,7 +159,7 @@ export default function Placements() {
                     <Icon size={16} />
                   </div>
 
-                  <h3><CountUp value={stat.value} /></h3>
+                  <h3><CountUp value={getText(`placements.stat${statIndex + 1}_value`, stat.value)} /></h3>
                   <p>{stat.description}</p>
                 </motion.div>
               );
@@ -182,8 +182,8 @@ export default function Placements() {
             viewport={{ once: true }}
             variants={fadeUp}
           >
-            <span>RECRUITMENT NETWORK</span>
-            <h2>Our Trusted Hiring Partners</h2>
+            <span><T k="placements.x.recruitment_network" d="RECRUITMENT NETWORK" /></span>
+            <h2><T k="placements.x.our_trusted_hiring_partners" d="Our Trusted Hiring Partners" /></h2>
           </motion.div>
 
           <motion.div
@@ -232,8 +232,8 @@ export default function Placements() {
             viewport={{ once: true }}
             variants={fadeUp}
           >
-            <span>ALUMNI SPOTLIGHT</span>
-            <h2>Placed Achievers</h2>
+            <span><T k="placements.x.alumni_spotlight" d="ALUMNI SPOTLIGHT" /></span>
+            <h2><T k="placements.x.placed_achievers" d="Placed Achievers" /></h2>
           </motion.div>
 
           <motion.div
@@ -353,16 +353,12 @@ export default function Placements() {
               <a
                 href={`mailto:${siteInfo.email}?subject=Hiring%20from%20Zeakus%20Institution`}
                 className="placement-hire-btn"
-              >
-                Hire from Zeakus Institution
-              </a>
+              ><T k="placements.x.hire_from_zeakus_institution" d="Hire from Zeakus Institution" /></a>
 
               <a
                 href="/contact#admission-form"
                 className="placement-student-btn"
-              >
-                Apply as Student
-              </a>
+              ><T k="placements.x.apply_as_student" d="Apply as Student" /></a>
             </div>
           </motion.div>
 

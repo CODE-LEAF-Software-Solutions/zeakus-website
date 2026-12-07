@@ -7,13 +7,13 @@ import T from "./T";
 import "../styles/Header.css";
 
 const links = [
-  { label: "Home", path: "/" },
-  { label: "About", path: "/about" },
-  { label: "Courses", path: "/courses" },
-  { label: "Placements", path: "/placements" },
-  { label: "Gallery", path: "/gallery" },
-  { label: "Blogs", path: "/blogs" },
-  { label: "Contact Us", path: "/contact" },
+  { label: <T k="site.nav.home" d="Home" />, path: "/" },
+  { label: <T k="site.nav.about" d="About" />, path: "/about" },
+  { label: <T k="site.nav.courses" d="Courses" />, path: "/courses" },
+  { label: <T k="site.nav.placements" d="Placements" />, path: "/placements" },
+  { label: <T k="site.nav.gallery" d="Gallery" />, path: "/gallery" },
+  { label: <T k="site.nav.blogs" d="Blogs" />, path: "/blogs" },
+  { label: <T k="site.nav.contact" d="Contact Us" />, path: "/contact" },
 ];
 
 export default function Header() {

@@ -11,49 +11,44 @@ import "../styles/Hero.css";
 
 const testimonials = [
   {
-    name: "Jack Dawson",
-    batch: "Student | Batch '25",
+    name: <T k="home.hero_review1.name" d="Jack Dawson" />,
+    batch: <T k="home.hero_review1.batch" d="Student | Batch '25" />,
     initials: "JD",
     color: "#e9a16b",
     rating: "5.0",
-    message:
-      "An amazing course that makes learning super easy! Highly recommended for beginners.",
+    message: <T k="home.hero_review1.message" d="An amazing course that makes learning super easy! Highly recommended for beginners." />,
   },
   {
-    name: "Sarah Williams",
-    batch: "Student | Batch '25",
+    name: <T k="home.hero_review2.name" d="Sarah Williams" />,
+    batch: <T k="home.hero_review2.batch" d="Student | Batch '25" />,
     initials: "SW",
     color: "#a77bd0",
     rating: "5.0",
-    message:
-      "The trainers are excellent and the practical learning experience helped me build confidence.",
+    message: <T k="home.hero_review2.message" d="The trainers are excellent and the practical learning experience helped me build confidence." />,
   },
   {
-    name: "Michael Anderson",
-    batch: "Student | Batch '24",
+    name: <T k="home.hero_review3.name" d="Michael Anderson" />,
+    batch: <T k="home.hero_review3.batch" d="Student | Batch '24" />,
     initials: "MA",
     color: "#579bb7",
     rating: "4.9",
-    message:
-      "Great learning environment, professional guidance and amazing career opportunities.",
+    message: <T k="home.hero_review3.message" d="Great learning environment, professional guidance and amazing career opportunities." />,
   },
   {
-    name: "Emma Johnson",
-    batch: "Student | Batch '25",
+    name: <T k="home.hero_review4.name" d="Emma Johnson" />,
+    batch: <T k="home.hero_review4.batch" d="Student | Batch '25" />,
     initials: "EJ",
     color: "#d47c9b",
     rating: "5.0",
-    message:
-      "I really enjoyed my learning journey. The courses are practical, engaging and career-focused.",
+    message: <T k="home.hero_review4.message" d="I really enjoyed my learning journey. The courses are practical, engaging and career-focused." />,
   },
   {
-    name: "David Miller",
-    batch: "Student | Batch '24",
+    name: <T k="home.hero_review5.name" d="David Miller" />,
+    batch: <T k="home.hero_review5.batch" d="Student | Batch '24" />,
     initials: "DM",
     color: "#658d70",
     rating: "4.9",
-    message:
-      "A wonderful place to improve your skills and prepare for a successful professional future.",
+    message: <T k="home.hero_review5.message" d="A wonderful place to improve your skills and prepare for a successful professional future." />,
   },
 ];
 
@@ -306,7 +301,7 @@ export default function Hero() {
             <div className="testimonial-indicators">
               {testimonials.map((item, index) => (
                 <span
-                  key={item.name}
+                  key={index}
                   className={index === activeTestimonial ? "active" : ""}
                 />
               ))}

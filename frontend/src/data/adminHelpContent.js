@@ -537,7 +537,7 @@ export const HELP_TOPICS = [
       "Open 'Site-wide' in the left sidebar.",
       "Under 'Contact & Social', edit global phone numbers, WhatsApp, email, campus address, or Instagram URL once to update Header, Footer, Contact Us, and Lead forms everywhere, then click 'Save changes'.",
       "Under 'Logos', replace the Header Logo or Footer White Logo crest.",
-      "Under 'Popup & Footer Text', edit navbar CTA, footer copy, or the 'Admissions Have Started!' popup wording.",
+      "Use the 'Footer' tab for all footer text, 'Book a Demo Popup' for the demo/enquiry popup (labels, placeholders, time slots, messages), 'Navbar & Other Popups' for menu names and the 'Admissions Have Started!' popup, and 'Careers, Hire & Policies' for those pages.",
       "Under 'Export / Reset', click 'Export cms-config.json' regularly to save a full offline backup.",
       "Under 'Account', update your admin login password (minimum 8 characters).",
     ],
@@ -556,7 +556,7 @@ export const HELP_TOPICS = [
     mediaRequirements:
       "Logos accept image files up to 12 MB (use crisp PNG/WebP with transparent background where possible). Keep the Footer White Logo light-colored so it remains readable on dark purple.",
     publishSteps: [
-      "Click 'Save changes' inside Contact & Social, Logos, or Popup & Footer Text.",
+      "Click 'Save changes' inside Contact & Social, Logos, Footer, Book a Demo Popup, Navbar & Other Popups, or Careers, Hire & Policies.",
       "Always export a backup (`Export cms-config.json`) before major redesigns or importing an older JSON config.",
     ],
     commonMistakes: [

@@ -130,14 +130,10 @@ export default function About() {
 
               <div className="about-certifications">
                 <span>
-                  <Award size={14} />
-                  ISO 9001:2015 ACCREDITED
-                </span>
+                  <Award size={14} /><T k="about.x.iso_9001_2015_accredited" d="ISO 9001:2015 ACCREDITED" /></span>
 
                 <span>
-                  <Globe size={14} />
-                  GCC REGIONAL EXAM NODE
-                </span>
+                  <Globe size={14} /><T k="about.x.gcc_regional_exam_node" d="GCC REGIONAL EXAM NODE" /></span>
               </div>
             </Reveal>
 
@@ -155,9 +151,7 @@ export default function About() {
                 <div className="about-image-overlay" />
 
                 <div className="about-ranking">
-                  <span />
-                  Ranked #1 Gulf Career Pathway
-                </div>
+                  <span /><T k="about.x.ranked_1_gulf_career_pathway" d="Ranked #1 Gulf Career Pathway" /></div>
 
                 <div className="about-hero-image-bottom">
                   <div>
@@ -166,8 +160,8 @@ export default function About() {
                   </div>
 
                   <div className="about-image-tags">
-                    <span>Cohort 2026</span>
-                    <span>Hybrid Live</span>
+                    <span><T k="about.x.cohort_2026" d="Cohort 2026" /></span>
+                    <span><T k="about.x.hybrid_live" d="Hybrid Live" /></span>
                   </div>
                 </div>
               </motion.div>
@@ -232,7 +226,7 @@ export default function About() {
                   <Rocket size={20} />
                 </div>
 
-                <span className="about-card-tag">OUR CALLING</span>
+                <span className="about-card-tag"><T k="about.x.our_calling" d="OUR CALLING" /></span>
 
                 <h3>
                   <T k="about.mission.card1_title" d="Our Mission" />
@@ -258,7 +252,7 @@ export default function About() {
                   <Eye size={20} />
                 </div>
 
-                <span className="about-card-tag">OUR HORIZON</span>
+                <span className="about-card-tag"><T k="about.x.our_horizon" d="OUR HORIZON" /></span>
 
                 <h3>
                   <T k="about.mission.card2_title" d="Our Vision" />
@@ -378,7 +372,7 @@ export default function About() {
                     <div className="about-pillar-content-top">
                       <span>
                         <Monitor size={13} />
-                        {currentPillar.number} OF {String(pillars.length).padStart(2, "0")}
+                        {currentPillar.number}{" "}<T k="about.x.of" d="OF" />{" "}{String(pillars.length).padStart(2, "0")}
                       </span>
 
                       <small>
@@ -408,9 +402,7 @@ export default function About() {
                         {currentPillar.footer}
                       </span>
 
-                      <a href="/courses">
-                        Curriculum Details
-                        <ArrowRight size={14} />
+                      <a href="/courses"><T k="about.x.curriculum_details" d="Curriculum Details" /><ArrowRight size={14} />
                       </a>
                     </div>
 
@@ -419,7 +411,7 @@ export default function About() {
                   {/* AUTO CYCLE PROGRESS */}
 
                   <div className="about-pillar-progress">
-                    <span>Auto-Cycle:</span>
+                    <span><T k="about.x.auto_cycle" d="Auto-Cycle:" /></span>
 
                     <div className="about-progress-track">
                       <motion.div
@@ -502,18 +494,14 @@ export default function About() {
                   href="/contact"
                   className="about-bottom-primary"
                 >
-                  <Phone size={14} />
-                  Call Free Counselling
-                </a>
+                  <Phone size={14} /><T k="about.x.call_free_counselling" d="Call Free Counselling" /></a>
 
                 <a
                   href="/files/placement-report.pdf"
                   className="about-bottom-secondary"
                   download
                 >
-                  <Download size={14} />
-                  Download Syllabus
-                </a>
+                  <Download size={14} /><T k="about.x.download_syllabus" d="Download Syllabus" /></a>
               </div>
 
             </div>

@@ -104,26 +104,23 @@ const categories = [
 const benefits = [
   {
     icon: Users,
-    title: "Corporate Mentorship",
-    description:
-      "Direct syllabus delivery and practical case reviews spearheaded by practising GCC CFOs, VP of Human Resources, and licensed Clinical Pharmacists.",
-    link: "Learn with practitioners",
+    title: <T k="courses.employer1_title" d="Corporate Mentorship" />,
+    description: <T k="courses.employer1_description" d="Direct syllabus delivery and practical case reviews spearheaded by practising GCC CFOs, VP of Human Resources, and licensed Clinical Pharmacists." />,
+    link: <T k="courses.employer1_link" d="Learn with practitioners" />,
     color: "purple",
   },
   {
     icon: Monitor,
-    title: "Simulated ERP Labs",
-    description:
-      "Gain mastery in live sandbox instances: Tally Prime with e-invoicing, Zoho Books, QuickBooks, SAP HR modules, and Prometric examination engines.",
-    link: "Access sandbox software",
+    title: <T k="courses.employer2_title" d="Simulated ERP Labs" />,
+    description: <T k="courses.employer2_description" d="Gain mastery in live sandbox instances: Tally Prime with e-invoicing, Zoho Books, QuickBooks, SAP HR modules, and Prometric examination engines." />,
+    link: <T k="courses.employer2_link" d="Access sandbox software" />,
     color: "lavender",
   },
   {
     icon: Plane,
-    title: "Bilateral Placement Desk",
-    description:
-      "Exclusive career desks in Kochi and Dubai Knowledge Park provide seamless interview facilitation and documentation attestation support.",
-    link: "GCC placement records",
+    title: <T k="courses.employer3_title" d="Bilateral Placement Desk" />,
+    description: <T k="courses.employer3_description" d="Exclusive career desks in Kochi and Dubai Knowledge Park provide seamless interview facilitation and documentation attestation support." />,
+    link: <T k="courses.employer3_link" d="GCC placement records" />,
     color: "orange",
   },
 ];
@@ -199,7 +196,7 @@ function CourseCard({ course, index }) {
         </div>
 
         <div className="course-content">
-          <span className="course-eyebrow">PROFESSIONAL TRAINING IN</span>
+          <span className="course-eyebrow"><T k="courses.x.professional_training_in" d="PROFESSIONAL TRAINING IN" /></span>
 
           <h3>{course.title}</h3>
 
@@ -234,16 +231,12 @@ function CourseCard({ course, index }) {
             <Link
               to={`/courses/${course.slug}`}
               className="course-act primary"
-            >
-              View Details
-            </Link>
+            ><T k="courses.x.view_details" d="View Details" /></Link>
             <button
               type="button"
               className="course-act"
               onClick={() => openDemo(course.title)}
-            >
-              Book a Demo
-            </button>
+            ><T k="courses.x.book_a_demo" d="Book a Demo" /></button>
           </div>
         </div>
       </motion.article>
@@ -253,7 +246,7 @@ function CourseCard({ course, index }) {
 
 export default function Courses() {
   usePageMeta(getRouteMeta("/courses"));
-  const { getList, siteInfo } = useCms();
+  const { getList, siteInfo, getText } = useCms();
   const cmsCourses = getList("courses");
   const allLabel = `All Programs (${cmsCourses.length})`;
   const dynamicCategories = useMemo(() => {
@@ -313,28 +306,28 @@ export default function Courses() {
             <div className="courses-highlights">
               <div>
                 <ShieldCheck />
-                <span>100% Placement Support</span>
+                <span><T k="courses.x.100_placement_support" d="100% Placement Support" /></span>
               </div>
 
               <i />
 
               <div>
                 <Monitor />
-                <span>Live Industry ERP Labs</span>
+                <span><T k="courses.x.live_industry_erp_labs" d="Live Industry ERP Labs" /></span>
               </div>
 
               <i />
 
               <div>
                 <Award />
-                <span>GCC Recognized Certifications</span>
+                <span><T k="courses.x.gcc_recognized_certifications" d="GCC Recognized Certifications" /></span>
               </div>
 
               <i />
 
               <div>
                 <CalendarDays />
-                <span>Hybrid & Offline Batches</span>
+                <span><T k="courses.x.hybrid_offline_batches" d="Hybrid & Offline Batches" /></span>
               </div>
             </div>
           </Reveal>
@@ -362,7 +355,7 @@ export default function Courses() {
                 <Search size={16} />
                 <input
                   type="search"
-                  placeholder="Search curricula or tools..."
+                  placeholder={getText("courses.x.search_curricula_or_tools", "Search curricula or tools...")}
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   aria-label="Search courses"
@@ -389,16 +382,14 @@ export default function Courses() {
           ) : (
             <div className="courses-empty">
               <Search size={30} />
-              <h3>No courses found</h3>
-              <p>Try another search term or choose a different category.</p>
+              <h3><T k="courses.x.no_courses_found" d="No courses found" /></h3>
+              <p><T k="courses.x.try_another_search_term_or" d="Try another search term or choose a different category." /></p>
               <button
                 onClick={() => {
                   setActiveCategory(allLabel);
                   setSearchTerm("");
                 }}
-              >
-                View all programs
-              </button>
+              ><T k="courses.x.view_all_programs" d="View all programs" /></button>
             </div>
           )}
         </div>
@@ -433,7 +424,7 @@ export default function Courses() {
               const Icon = benefit.icon;
 
               return (
-                <Reveal key={benefit.title} delay={index * 0.1}>
+                <Reveal key={index} delay={index * 0.1}>
                   <motion.article
                     className="employer-card"
                     whileHover={{ y: -6 }}
@@ -484,9 +475,7 @@ export default function Courses() {
 
         <div className="course-cta-actions">
           <a href="/contact" className="course-cta-primary">
-            <CalendarCheck size={14} />
-            Schedule Free Counselling
-          </a>
+            <CalendarCheck size={14} /><T k="courses.x.schedule_free_counselling" d="Schedule Free Counselling" /></a>
 
           <a
             href={`https://wa.me/${siteInfo.whatsapp}`}
@@ -494,9 +483,7 @@ export default function Courses() {
             rel="noreferrer"
             className="course-cta-secondary"
           >
-            <WhatsAppIcon size={14} />
-            WhatsApp Admissions
-          </a>
+            <WhatsAppIcon size={14} /><T k="courses.x.whatsapp_admissions" d="WhatsApp Admissions" /></a>
         </div>
       </div>
     </div>

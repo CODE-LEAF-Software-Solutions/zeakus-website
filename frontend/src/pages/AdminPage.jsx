@@ -1090,17 +1090,33 @@ function SlotPanel({ groups, intro }) {
 
 /* ------------------------------ page text editor ------------------------------ */
 
-function TextPanel({ page, only = "all", intro }) {
+function TextPanel({
+  page,
+  only = "all",
+  intro,
+  sectionPrefix = null,
+  excludeSectionPrefix = null,
+}) {
   const { rawState, reloadRemoteCms, updateTexts } = useCms();
   const { requestConfirm } = useAdminUnsaved();
+  const pageList = Array.isArray(page) ? page : [page];
+  const pageId = pageList.join("+");
+  const inc = sectionPrefix ? [].concat(sectionPrefix) : null;
+  const exc = excludeSectionPrefix ? [].concat(excludeSectionPrefix) : [];
+  const filterId = `${(inc || []).join("|")}~${exc.join("|")}`;
   const entries = useMemo(
     () =>
-      TEXT_MANIFEST.filter(
-        (e) =>
-          e.page === page &&
-          (only === "settings" ? e.setting : only === "text" ? !e.setting : true)
-      ),
-    [page, only]
+      TEXT_MANIFEST.filter((e) => {
+        if (!pageList.includes(e.page)) return false;
+        if (only === "settings" && !e.setting) return false;
+        if (only === "text" && e.setting) return false;
+        const sec = e.section || "";
+        if (inc && !inc.some((p) => sec.startsWith(p))) return false;
+        if (exc.some((p) => sec.startsWith(p))) return false;
+        return true;
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pageId, only, filterId]
   );
 
   const [draft, setDraft] = useState({});
@@ -1121,7 +1137,7 @@ function TextPanel({ page, only = "all", intro }) {
     .filter((e) => draft[e.key] !== undefined && draft[e.key] !== liveValue(e))
     .map((e) => e.key);
 
-  useRegisterUnsaved(`text:${page}:${only}`, dirtyKeys.length > 0);
+  useRegisterUnsaved(`text:${pageId}:${only}:${filterId}`, dirtyKeys.length > 0);
 
   const q = query.trim().toLowerCase();
   const visible = entries.filter(
@@ -2359,13 +2375,48 @@ const SECTIONS = [
             ),
           },
           {
-            key: "text",
-            label: "Popup & Footer Text",
+            key: "footer",
+            label: "Footer",
             render: () => (
               <TextPanel
                 page="site"
                 only="text"
-                intro="Edit navbar CTA, footer copy, and the 'Admissions Have Started!' popup text."
+                sectionPrefix="Footer"
+                intro="Edit every part of the website footer: tagline, status, column headings, software chips (one per line), copyright line and bottom links. The Programs list is filled automatically from your Courses. Footer contact details & Instagram come from the 'Contact & Social' tab, and the footer logo from the 'Logos' tab."
+              />
+            ),
+          },
+          {
+            key: "demo",
+            label: "Book a Demo Popup",
+            render: () => (
+              <TextPanel
+                page="site"
+                only="text"
+                sectionPrefix="Book a Demo Popup"
+                intro="Edit everything inside the 'Book a Demo' popup (also used by the 'Enquire Now' popup): headings, highlights, form labels, placeholders, time-slot options (one per line), button text, error and success messages."
+              />
+            ),
+          },
+          {
+            key: "text",
+            label: "Navbar & Other Popups",
+            render: () => (
+              <TextPanel
+                page="site"
+                only="text"
+                excludeSectionPrefix={["Footer", "Book a Demo Popup"]}
+                intro="Edit navbar menu names and button, the 'Admissions Have Started!' popup, the video popup and shared labels."
+              />
+            ),
+          },
+          {
+            key: "otherpages",
+            label: "Careers, Hire & Policies",
+            render: () => (
+              <TextPanel
+                page={["other", "policy"]}
+                intro="Edit the Careers page, Hire Our Graduates page, 404 page and the Privacy / Terms / Refund policy pages."
               />
             ),
           },

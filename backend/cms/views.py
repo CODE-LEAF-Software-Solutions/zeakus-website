@@ -41,6 +41,7 @@ def build_public_cms_payload(request, include_hidden=False):
         )
         slots[slot.key] = {
             "media": media_url,
+            "resolved_url": media_url,
             "title": slot.title,
             "eyebrow": slot.eyebrow,
             "body": slot.body,

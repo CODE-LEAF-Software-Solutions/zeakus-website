@@ -21,7 +21,7 @@ const COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes between page loads
 const REMINDER_MS = 45 * 1000; // 45 seconds reminder after closing
 
 export default function AdmissionsPopup() {
-  const { siteInfo } = useCms();
+  const { siteInfo, getText } = useCms();
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -112,7 +112,7 @@ export default function AdmissionsPopup() {
 
     const clean = phone.trim();
     if (!isValidPhone(clean)) {
-      setError("Please enter a valid WhatsApp or mobile number.");
+      setError(getText("site.popupx.err_phone", "Please enter a valid WhatsApp or mobile number."));
       return;
     }
 
@@ -135,7 +135,7 @@ export default function AdmissionsPopup() {
         // Ignore storage errors
       }
     } catch (err) {
-      setError(err.message || "Could not submit right now. Please try again.");
+      setError(err.message || getText("site.popupx.err_submit", "Could not submit right now. Please try again."));
     } finally {
       setSubmitting(false);
     }
@@ -205,44 +205,40 @@ export default function AdmissionsPopup() {
                   <span className="adm-stat-ico purple">
                     <Calendar size={16} />
                   </span>
-                  <small>NEXT BATCH</small>
-                  <strong>Dec 15 Starts</strong>
+                  <small><T k="site.popupx.next_batch" d="NEXT BATCH" /></small>
+                  <strong><T k="site.popupx.dec_15_starts" d="Dec 15 Starts" /></strong>
                 </div>
 
                 <div className="adm-popup-stat">
                   <span className="adm-stat-ico amber">
                     <MapPin size={16} />
                   </span>
-                  <small>FORMAT</small>
-                  <strong>Campus / Hybrid</strong>
+                  <small><T k="site.popupx.format" d="FORMAT" /></small>
+                  <strong><T k="site.popupx.campus_hybrid" d="Campus / Hybrid" /></strong>
                 </div>
 
                 <div className="adm-popup-stat">
                   <span className="adm-stat-ico teal">
                     <BadgeCheck size={16} />
                   </span>
-                  <small>PLACEMENT</small>
-                  <strong>100% Support</strong>
+                  <small><T k="site.popupx.placement" d="PLACEMENT" /></small>
+                  <strong><T k="site.popupx.100_support" d="100% Support" /></strong>
                 </div>
               </div>
 
               {done ? (
                 <div className="adm-popup-done">
                   <CheckCircle2 size={40} />
-                  <h4>Seat Request Received!</h4>
-                  <p>
-                    Our academic advisor will call or WhatsApp you on{" "}
-                    <strong>{phone.trim()}</strong> within 15 minutes.
-                  </p>
+                  <h4><T k="site.popupx.seat_request_received" d="Seat Request Received!" /></h4>
+                  <p><T k="site.popupx.our_academic_advisor_will_call" d="Our academic advisor will call or WhatsApp you on" />{" "}
+                    <strong>{phone.trim()}</strong>{" "}<T k="site.popupx.within_15_minutes" d="within 15 minutes." /></p>
                   <a
                     href={seatWhatsAppLink}
                     target="_blank"
                     rel="noreferrer"
                     className="adm-popup-submit"
                     style={{ display: "grid", placeItems: "center" }}
-                  >
-                    Continue on WhatsApp
-                  </a>
+                  ><T k="site.popupx.continue_on_whatsapp" d="Continue on WhatsApp" /></a>
                 </div>
               ) : (
                 <form
@@ -259,7 +255,7 @@ export default function AdmissionsPopup() {
                         setPhone(e.target.value);
                         if (error) setError("");
                       }}
-                      placeholder="Enter WhatsApp / Mobile Number..."
+                      placeholder={getText("site.popupx.enter_whatsapp_mobile_number", "Enter WhatsApp / Mobile Number...")}
                       aria-label="WhatsApp or Mobile Number"
                     />
                   </div>
@@ -275,7 +271,7 @@ export default function AdmissionsPopup() {
                     className="adm-popup-submit"
                     disabled={submitting}
                   >
-                    {submitting ? "Submitting..." : "Claim Your Seat Now"}
+                    {submitting ? getText("site.popupx.btn_loading", "Submitting...") : getText("site.popupx.btn", "Claim Your Seat Now")}
                   </button>
                 </form>
               )}
@@ -287,14 +283,10 @@ export default function AdmissionsPopup() {
                   rel="noreferrer"
                   className="adm-popup-advisor"
                 >
-                  <WhatsAppIcon size={16} />
-                  Chat with Academic Advisor
-                </a>
+                  <WhatsAppIcon size={16} /><T k="site.popupx.chat_with_academic_advisor" d="Chat with Academic Advisor" /></a>
 
                 <span className="adm-popup-callback">
-                  <Zap size={14} fill="currentColor" />
-                  15-min instant callback
-                </span>
+                  <Zap size={14} fill="currentColor" /><T k="site.popupx.15_min_instant_callback" d="15-min instant callback" /></span>
               </div>
             </div>
           </motion.div>

@@ -67,8 +67,7 @@ export default function Gallery() {
 
         <div className="gb-container gb-hero-grid">
           <div className="gb-hero-copy">
-            <h1>
-              Campus <span>Gallery</span>
+            <h1><T k="gallery.x.campus" d="Campus" />{" "}<span><T k="gallery.x.gallery" d="Gallery" /></span>
             </h1>
 
             <p>
@@ -81,22 +80,22 @@ export default function Gallery() {
             <div className="gb-highlights">
               <div>
                 <Camera />
-                <span>Classroom Moments</span>
+                <span><T k="gallery.x.classroom_moments" d="Classroom Moments" /></span>
               </div>
               <i />
               <div>
                 <Monitor />
-                <span>Simulated ERP Labs</span>
+                <span><T k="gallery.x.simulated_erp_labs" d="Simulated ERP Labs" /></span>
               </div>
               <i />
               <div>
                 <Users />
-                <span>Student Workshops</span>
+                <span><T k="gallery.x.student_workshops" d="Student Workshops" /></span>
               </div>
               <i />
               <div>
                 <GraduationCap />
-                <span>Graduations</span>
+                <span><T k="gallery.x.graduations" d="Graduations" /></span>
               </div>
             </div>
 
@@ -105,9 +104,7 @@ export default function Gallery() {
                 type="button"
                 className="gb-btn-primary"
                 onClick={() => openDemo()}
-              >
-                Book a Demo Class
-              </button>
+              ><T k="gallery.x.book_a_demo_class" d="Book a Demo Class" /></button>
 
               <a
                 href={siteInfo.instagram}
@@ -115,9 +112,7 @@ export default function Gallery() {
                 rel="noreferrer"
                 className="gb-btn-outline"
               >
-                <InstagramIcon size={16} />
-                Visit Instagram
-              </a>
+                <InstagramIcon size={16} /><T k="gallery.x.visit_instagram" d="Visit Instagram" /></a>
             </div>
           </div>
 

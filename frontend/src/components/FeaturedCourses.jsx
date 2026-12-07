@@ -27,10 +27,10 @@ const iconsList = [
 ];
 
 const trustItems = [
-  "100% Placement Aid",
-  "Industry-Expert Faculty",
-  "Live Project Work",
-  "Global Certifications",
+  <T k="home.featured.trust1" d="100% Placement Aid" />,
+  <T k="home.featured.trust2" d="Industry-Expert Faculty" />,
+  <T k="home.featured.trust3" d="Live Project Work" />,
+  <T k="home.featured.trust4" d="Global Certifications" />,
 ];
 
 export default function FeaturedCourses() {
@@ -62,7 +62,7 @@ export default function FeaturedCourses() {
               { icon: ic[1], text: course.cardMode || course.mode },
               {
                 icon: ic[2],
-                text: course.cardCertificate || "Career Support Included",
+                text: course.cardCertificate || <T k="home.featured.career_support" d="Career Support Included" />,
                 bold: true,
               },
             ];
@@ -86,16 +86,16 @@ export default function FeaturedCourses() {
                 </div>
 
                 <div className="c-body">
-                  <small className="course-category">PROFESSIONAL TRAINING IN</small>
+                  <small className="course-category"><T k="home.featured.professional_training_in" d="PROFESSIONAL TRAINING IN" /></small>
 
                   <h3>{course.title}</h3>
 
                   <ul className="course-info">
-                    {infoRows.map((item) => {
+                    {infoRows.map((item, rowIndex) => {
                       const Icon = item.icon;
                       return (
                         <li
-                          key={item.text}
+                          key={rowIndex}
                           className={item.bold ? "info-bold" : ""}
                         >
                           <Icon size={13} strokeWidth={2} />
@@ -108,17 +108,13 @@ export default function FeaturedCourses() {
                   <Link
                     className="course-details-btn"
                     to={`/courses/${course.slug}`}
-                  >
-                    Details
-                  </Link>
+                  ><T k="home.featured.details" d="Details" /></Link>
 
                   <button
                     type="button"
                     className="course-demo-link"
                     onClick={() => openDemo(course.title)}
-                  >
-                    Book a Demo
-                  </button>
+                  ><T k="home.featured.book_a_demo" d="Book a Demo" /></button>
                 </div>
               </Reveal>
             );
@@ -126,8 +122,8 @@ export default function FeaturedCourses() {
         </div>
 
         <Reveal className="trust">
-          {trustItems.map((item) => (
-            <div className="trust-item" key={item}>
+          {trustItems.map((item, trustIndex) => (
+            <div className="trust-item" key={trustIndex}>
               <CheckCircle2
                 size={15}
                 fill="#009d70"

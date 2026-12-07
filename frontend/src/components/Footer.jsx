@@ -14,13 +14,7 @@ import InstagramIcon from "./InstagramIcon";
 import WhatsAppIcon from "./WhatsAppIcon";
 import "../styles/Footer.css";
 
-const software = [
-  "TallyPrime",
-  "Zoho Books",
-  "Adv. Excel",
-  "SAP FICO",
-  "HRMS Portal",
-];
+const DEFAULT_SOFTWARE = "TallyPrime\nZoho Books\nAdv. Excel\nSAP FICO\nHRMS Portal";
 
 const ease = [0.22, 1, 0.36, 1];
 const stag = { hidden: {}, show: { transition: { staggerChildren: 0.12 } } };
@@ -31,7 +25,11 @@ const item = {
 
 export default function Footer() {
   const { openDemo } = useLeadModal();
-  const { siteInfo, getList } = useCms();
+  const { siteInfo, getList, getText } = useCms();
+  const software = String(getText("site.footer.software_list", DEFAULT_SOFTWARE))
+    .split(/\r?\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
   const footerLogo = useSlotImage("site.footer_logo", "/images/logo-white.png");
   const programs = getList("courses");
 
@@ -60,13 +58,13 @@ export default function Footer() {
           <div className="footer-status">
             <span className="status-dot"></span>
             <T k="site.footer.status" d="Admissions Open 2026" />
-            <span className="footer-accreditation">• GCC Accredited</span>
+            <span className="footer-accreditation"><T k="site.footer.accreditation" d="• GCC Accredited" /></span>
           </div>
         </motion.div>
 
         {/* CONTACT SECTION */}
         <motion.div className="footer-column" variants={item}>
-          <h4>Get in touch</h4>
+          <h4><T k="site.footer.contact_heading" d="Get in touch" /></h4>
 
           <div className="footer-contact-item">
             <div className="footer-icon">
@@ -99,7 +97,7 @@ export default function Footer() {
 
         {/* PROGRAMS SECTION */}
         <motion.div className="footer-column" variants={item}>
-          <h4>Programs &amp; Courses</h4>
+          <h4><T k="site.footer.programs_heading" d="Programs & Courses" /></h4>
 
           <ul className="footer-programs">
             {programs.map((c) => (
@@ -115,7 +113,7 @@ export default function Footer() {
 
         {/* SOFTWARE AND SOCIAL SECTION */}
         <motion.div className="footer-column" variants={item}>
-          <h4>Software Modules</h4>
+          <h4><T k="site.footer.software_heading" d="Software Modules" /></h4>
 
           <div className="footer-modules">
             {software.map((mod) => (
@@ -123,7 +121,7 @@ export default function Footer() {
             ))}
           </div>
 
-          <h4 className="follow-heading">Follow Us</h4>
+          <h4 className="follow-heading"><T k="site.footer.follow_heading" d="Follow Us" /></h4>
 
           <div className="footer-social">
             <a
@@ -156,26 +154,26 @@ export default function Footer() {
         transition={{ duration: 0.8, delay: 0.3 }}
       >
         <p>
-          Copyright © 2026 <strong>Zeakus Institution.</strong> All rights reserved.
+          <T k="site.footer.copyright" d="Copyright © 2026 Zeakus Institution. All rights reserved." />
         </p>
 
         <div className="footer-bottom-links">
-          <Link to="/privacy">Privacy Policy</Link>
+          <Link to="/privacy"><T k="site.footer.link_privacy" d="Privacy Policy" /></Link>
           <span>•</span>
 
-          <Link to="/terms">Terms of Service</Link>
+          <Link to="/terms"><T k="site.footer.link_terms" d="Terms of Service" /></Link>
           <span>•</span>
 
-          <Link to="/refund-policy">Refund Policy</Link>
+          <Link to="/refund-policy"><T k="site.footer.link_refund" d="Refund Policy" /></Link>
           <span>•</span>
 
-          <Link to="/gallery">Gallery</Link>
+          <Link to="/gallery"><T k="site.footer.link_gallery" d="Gallery" /></Link>
           <span>•</span>
 
-          <Link to="/hire">Hire Our Graduates</Link>
+          <Link to="/hire"><T k="site.footer.link_hire" d="Hire Our Graduates" /></Link>
           <span>•</span>
 
-          <Link to="/careers">Careers</Link>
+          <Link to="/careers"><T k="site.footer.link_careers" d="Careers" /></Link>
           <span>•</span>
 
           <button
@@ -183,7 +181,7 @@ export default function Footer() {
             className="footer-demo"
             onClick={() => openDemo()}
           >
-            Book a Demo
+            <T k="site.footer.link_demo" d="Book a Demo" />
           </button>
         </div>
       </motion.div>

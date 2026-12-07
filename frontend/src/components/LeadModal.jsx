@@ -5,8 +5,7 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
-} from "react";
+  useState, Fragment } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -32,6 +31,7 @@ import {
   submitLead,
 } from "../lib/api";
 import { useCms, useSlotImage } from "../lib/cms";
+import T from "./T";
 
 const METHODS = [
   { label: "Phone call", icon: Phone },
@@ -39,11 +39,8 @@ const METHODS = [
   { label: "Email", icon: Mail },
 ];
 
-const TIME_SLOTS = [
-  "Morning (10 AM - 1 PM)",
-  "Afternoon (2 PM - 5 PM)",
-  "Evening (6 PM - 8 PM)",
-];
+const DEFAULT_TIME_SLOTS =
+  "Morning (10 AM - 1 PM)\nAfternoon (2 PM - 5 PM)\nEvening (6 PM - 8 PM)";
 
 const INITIAL_FORM = {
   name: "",
@@ -65,7 +62,8 @@ const LeadModalContext = createContext({
 export const useLeadModal = () => useContext(LeadModalContext);
 
 function LeadModal({ state, onClose }) {
-  const { getList, siteInfo } = useCms();
+  const { getList, siteInfo, getText } = useCms();
+  const t = getText;
   const COURSES = getList("courses");
   const whiteLogo = useSlotImage("site.footer_logo", "/images/logo-white.png");
   const [form, setForm] = useState(INITIAL_FORM);
@@ -76,6 +74,31 @@ function LeadModal({ state, onClose }) {
   const boxRef = useRef(null);
 
   const isDemo = state?.kind === "demo";
+  const TIME_SLOTS = String(getText("site.demo.slots", DEFAULT_TIME_SLOTS))
+    .split(/\r?\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+
+  // "Thank you, {name}. ... via {method} shortly." with the method in bold.
+  const renderDoneText = () => {
+    const first = form.name ? form.name.trim().split(" ")[0] : "";
+    let template = String(
+      getText(
+        "site.demo.done_text",
+        "Thank you, {name}. Our academic team will reach out via {method} shortly."
+      )
+    );
+    template = first
+      ? template.replace(/\{name\}/g, first)
+      : template.replace(/,?\s*\{name\}/g, "");
+    return template.split(/(\{method\})/).map((part, i) =>
+      part === "{method}" ? (
+        <strong key={i}>{form.method.toLowerCase()}</strong>
+      ) : (
+        <Fragment key={i}>{part}</Fragment>
+      )
+    );
+  };
 
   useEffect(() => {
     if (!state) return;
@@ -125,23 +148,23 @@ function LeadModal({ state, onClose }) {
   const validate = () => {
     const next = {};
     if (form.name.trim().length < 2) {
-      next.name = "Please enter your full name.";
+      next.name = t("site.demo.err_name", "Please enter your full name.");
     }
     if (!isValidEmail(form.email)) {
-      next.email = "Enter a valid email address.";
+      next.email = t("site.demo.err_email", "Enter a valid email address.");
     }
     if (!isValidPhone(form.phone)) {
-      next.phone = "Enter a valid mobile number (e.g. +91 82818 65244).";
+      next.phone = t("site.demo.err_phone", "Enter a valid mobile number (e.g. +91 82818 65244).");
     }
     if (!form.course) {
-      next.course = "Please choose a course.";
+      next.course = t("site.demo.err_course", "Please choose a course.");
     }
     if (
       isDemo &&
       form.date &&
       new Date(form.date) < new Date(new Date().toDateString())
     ) {
-      next.date = "Choose today or a later date.";
+      next.date = t("site.demo.err_date", "Choose today or a later date.");
     }
     return next;
   };
@@ -179,7 +202,7 @@ function LeadModal({ state, onClose }) {
       setStatus("done");
     } catch (err) {
       setErrorMsg(
-        err.message || "We could not submit your request. Please try again."
+        err.message || t("site.demo.err_submit", "We could not submit your request. Please try again.")
       );
       setStatus("error");
     }
@@ -249,38 +272,38 @@ function LeadModal({ state, onClose }) {
 
                 <span className="lead-aside-pill">
                   <Sparkles size={12} />
-                  {isDemo ? "Free 1-on-1 Live Demo" : "Admissions Desk"}
+                  {isDemo ? t("site.demo.pill", "Free 1-on-1 Live Demo") : t("site.enquiry.pill", "Admissions Desk")}
                 </span>
 
                 <h4>
                   {isDemo
-                    ? "See How Practical Training Builds Real Careers"
-                    : "Talk With Our Career Advisors"}
+                    ? t("site.demo.heading", "See How Practical Training Builds Real Careers")
+                    : t("site.enquiry.heading", "Talk With Our Career Advisors")}
                 </h4>
 
                 <p className="lead-aside-copy">
                   {isDemo
-                    ? "Get a guided walkthrough of our ERP labs, dual GCC syllabus, and placement roadmap before you enroll."
-                    : "Receive tailored guidance on eligibility, upcoming Kochi & online batches, and certification pathways."}
+                    ? t("site.demo.copy", "Get a guided walkthrough of our ERP labs, dual GCC syllabus, and placement roadmap before you enroll.")
+                    : t("site.enquiry.copy", "Receive tailored guidance on eligibility, upcoming Kochi & online batches, and certification pathways.")}
                 </p>
 
                 <ul className="lead-perks">
                   <li>
                     <Monitor size={15} />
-                    <span>Live Tally Prime, Zoho &amp; SAP HR lab preview</span>
+                    <span><T k="site.demo.perk1" d="Live Tally Prime, Zoho & SAP HR lab preview" /></span>
                   </li>
                   <li>
                     <Clock size={15} />
-                    <span>30-minute interactive session with a faculty mentor</span>
+                    <span><T k="site.demo.perk2" d="30-minute interactive session with a faculty mentor" /></span>
                   </li>
                   <li>
                     <Award size={15} />
-                    <span>Course roadmap, internship &amp; GCC placement brief</span>
+                    <span><T k="site.demo.perk3" d="Course roadmap, internship & GCC placement brief" /></span>
                   </li>
                 </ul>
 
                 <div className="lead-aside-foot">
-                  <span>Need quick help?</span>
+                  <span><T k="site.demo.help_label" d="Need quick help?" /></span>
                   <div className="lead-aside-links">
                     <a href={`tel:${siteInfo.phone1.replace(/\s/g, "")}`}>
                       <Phone size={13} />
@@ -292,7 +315,7 @@ function LeadModal({ state, onClose }) {
                       rel="noreferrer"
                     >
                       <WhatsAppIcon size={13} />
-                      WhatsApp
+                      <T k="site.demo.whatsapp_label" d="WhatsApp" />
                     </a>
                   </div>
                 </div>
@@ -305,29 +328,27 @@ function LeadModal({ state, onClose }) {
                       <CheckCircle2 size={40} />
                     </div>
                     <h3>
-                      {isDemo ? "Demo Session Requested!" : "Enquiry Received!"}
+                      {isDemo
+                        ? t("site.demo.done_title_demo", "Demo Session Requested!")
+                        : t("site.demo.done_title_enquiry", "Enquiry Received!")}
                     </h3>
-                    <p>
-                      Thank you{form.name ? `, ${form.name.split(" ")[0]}` : ""}.
-                      Our academic team will reach out via{" "}
-                      <strong>{form.method.toLowerCase()}</strong> shortly.
-                    </p>
+                    <p>{renderDoneText()}</p>
 
                     <div className="lead-done-summary">
                       <div>
-                        <span>Program</span>
+                        <span><T k="site.demo.done_program" d="Program" /></span>
                         <strong>{form.course}</strong>
                       </div>
                       {isDemo && (form.date || form.slot) && (
                         <div>
-                          <span>Preferred Schedule</span>
+                          <span><T k="site.demo.done_schedule" d="Preferred Schedule" /></span>
                           <strong>
                             {[form.date, form.slot].filter(Boolean).join(" • ")}
                           </strong>
                         </div>
                       )}
                       <div>
-                        <span>Contact Via</span>
+                        <span><T k="site.demo.done_contact" d="Contact Via" /></span>
                         <strong>{form.method}</strong>
                       </div>
                     </div>
@@ -340,77 +361,77 @@ function LeadModal({ state, onClose }) {
                         rel="noreferrer"
                       >
                         <WhatsAppIcon size={15} />
-                        Confirm on WhatsApp
+                        <T k="site.demo.done_whatsapp" d="Confirm on WhatsApp" />
                       </a>
                       <button
                         type="button"
                         className="xp-btn ghost"
                         onClick={onClose}
                       >
-                        Done
+                        <T k="site.demo.done_close" d="Done" />
                       </button>
                     </div>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate>
                     <span className="xp-eyebrow">
-                      <i /> {isDemo ? "BOOK YOUR FREE SESSION" : "ADMISSION ENQUIRY"}
+                      <i /> {isDemo ? t("site.demo.eyebrow", "BOOK YOUR FREE SESSION") : t("site.enquiry.eyebrow", "ADMISSION ENQUIRY")}
                     </span>
                     <h3 id="lead-title">
-                      {isDemo ? "Book a Free Demo" : "Enquire Now"}
+                      {isDemo ? t("site.demo.title", "Book a Free Demo") : t("site.enquiry.title", "Enquire Now")}
                     </h3>
                     <p className="lead-sub">
                       {isDemo
-                        ? "Pick your preferred program and schedule — we'll handle the rest."
-                        : "Share your details and an advisor will get back to you."}
+                        ? t("site.demo.sub", "Pick your preferred program and schedule — we'll handle the rest.")
+                        : t("site.enquiry.sub", "Share your details and an advisor will get back to you.")}
                     </p>
 
                     <div className="lead-grid">
                       {renderField(
                         "name",
-                        "Full name *",
+                        t("site.demo.label_name", "Full name *"),
                         <input
                           id="lead-name"
                           ref={nameRef}
                           value={form.name}
                           onChange={setField("name")}
                           autoComplete="name"
-                          placeholder="e.g. Rahul Sharma"
+                          placeholder={t("site.demo.ph_name", "e.g. Rahul Sharma")}
                         />
                       )}
                       {renderField(
                         "phone",
-                        "Mobile number *",
+                        t("site.demo.label_phone", "Mobile number *"),
                         <input
                           id="lead-phone"
                           type="tel"
                           value={form.phone}
                           onChange={setField("phone")}
                           autoComplete="tel"
-                          placeholder="+91 82818 65244"
+                          placeholder={t("site.demo.ph_phone", "+91 82818 65244")}
                         />
                       )}
                       {renderField(
                         "email",
-                        "Email address *",
+                        t("site.demo.label_email", "Email address *"),
                         <input
                           id="lead-email"
                           type="email"
                           value={form.email}
                           onChange={setField("email")}
                           autoComplete="email"
-                          placeholder="rahul@example.com"
+                          placeholder={t("site.demo.ph_email", "rahul@example.com")}
                         />
                       )}
                       {renderField(
                         "course",
-                        "Interested course *",
+                        t("site.demo.label_course", "Interested course *"),
                         <select
                           id="lead-course"
                           value={form.course}
                           onChange={setField("course")}
                         >
-                          <option value="">Select a program</option>
+                          <option value="">{t("site.demo.select_course", "Select a program")}</option>
                           {COURSES.map((c) => (
                             <option key={c.slug} value={c.title}>
                               {c.title}
@@ -425,7 +446,7 @@ function LeadModal({ state, onClose }) {
                         {renderField(
                           "date",
                           <span className="lead-label-inline">
-                            <Calendar size={12} /> Preferred demo date
+                            <Calendar size={12} /> {t("site.demo.label_date", "Preferred demo date")}
                           </span>,
                           <input
                             id="lead-date"
@@ -439,7 +460,7 @@ function LeadModal({ state, onClose }) {
                         <div className="lead-field">
                           <label id="lead-slot-l">
                             <span className="lead-label-inline">
-                              <Clock size={12} /> Preferred time slot
+                              <Clock size={12} /> {t("site.demo.label_slot", "Preferred time slot")}
                             </span>
                           </label>
                           <div
@@ -471,7 +492,7 @@ function LeadModal({ state, onClose }) {
                     )}
 
                     <div className="lead-field">
-                      <label id="lead-method-l">Preferred contact method</label>
+                      <label id="lead-method-l">{t("site.demo.label_method", "Preferred contact method")}</label>
                       <div
                         className="lead-chips"
                         role="radiogroup"
@@ -497,14 +518,14 @@ function LeadModal({ state, onClose }) {
 
                     {renderField(
                       "message",
-                      "Questions or goals (optional)",
+                      t("site.demo.label_message", "Questions or goals (optional)"),
                       <textarea
                         id="lead-message"
                         rows={2}
                         value={form.message}
                         onChange={setField("message")}
                         maxLength={600}
-                        placeholder="E.g., Looking for UAE payroll placement or weekend batch timings"
+                        placeholder={t("site.demo.ph_message", "E.g., Looking for UAE payroll placement or weekend batch timings")}
                       />
                     )}
 
@@ -532,7 +553,7 @@ function LeadModal({ state, onClose }) {
                               target="_blank"
                               rel="noreferrer"
                             >
-                              <WhatsAppIcon size={13} /> WhatsApp
+                              <WhatsAppIcon size={13} /> <T k="site.demo.whatsapp_label" d="WhatsApp" />
                             </a>
                           </div>
                         </div>
@@ -546,12 +567,12 @@ function LeadModal({ state, onClose }) {
                     >
                       {status === "loading" ? (
                         <>
-                          <Loader2 size={16} className="spin" /> Booking…
+                          <Loader2 size={16} className="spin" /> {t("site.demo.btn_loading", "Booking…")}
                         </>
                       ) : (
                         <>
                           <span>
-                            {isDemo ? "Confirm Free Demo" : "Submit Enquiry"}
+                            {isDemo ? t("site.demo.btn_demo", "Confirm Free Demo") : t("site.enquiry.btn", "Submit Enquiry")}
                           </span>
                           <ArrowRight size={16} />
                         </>
@@ -560,7 +581,7 @@ function LeadModal({ state, onClose }) {
 
                     <p className="lead-note">
                       <ShieldCheck size={13} />
-                      100% free consultation • Fee structure &amp; syllabus shared during session.
+                      <T k="site.demo.note" d="100% free consultation • Fee structure & syllabus shared during session." />
                     </p>
                   </form>
                 )}

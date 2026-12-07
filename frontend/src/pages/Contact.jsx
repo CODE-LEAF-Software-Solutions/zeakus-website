@@ -59,7 +59,7 @@ const HELPLINE_ICONS = {
 
 function Contact() {
   usePageMeta(getRouteMeta("/contact"));
-  const { getList, getSlot, siteInfo } = useCms();
+  const { getList, getSlot, siteInfo, getText } = useCms();
   const helplines = getList("helplines");
   const programs = getList("courses").map((c) => c.title);
   const heroSlot = getSlot("contact.hero_image", "/images/campus.webp", {
@@ -91,7 +91,7 @@ function Contact() {
 
     if (!isValidPhone(formData.phone)) {
       setSubmitError(
-        "Please enter a valid mobile number (e.g. +91 82818 65244)."
+        getText("contact.x.err_phone", "Please enter a valid mobile number (e.g. +91 82818 65244).")
       );
       setSubmitStatus("error");
       return;
@@ -113,7 +113,7 @@ function Contact() {
       setSubmitStatus("idle");
     } catch (err) {
       setSubmitError(
-        err.message || "We could not submit your enquiry. Please try again."
+        err.message || getText("contact.x.err_submit", "We could not submit your enquiry. Please try again.")
       );
       setSubmitStatus("error");
     }
@@ -136,8 +136,7 @@ function Contact() {
               />
             </div>
 
-            <h1>
-              Let's <span>Connect.</span>
+            <h1><T k="contact.x.let_s" d="Let's" />{" "}<span><T k="contact.x.connect" d="Connect." /></span>
             </h1>
 
             <p>
@@ -148,19 +147,17 @@ function Contact() {
             </p>
 
             <div className="contact-highlights">
-              <span><Clock /> &lt; 2hr Response Time</span>
-              <span><MapPin /> Walk-ins Welcome</span>
-              <span><Globe /> Kochi &amp; Dubai Desks</span>
+              <span><Clock />{" "}<T k="contact.x.2hr_response_time" d="< 2hr Response Time" /></span>
+              <span><MapPin />{" "}<T k="contact.x.walk_ins_welcome" d="Walk-ins Welcome" /></span>
+              <span><Globe />{" "}<T k="contact.x.kochi_dubai_desks" d="Kochi & Dubai Desks" /></span>
             </div>
 
             <div className="contact-hero-buttons">
-              <a href="#admission-form" className="contact-primary-btn">
-                Fast-Track Enquiry <ArrowDown size={15} />
+              <a href="#admission-form" className="contact-primary-btn"><T k="contact.x.fast_track_enquiry" d="Fast-Track Enquiry" />{" "}<ArrowDown size={15} />
               </a>
 
               <a href={`tel:${siteInfo.phone1.replace(/\s/g, "")}`} className="contact-outline-btn">
-                <Phone size={15} /> Call Desk
-              </a>
+                <Phone size={15} />{" "}<T k="contact.x.call_desk" d="Call Desk" /></a>
             </div>
           </div>
 
@@ -185,7 +182,7 @@ function Contact() {
                 <p>{heroSlot.body}</p>
               </div>
 
-              <span className="open-today">Open Today</span>
+              <span className="open-today"><T k="contact.x.open_today" d="Open Today" /></span>
             </div>
           </motion.div>
 
@@ -206,19 +203,19 @@ function Contact() {
             variants={stagger}
           >
             <motion.div className="contact-section-heading" variants={fadeUp}>
-              <span>OUR LOCATIONS</span>
-              <h2>Campuses & Desks</h2>
+              <span><T k="contact.x.our_locations" d="OUR LOCATIONS" /></span>
+              <h2><T k="contact.x.campuses_desks" d="Campuses & Desks" /></h2>
             </motion.div>
 
             <motion.div className="campus-card" variants={fadeUp} whileHover={{ y: -4 }}>
               <div className="campus-card-top">
-                <span className="campus-tag">India Academic HQ</span>
+                <span className="campus-tag"><T k="contact.x.india_academic_hq" d="India Academic HQ" /></span>
                 <div className="campus-card-icon">
                   <Building2 size={19} />
                 </div>
               </div>
 
-              <h3>Kochi Campus</h3>
+              <h3><T k="contact.x.kochi_campus" d="Kochi Campus" /></h3>
 
               <div className="campus-info">
                 <MapPin />
@@ -228,7 +225,7 @@ function Contact() {
               <div className="campus-info">
                 <Phone />
                 <span>{siteInfo.phone1}</span>
-                <small>Mon – Sat, 9am – 6:30pm</small>
+                <small><T k="contact.x.mon_sat_9am_6_30pm" d="Mon – Sat, 9am – 6:30pm" /></small>
               </div>
 
               <div className="campus-info">
@@ -244,14 +241,10 @@ function Contact() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <WhatsAppIcon size={14} />
-                  WhatsApp Kochi
-                </a>
+                  <WhatsAppIcon size={14} /><T k="contact.x.whatsapp_kochi" d="WhatsApp Kochi" /></a>
 
                 <a href={`tel:${siteInfo.phone1.replace(/\s/g, "")}`}>
-                  <Phone size={14} />
-                  Call Desk
-                </a>
+                  <Phone size={14} /><T k="contact.x.call_desk" d="Call Desk" /></a>
               </div>
             </motion.div>
           </motion.div>
@@ -268,34 +261,27 @@ function Contact() {
             transition={{ duration: 0.7 }}
           >
             <div className="form-heading">
-              <span>FAST-TRACK CONSULTATION</span>
-              <h3>Admission Enquiry</h3>
-              <p>
-                Send your details and an advisor will connect within 2 hours.
-              </p>
+              <span><T k="contact.x.fast_track_consultation" d="FAST-TRACK CONSULTATION" /></span>
+              <h3><T k="contact.x.admission_enquiry" d="Admission Enquiry" /></h3>
+              <p><T k="contact.x.send_your_details_and_an" d="Send your details and an advisor will connect within 2 hours." /></p>
             </div>
 
             {submitted ? (
               <div className="form-success">
                 <CheckCircle2 size={48} />
-                <h3>Enquiry Submitted!</h3>
-                <p>
-                  Thank you for contacting Zeakus Institution.
-                  Our admissions team will get in touch with you.
-                </p>
-                <button onClick={() => setSubmitted(false)}>
-                  Submit Another Enquiry
-                </button>
+                <h3><T k="contact.x.enquiry_submitted" d="Enquiry Submitted!" /></h3>
+                <p><T k="contact.x.thank_you_for_contacting_zeakus" d="Thank you for contacting Zeakus Institution. Our admissions team will get in touch with you." /></p>
+                <button onClick={() => setSubmitted(false)}><T k="contact.x.submit_another_enquiry" d="Submit Another Enquiry" /></button>
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
 
                 <div className="form-field">
-                  <label>Full Name *</label>
+                  <label><T k="contact.x.full_name" d="Full Name *" /></label>
                   <input
                     type="text"
                     name="name"
-                    placeholder="e.g. Rahul Sharma"
+                    placeholder={getText("contact.x.e_g_rahul_sharma", "e.g. Rahul Sharma")}
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -303,7 +289,7 @@ function Contact() {
                 </div>
 
                 <div className="form-field">
-                  <label>Phone Number *</label>
+                  <label><T k="contact.x.phone_number" d="Phone Number *" /></label>
                   <input
                     type="tel"
                     name="phone"
@@ -315,11 +301,11 @@ function Contact() {
                 </div>
 
                 <div className="form-field">
-                  <label>Email Address *</label>
+                  <label><T k="contact.x.email_address" d="Email Address *" /></label>
                   <input
                     type="email"
                     name="email"
-                    placeholder="rahul@example.com"
+                    placeholder={getText("contact.x.rahul_example_com", "rahul@example.com")}
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -327,14 +313,14 @@ function Contact() {
                 </div>
 
                 <div className="form-field">
-                  <label>Program of Interest *</label>
+                  <label><T k="contact.x.program_of_interest" d="Program of Interest *" /></label>
                   <select
                     name="program"
                     value={formData.program}
                     onChange={handleChange}
                     required
                   >
-                    <option value="">Select an academic program</option>
+                    <option value=""><T k="contact.x.select_an_academic_program" d="Select an academic program" /></option>
                     {programs.map((program) => (
                       <option key={program} value={program}>
                         {program}
@@ -362,7 +348,7 @@ function Contact() {
                   className="submit-enquiry-btn"
                   disabled={submitStatus === "loading"}
                 >
-                  {submitStatus === "loading" ? "SENDING…" : "SUBMIT ENQUIRY"}{" "}
+                  {submitStatus === "loading" ? getText("contact.x.btn_loading", "SENDING…") : getText("contact.x.btn", "SUBMIT ENQUIRY")}{" "}
                   <ArrowRight size={16} />
                 </button>
 
@@ -386,8 +372,8 @@ function Contact() {
             viewport={{ once: true }}
             variants={fadeUp}
           >
-            <span>QUICK SUPPORT</span>
-            <h2>Specialized Helplines</h2>
+            <span><T k="contact.x.quick_support" d="QUICK SUPPORT" /></span>
+            <h2><T k="contact.x.specialized_helplines" d="Specialized Helplines" /></h2>
           </motion.div>
 
           <motion.div
@@ -424,9 +410,7 @@ function Contact() {
                       href={item.link}
                       target="_blank"
                       rel="noreferrer"
-                    >
-                      WhatsApp
-                    </a>
+                    ><T k="contact.x.whatsapp" d="WhatsApp" /></a>
                   </div>
                 </motion.div>
               );

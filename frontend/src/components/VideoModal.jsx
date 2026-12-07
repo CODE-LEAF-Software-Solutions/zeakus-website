@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import T from "./T";
 
 export default function VideoModal({ video, onClose }) {
   const [failed, setFailed] = useState(false);
@@ -50,9 +51,7 @@ export default function VideoModal({ video, onClose }) {
               <X size={20} />
             </button>
             {failed || !video.src ? (
-              <p className="video-unavailable">
-                This video is not available yet. Please check back soon.
-              </p>
+              <p className="video-unavailable"><T k="site.video.this_video_is_not_available" d="This video is not available yet. Please check back soon." /></p>
             ) : (
               <video
                 src={video.src}

@@ -4,6 +4,7 @@ import { CAREERS_DATA, SITE } from "../data/siteData";
 import { Reveal } from "../components/shared";
 import { CTABand, PageHero, Section, usePageMeta } from "../components/ExtraLayout";
 import { getRouteMeta } from "../data/seo";
+import T from "../components/T";
 
 const ICONS = [GraduationCap, Users];
 
@@ -13,14 +14,14 @@ export default function Careers() {
   return (
     <div className="xp-page">
       <PageHero
-        crumbs={[{ label: "Careers" }]}
-        eyebrow="JOIN US"
-        title="Careers at"
-        accent="Zeakus"
-        text={CAREERS_DATA.intro}
+        crumbs={[{ label: <T k="careers.crumb" d="Careers" /> }]}
+        eyebrow={<T k="careers.join_us" d="JOIN US" />}
+        title={<T k="careers.careers_at" d="Careers at" />}
+        accent={<T k="careers.zeakus" d="Zeakus" />}
+        text={<T k="careers.intro" d={CAREERS_DATA.intro} />}
       />
 
-      <Section eyebrow="WHO WE LOOK FOR" title="Ways to" accent="join us">
+      <Section eyebrow={<T k="careers.who_we_look_for" d="WHO WE LOOK FOR" />} title={<T k="careers.ways_to" d="Ways to" />} accent={<T k="careers.join_us_2" d="join us" />}>
         <div className="xp-two">
           {CAREERS_DATA.roles.map(([title, desc], i) => {
             const Icon = ICONS[i];
@@ -29,21 +30,20 @@ export default function Careers() {
                 <div className="xp-ico">
                   <Icon size={20} />
                 </div>
-                <h3>{title}</h3>
-                <p>{desc}</p>
+                <h3><T k={`careers.role${i + 1}_title`} d={title} /></h3>
+                <p><T k={`careers.role${i + 1}_desc`} d={desc} /></p>
               </Reveal>
             );
           })}
         </div>
       </Section>
 
-      <CTABand title="Current openings" text={CAREERS_DATA.openings}>
+      <CTABand title={<T k="careers.current_openings" d="Current openings" />} text={<T k="careers.openings" d={CAREERS_DATA.openings} />}>
         <a
           className="xp-btn"
           href={`mailto:${SITE.email}?subject=Career%20interest`}
         >
-          <Mail size={15} /> Send your details
-        </a>
+          <Mail size={15} />{" "}<T k="careers.send_your_details" d="Send your details" /></a>
       </CTABand>
     </div>
   );

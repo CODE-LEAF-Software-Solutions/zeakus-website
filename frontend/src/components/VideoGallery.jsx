@@ -47,9 +47,7 @@ export default function VideoGallery() {
             />
           </p>
 
-          <Link to="/gallery" className="g-link">
-            Explore Media Hub
-            <ArrowRight size={16} />
+          <Link to="/gallery" className="g-link"><T k="home.campus.explore_media_hub" d="Explore Media Hub" /><ArrowRight size={16} />
           </Link>
 
           <a
@@ -58,9 +56,7 @@ export default function VideoGallery() {
             rel="noreferrer"
             className="g-insta-btn"
           >
-            <InstagramIcon size={17} />
-            Visit Instagram
-          </a>
+            <InstagramIcon size={17} /><T k="home.campus.visit_instagram" d="Visit Instagram" /></a>
 
           <div className="g-count">
             <div className="g-count-icon">
@@ -70,7 +66,7 @@ export default function VideoGallery() {
             <strong>
               <T k="home.gallery.count" d="30+ Video Stories" />
             </strong>
-            <small>Updated Weekly</small>
+            <small><T k="home.campus.updated_weekly" d="Updated Weekly" /></small>
           </div>
         </Reveal>
 

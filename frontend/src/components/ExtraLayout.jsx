@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { Reveal } from "./shared";
+import T from "./T";
 import "../styles/ExtraPages.css";
 
 export { usePageMeta } from "../lib/usePageMeta";
@@ -32,9 +33,9 @@ export function PageHero({
         <Reveal className="xp-hero-copy">
           {crumbs.length > 0 && (
             <nav className="xp-crumbs" aria-label="Breadcrumb">
-              <Link to="/">Home</Link>
-              {crumbs.map((c) => (
-                <span key={c.label}>
+              <Link to="/"><T k="site.shared.home" d="Home" /></Link>
+              {crumbs.map((c, ci) => (
+                <span key={ci}>
                   <ChevronRight size={12} />
                   {c.to ? <Link to={c.to}>{c.label}</Link> : <b>{c.label}</b>}
                 </span>

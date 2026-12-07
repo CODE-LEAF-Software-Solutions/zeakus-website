@@ -19,19 +19,19 @@ import "../styles/CareerJourney.css";
 const perks = [
   {
     icon: CheckCircle2,
-    title: "Practical Workplace Skills",
+    title: <T k="home.journey.perk1" d="Practical Workplace Skills" />,
   },
   {
     icon: MapPin,
-    title: "Kaloor, Kochi Campus",
+    title: <T k="home.journey.perk2" d="Kaloor, Kochi Campus" />,
   },
   {
     icon: Users,
-    title: "1-on-1 Placement Support",
+    title: <T k="home.journey.perk3" d="1-on-1 Placement Support" />,
   },
   {
     icon: Award,
-    title: "Accredited Credentials",
+    title: <T k="home.journey.perk4" d="Accredited Credentials" />,
   },
 ];
 
@@ -68,11 +68,11 @@ export default function CareerJourney() {
           {/* INFORMATION BOXES */}
 
           <div className="perks">
-            {perks.map((item) => {
+            {perks.map((item, perkIndex) => {
               const Icon = item.icon;
 
               return (
-                <div className="perk-item" key={item.title}>
+                <div className="perk-item" key={perkIndex}>
                   <Icon size={15} strokeWidth={2.8} />
                   <span>{item.title}</span>
                 </div>
@@ -120,15 +120,13 @@ export default function CareerJourney() {
 
             <div className="campus-location">
               <MapPin size={13} fill="#e02e36" color="#e02e36" />
-              <span>Kaloor, Kochi Campus</span>
+              <span><T k="home.journey.kaloor_kochi_campus" d="Kaloor, Kochi Campus" /></span>
             </div>
 
             {/* ADMISSIONS BADGE */}
 
             <div className="badge-open">
-              <span className="open-dot"></span>
-              Admissions Open
-            </div>
+              <span className="open-dot"></span><T k="home.journey.admissions_open" d="Admissions Open" /></div>
 
           </div>
 
@@ -138,14 +136,10 @@ export default function CareerJourney() {
 
             <div className="cm-accreditation">
               <ShieldCheck size={15} />
-              <span>
-                Kerala Professional Training Accreditation
-              </span>
+              <span><T k="home.journey.kerala_professional_training_accredi" d="Kerala Professional Training Accreditation" /></span>
             </div>
 
-            <Link to="/gallery" className="gallery-link">
-              View Gallery
-              <ExternalLink size={12} />
+            <Link to="/gallery" className="gallery-link"><T k="home.journey.view_gallery" d="View Gallery" /><ExternalLink size={12} />
             </Link>
 
           </div>
@@ -164,8 +158,8 @@ export default function CareerJourney() {
           </strong>
 
           <div className="stat-description">
-            <span>Graduate placement &amp;</span>
-            <b>Tech internship benchmark</b>
+            <span><T k="home.journey.graduate_placement" d="Graduate placement &" /></span>
+            <b><T k="home.journey.tech_internship_benchmark" d="Tech internship benchmark" /></b>
           </div>
         </div>
 
@@ -177,8 +171,8 @@ export default function CareerJourney() {
           </strong>
 
           <div className="stat-description">
-            <span>Student to instructor</span>
-            <b>Lab workshop ratio</b>
+            <span><T k="home.journey.student_to_instructor" d="Student to instructor" /></span>
+            <b><T k="home.journey.lab_workshop_ratio" d="Lab workshop ratio" /></b>
           </div>
         </div>
 

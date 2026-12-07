@@ -1,4 +1,5 @@
-import { COURSES, SITE } from "../data/siteData";
+import { CAREERS_DATA, COURSES, HIRE_DATA, POLICIES, SITE } from "../data/siteData";
+import { EXTRA_TEXT_MANIFEST } from "./cmsManifestExtra";
 
 export const SLOT_MANIFEST = [
   // SITE-WIDE
@@ -104,7 +105,7 @@ export const SLOT_MANIFEST = [
   },
 ];
 
-export const TEXT_MANIFEST = [
+const BASE_TEXT_MANIFEST = [
   // HOME PAGE
   {
     key: "home.hero.badge",
@@ -834,6 +835,41 @@ export const TEXT_MANIFEST = [
     label: "Popup Subtitle",
     text: "Fast-track your career with industry-recognized certifications across India & GCC. Limited seats available for this cohort.",
   },
+];
+
+/* Texts that live in data files (Careers, Hire, Policy pages) become editable too. */
+const DATA_TEXT_MANIFEST = [];
+const addData = (key, page, section, label, text) =>
+  DATA_TEXT_MANIFEST.push({ key, page, section, label, text });
+
+addData("careers.intro", "other", "Careers Page", "Intro Paragraph", CAREERS_DATA.intro);
+CAREERS_DATA.roles.forEach(([title, desc], i) => {
+  addData(`careers.role${i + 1}_title`, "other", "Careers Page", `Role ${i + 1} — Title`, title);
+  addData(`careers.role${i + 1}_desc`, "other", "Careers Page", `Role ${i + 1} — Description`, desc);
+});
+addData("careers.openings", "other", "Careers Page", "Current Openings Text", CAREERS_DATA.openings);
+
+addData("hire.intro", "other", "Hire Our Graduates Page", "Intro Paragraph", HIRE_DATA.intro);
+HIRE_DATA.features.forEach(([title, desc], i) => {
+  addData(`hire.feature${i + 1}_title`, "other", "Hire Our Graduates Page", `Feature ${i + 1} — Title`, title);
+  addData(`hire.feature${i + 1}_desc`, "other", "Hire Our Graduates Page", `Feature ${i + 1} — Description`, desc);
+});
+addData("hire.contact", "other", "Hire Our Graduates Page", "Bottom Banner Text", HIRE_DATA.contact);
+
+Object.entries(POLICIES).forEach(([kind, policy]) => {
+  const section = `Policy — ${policy.title}`;
+  addData(`policy.${kind}.title`, "policy", section, "Page Title", policy.title);
+  addData(`policy.${kind}.note`, "policy", section, "Notice Box", policy.note);
+  policy.sections.forEach(([title, text], i) => {
+    addData(`policy.${kind}.s${i + 1}_title`, "policy", section, `Section ${i + 1} — Heading`, title);
+    addData(`policy.${kind}.s${i + 1}_text`, "policy", section, `Section ${i + 1} — Text (use {email} for the contact email)`, text);
+  });
+});
+
+export const TEXT_MANIFEST = [
+  ...BASE_TEXT_MANIFEST,
+  ...EXTRA_TEXT_MANIFEST,
+  ...DATA_TEXT_MANIFEST,
 ];
 
 export const DEFAULT_LISTS = {

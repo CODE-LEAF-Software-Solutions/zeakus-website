@@ -48,8 +48,7 @@ export function BlogCard({ post, index = 0 }) {
               <Clock size={12} /> {post.read}
             </span>
           </div>
-          <Link className="gb-blog-link" to={`/blogs/${post.slug}`}>
-            Read article <ArrowRight size={14} />
+          <Link className="gb-blog-link" to={`/blogs/${post.slug}`}><T k="blogs.x.read_article" d="Read article" />{" "}<ArrowRight size={14} />
           </Link>
         </div>
       </article>
@@ -59,7 +58,7 @@ export function BlogCard({ post, index = 0 }) {
 
 export default function Blogs() {
   const { openEnquiry } = useLeadModal();
-  const { getList, getSlot } = useCms();
+  const { getList, getSlot, getText } = useCms();
   const BLOGS = getList("blogs");
   const heroSlot = getSlot("blogs.hero_image", "/images/about-labs.webp", {
     eyebrow: "KNOWLEDGE CENTRE",
@@ -94,8 +93,7 @@ export default function Blogs() {
 
         <div className="gb-container gb-hero-grid">
           <div className="gb-hero-copy">
-            <h1>
-              Blog &amp; <span>Articles</span>
+            <h1><T k="blogs.x.blog" d="Blog &" />{" "}<span><T k="blogs.x.articles" d="Articles" /></span>
             </h1>
 
             <p>
@@ -108,22 +106,22 @@ export default function Blogs() {
             <div className="gb-highlights">
               <div>
                 <BookOpen />
-                <span>Career Guides</span>
+                <span><T k="blogs.x.career_guides" d="Career Guides" /></span>
               </div>
               <i />
               <div>
                 <TrendingUp />
-                <span>GCC Compliance</span>
+                <span><T k="blogs.x.gcc_compliance" d="GCC Compliance" /></span>
               </div>
               <i />
               <div>
                 <BriefcaseBusiness />
-                <span>Payroll &amp; HR</span>
+                <span><T k="blogs.x.payroll_hr" d="Payroll & HR" /></span>
               </div>
               <i />
               <div>
                 <Award />
-                <span>Exam Strategies</span>
+                <span><T k="blogs.x.exam_strategies" d="Exam Strategies" /></span>
               </div>
             </div>
 
@@ -132,13 +130,9 @@ export default function Blogs() {
                 type="button"
                 className="gb-btn-primary"
                 onClick={() => openEnquiry()}
-              >
-                Enquire Now
-              </button>
+              ><T k="blogs.x.enquire_now" d="Enquire Now" /></button>
 
-              <Link className="gb-btn-outline" to="/courses">
-                Explore Courses
-              </Link>
+              <Link className="gb-btn-outline" to="/courses"><T k="blogs.x.explore_courses" d="Explore Courses" /></Link>
             </div>
           </div>
 
@@ -181,7 +175,7 @@ export default function Blogs() {
               <Search size={15} />
               <input
                 type="search"
-                placeholder="Search articles..."
+                placeholder={getText("blogs.x.search_articles", "Search articles...")}
                 aria-label="Search articles"
                 value={query}
                 onChange={(e) => {
@@ -199,7 +193,7 @@ export default function Blogs() {
               ))}
             </div>
           ) : (
-            <p className="xp-empty">No articles match your search.</p>
+            <p className="xp-empty"><T k="blogs.x.no_articles_match_your_search" d="No articles match your search." /></p>
           )}
 
           {totalPages > 1 && (
