@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import {
   MapPin,
@@ -14,6 +15,15 @@ import InstagramIcon from "./InstagramIcon";
 import WhatsAppIcon from "./WhatsAppIcon";
 import "../styles/Footer.css";
 
+const FOOTER_LINKS = [
+  { to: "/privacy", page: "privacy", k: "site.footer.link_privacy", d: "Privacy Policy" },
+  { to: "/terms", page: "terms", k: "site.footer.link_terms", d: "Terms of Service" },
+  { to: "/refund-policy", page: "refund-policy", k: "site.footer.link_refund", d: "Refund Policy" },
+  { to: "/gallery", page: "gallery", k: "site.footer.link_gallery", d: "Gallery" },
+  { to: "/hire", page: "hire", k: "site.footer.link_hire", d: "Hire Our Graduates" },
+  { to: "/careers", page: "careers", k: "site.footer.link_careers", d: "Careers" },
+];
+
 const DEFAULT_SOFTWARE = "TallyPrime\nZoho Books\nAdv. Excel\nSAP FICO\nHRMS Portal";
 
 const ease = [0.22, 1, 0.36, 1];
@@ -25,7 +35,7 @@ const item = {
 
 export default function Footer() {
   const { openDemo } = useLeadModal();
-  const { siteInfo, getList, getText } = useCms();
+  const { siteInfo, getList, getText, isPageHidden } = useCms();
   const software = String(getText("site.footer.software_list", DEFAULT_SOFTWARE))
     .split(/\r?\n/)
     .map((x) => x.trim())
@@ -158,23 +168,14 @@ export default function Footer() {
         </p>
 
         <div className="footer-bottom-links">
-          <Link to="/privacy"><T k="site.footer.link_privacy" d="Privacy Policy" /></Link>
-          <span>•</span>
-
-          <Link to="/terms"><T k="site.footer.link_terms" d="Terms of Service" /></Link>
-          <span>•</span>
-
-          <Link to="/refund-policy"><T k="site.footer.link_refund" d="Refund Policy" /></Link>
-          <span>•</span>
-
-          <Link to="/gallery"><T k="site.footer.link_gallery" d="Gallery" /></Link>
-          <span>•</span>
-
-          <Link to="/hire"><T k="site.footer.link_hire" d="Hire Our Graduates" /></Link>
-          <span>•</span>
-
-          <Link to="/careers"><T k="site.footer.link_careers" d="Careers" /></Link>
-          <span>•</span>
+          {FOOTER_LINKS.filter((l) => !isPageHidden(l.page)).map((l) => (
+            <Fragment key={l.to}>
+              <Link to={l.to}>
+                <T k={l.k} d={l.d} />
+              </Link>
+              <span>•</span>
+            </Fragment>
+          ))}
 
           <button
             type="button"

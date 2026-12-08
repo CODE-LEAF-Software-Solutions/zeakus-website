@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useLeadModal } from "./LeadModal";
-import { useSlotImage } from "../lib/cms";
+import { useCms, useSlotImage } from "../lib/cms";
+import { PATH_TO_PAGE } from "../lib/visibility";
 import T from "./T";
 import "../styles/Header.css";
 
@@ -18,6 +19,7 @@ const links = [
 
 export default function Header() {
   const { openDemo } = useLeadModal();
+  const { isPageHidden } = useCms();
   const logoSrc = useSlotImage("site.header_logo", "/images/logo.png");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -108,7 +110,9 @@ export default function Header() {
           id="main-navigation"
           className={`nav ${open ? "open" : ""}`}
         >
-          {links.map((item) => (
+          {links
+            .filter((item) => !isPageHidden(PATH_TO_PAGE[item.path]))
+            .map((item) => (
             <Link
               key={item.path}
               to={item.path}

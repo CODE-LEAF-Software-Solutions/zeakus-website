@@ -16,6 +16,7 @@ import { getRouteMeta } from "../data/seo";
 import { useLeadModal } from "../components/LeadModal";
 import { useCms } from "../lib/cms";
 import T from "../components/T";
+import Vis from "../components/Vis";
 import "../styles/pages/GalleryBlogs.css";
 
 const PER_PAGE = 6;
@@ -87,7 +88,8 @@ export default function Blogs() {
   return (
     <div className="gb-page">
       {/* HERO SECTION */}
-      <section className="gb-hero">
+      <Vis page="blogs" id="hero">
+<section className="gb-hero">
         <div className="gb-hero-glow gb-glow-one" />
         <div className="gb-hero-glow gb-glow-two" />
 
@@ -150,9 +152,11 @@ export default function Blogs() {
           </div>
         </div>
       </section>
+</Vis>
 
       {/* FILTER & ARTICLES GRID */}
-      <section className="gb-list-section">
+      <Vis page="blogs" id="list">
+<section className="gb-list-section">
         <div className="gb-container">
           <div className="gb-toolbar">
             <div className="gb-filters" role="tablist">
@@ -212,6 +216,7 @@ export default function Blogs() {
           )}
         </div>
       </section>
+</Vis>
     </div>
   );
 }

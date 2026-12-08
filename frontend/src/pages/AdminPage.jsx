@@ -12,6 +12,7 @@ import {
   verifyAdminSession,
 } from "../lib/cms";
 import { SLOT_MANIFEST, TEXT_MANIFEST } from "../lib/cmsManifest";
+import { VIS_DEFAULT_HIDDEN, VIS_PAGES, isHiddenIn, visKey } from "../lib/visibility";
 import {
   AdminUnsavedProvider,
   useAdminUnsaved,
@@ -1090,6 +1091,164 @@ function SlotPanel({ groups, intro }) {
 
 /* ------------------------------ page text editor ------------------------------ */
 
+/* ------------------------------ show / hide pages & sections ------------------------------ */
+
+function VisibilityPanel({ page = null, intro }) {
+  const { rawState, updateTexts } = useCms();
+  const pages = page ? VIS_PAGES.filter((p) => p.id === page) : VIS_PAGES;
+  const [draft, setDraft] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  const allKeys = [];
+  pages.forEach((p) => {
+    if (p.canHidePage) allKeys.push(visKey(p.id));
+    p.sections.forEach((s) => allKeys.push(visKey(p.id, s.id)));
+  });
+
+  const saved = (key) => {
+    const [, pg, sec] = key.split(".");
+    return isHiddenIn(rawState.texts, pg, sec);
+  };
+  const hiddenNow = (key) => (draft[key] !== undefined ? draft[key] : saved(key));
+  const dirtyKeys = allKeys.filter((k) => draft[k] !== undefined && draft[k] !== saved(k));
+
+  useRegisterUnsaved(`vis:${page || "all"}`, dirtyKeys.length > 0);
+
+  const setHidden = (key, hidden) => setDraft((d) => ({ ...d, [key]: hidden }));
+
+  async function save() {
+    if (saving || !dirtyKeys.length) return;
+    const patch = {};
+    dirtyKeys.forEach((key) => {
+      const hidden = draft[key];
+      const def = !!VIS_DEFAULT_HIDDEN[key];
+      patch[key] = hidden === def ? null : hidden ? "hidden" : "visible";
+    });
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      await updateTexts(patch);
+      setDraft({});
+      setNotice("Saved. The website now shows or hides these items.");
+    } catch (err) {
+      setError(err?.message || "Could not save visibility settings.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const Switch = ({ id, hidden, onChange, label }) => (
+    <label className={`zca-switch ${hidden ? "off" : "on"}`} htmlFor={id}>
+      <input
+        id={id}
+        type="checkbox"
+        checked={!hidden}
+        onChange={(e) => onChange(!e.target.checked)}
+      />
+      <span className="zca-switch-track" aria-hidden="true" />
+      <span className="zca-switch-text">{label(!hidden)}</span>
+    </label>
+  );
+
+  return (
+    <div className="zca-panel">
+      {intro && <p className="zca-intro">{intro}</p>}
+      <Notice kind="error" onClose={() => setError("")}>
+        {error}
+      </Notice>
+      <Notice kind="success" onClose={() => setNotice("")}>
+        {notice}
+      </Notice>
+
+      {pages.map((p) => {
+        const pageKey = visKey(p.id);
+        const pageHidden = p.canHidePage && hiddenNow(pageKey);
+        const hiddenSections = p.sections.filter((s) => hiddenNow(visKey(p.id, s.id))).length;
+        return (
+          <div className={`zca-vis-card ${pageHidden ? "is-hidden" : ""}`} key={p.id}>
+            <div className="zca-vis-head">
+              <div>
+                <h3>{p.label}</h3>
+                <small className="zca-muted">
+                  {p.path}
+                  {hiddenSections ? ` · ${hiddenSections} section${hiddenSections === 1 ? "" : "s"} hidden` : ""}
+                </small>
+              </div>
+              {p.canHidePage ? (
+                <Switch
+                  id={`vis-${p.id}-page`}
+                  hidden={pageHidden}
+                  onChange={(h) => setHidden(pageKey, h)}
+                  label={(on) => (on ? "Page published" : "Page hidden")}
+                />
+              ) : (
+                <span className="zca-muted">Home page is always published</span>
+              )}
+            </div>
+            {pageHidden && (
+              <p className="zca-vis-warn">
+                This page is hidden: visitors see the "page not found" screen and the menu / footer
+                links to it are removed.
+              </p>
+            )}
+            {p.sections.length > 0 && (
+              <ul className="zca-vis-list">
+                {p.sections.map((s) => {
+                  const key = visKey(p.id, s.id);
+                  return (
+                    <li key={s.id}>
+                      <span>{s.label}</span>
+                      <Switch
+                        id={`vis-${p.id}-${s.id}`}
+                        hidden={hiddenNow(key)}
+                        onChange={(h) => setHidden(key, h)}
+                        label={(on) => (on ? "Visible" : "Hidden")}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+
+      <div className="zca-savebar">
+        <div className="zca-savebar-status">
+          {dirtyKeys.length ? (
+            <span className="zca-dirty-pill">
+              {dirtyKeys.length} unsaved change{dirtyKeys.length === 1 ? "" : "s"}
+            </span>
+          ) : (
+            <span className="zca-saved-pill">All changes saved</span>
+          )}
+        </div>
+        <div className="zca-savebar-actions">
+          <button
+            type="button"
+            className="zca-btn ghost"
+            disabled={!dirtyKeys.length || saving}
+            onClick={() => setDraft({})}
+          >
+            Undo changes
+          </button>
+          <button
+            type="button"
+            className="zca-btn primary"
+            disabled={!dirtyKeys.length || saving}
+            onClick={save}
+          >
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const TEXT_KINDS = [
   { id: "all", label: "All" },
   { id: "heading", label: "Headings" },
@@ -2103,6 +2262,16 @@ const SECTIONS = [
               />
             ),
           },
+          {
+            key: "visibility",
+            label: "Show / Hide Sections",
+            render: () => (
+              <VisibilityPanel
+                page="home"
+                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
+              />
+            ),
+          },
         ]}
       />
     ),
@@ -2166,6 +2335,16 @@ const SECTIONS = [
               />
             ),
           },
+          {
+            key: "visibility",
+            label: "Show / Hide Sections",
+            render: () => (
+              <VisibilityPanel
+                page="about"
+                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
+              />
+            ),
+          },
         ]}
       />
     ),
@@ -2200,6 +2379,16 @@ const SECTIONS = [
               <TextPanel
                 page="courses"
                 intro="Edit headings and CTA wording on the Courses page."
+              />
+            ),
+          },
+          {
+            key: "visibility",
+            label: "Show / Hide Sections",
+            render: () => (
+              <VisibilityPanel
+                page="courses"
+                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
               />
             ),
           },
@@ -2282,6 +2471,16 @@ const SECTIONS = [
               />
             ),
           },
+          {
+            key: "visibility",
+            label: "Show / Hide Sections",
+            render: () => (
+              <VisibilityPanel
+                page="placements"
+                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
+              />
+            ),
+          },
         ]}
       />
     ),
@@ -2326,6 +2525,16 @@ const SECTIONS = [
               <TextPanel
                 page="gallery"
                 intro="Edit headings and CTA wording on the Gallery page."
+              />
+            ),
+          },
+          {
+            key: "visibility",
+            label: "Show / Hide Sections",
+            render: () => (
+              <VisibilityPanel
+                page="gallery"
+                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
               />
             ),
           },
@@ -2376,6 +2585,16 @@ const SECTIONS = [
               />
             ),
           },
+          {
+            key: "visibility",
+            label: "Show / Hide Sections",
+            render: () => (
+              <VisibilityPanel
+                page="blogs"
+                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
+              />
+            ),
+          },
         ]}
       />
     ),
@@ -2420,6 +2639,16 @@ const SECTIONS = [
               <TextPanel
                 page="contact"
                 intro="Edit headings and enquiry form wording on Contact Us."
+              />
+            ),
+          },
+          {
+            key: "visibility",
+            label: "Show / Hide Sections",
+            render: () => (
+              <VisibilityPanel
+                page="contact"
+                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
               />
             ),
           },
@@ -2495,6 +2724,13 @@ const SECTIONS = [
                 excludeSectionPrefix={["Footer", "Book a Demo Popup"]}
                 intro="Edit navbar menu names and button, the 'Admissions Have Started!' popup, the video popup and shared labels."
               />
+            ),
+          },
+          {
+            key: "visibility",
+            label: "Show / Hide Pages",
+            render: () => (
+              <VisibilityPanel intro="Publish or hide whole pages, and switch individual sections on or off across the whole website. A hidden page shows the 'page not found' screen and its menu / footer links disappear." />
             ),
           },
           {

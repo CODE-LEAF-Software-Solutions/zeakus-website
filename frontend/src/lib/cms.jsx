@@ -7,6 +7,7 @@ import React, {
   useState,
 } from "react";
 import { SITE } from "../data/siteData";
+import { isHiddenIn } from "./visibility";
 import {
   DEFAULT_LISTS,
   SLOT_MANIFEST,
@@ -446,6 +447,15 @@ export function CmsProvider({ children }) {
       }
       return TEXT_DEFAULTS_MAP[key] ?? "";
     },
+    [rawState.texts]
+  );
+
+  const isSectionHidden = useCallback(
+    (page, section) => isHiddenIn(rawState.texts, page, section),
+    [rawState.texts]
+  );
+  const isPageHidden = useCallback(
+    (page) => isHiddenIn(rawState.texts, page, "__page"),
     [rawState.texts]
   );
 
@@ -969,6 +979,8 @@ export function CmsProvider({ children }) {
       rawState,
       siteInfo,
       getText,
+      isSectionHidden,
+      isPageHidden,
       getSlot,
       getList,
       resolveMedia,
@@ -988,6 +1000,8 @@ export function CmsProvider({ children }) {
       rawState,
       siteInfo,
       getText,
+      isSectionHidden,
+      isPageHidden,
       getSlot,
       getList,
       resolveMedia,

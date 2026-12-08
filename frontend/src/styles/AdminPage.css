@@ -1799,3 +1799,118 @@
   background: #e4f1f7;
   color: #1c5670;
 }
+
+/* Show / hide pages & sections */
+.zca-vis-card {
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.zca-vis-card.is-hidden {
+  background: #faf5f5;
+  border-color: #efc9c9;
+}
+
+.zca-vis-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.zca-vis-head h3 {
+  margin: 0 0 2px;
+  font-size: 16px;
+}
+
+.zca-vis-warn {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fde4e4;
+  color: #8a1f1f;
+  font-size: 13px;
+}
+
+.zca-vis-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.zca-vis-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.zca-vis-list li:last-child {
+  border-bottom: 0;
+}
+
+.zca-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zca-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zca-switch-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: #cdbfd8;
+  transition: background 0.2s ease;
+}
+
+.zca-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.zca-switch.on .zca-switch-track {
+  background: #2d9b5f;
+}
+
+.zca-switch.on .zca-switch-track::after {
+  transform: translateX(18px);
+}
+
+.zca-switch.on .zca-switch-text {
+  color: #1d6b40;
+}
+
+.zca-switch.off .zca-switch-text {
+  color: #8a1f1f;
+}
+
+.zca-switch input:focus-visible + .zca-switch-track {
+  outline: 2px solid #2d0a4e;
+  outline-offset: 2px;
+}

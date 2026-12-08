@@ -31,6 +31,7 @@ import { useCms } from "../lib/cms";
 import { getRouteMeta } from "../data/seo";
 import { usePageMeta } from "../lib/usePageMeta";
 import T from "../components/T";
+import Vis from "../components/Vis";
 import "../styles/pages/About.css";
 
 /* =========================================
@@ -95,7 +96,8 @@ export default function About() {
           HERO SECTION
       ===================================== */}
 
-      <section className="about-hero">
+      <Vis page="about" id="hero">
+<section className="about-hero">
         <div className="about-container">
 
           <div className="about-hero-grid">
@@ -188,12 +190,14 @@ export default function About() {
 
         </div>
       </section>
+</Vis>
 
       {/* =====================================
           MISSION AND VISION
       ===================================== */}
 
-      <section className="about-mission-section">
+      <Vis page="about" id="mission">
+<section className="about-mission-section">
         <div className="about-container">
 
           <Reveal>
@@ -270,12 +274,14 @@ export default function About() {
           </div>
         </div>
       </section>
+</Vis>
 
       {/* =====================================
           OUR APPROACH / INTERACTIVE PILLARS
       ===================================== */}
 
-      <section className="about-approach-section">
+      <Vis page="about" id="approach">
+<section className="about-approach-section">
         <div className="about-container">
 
           <Reveal>
@@ -509,6 +515,7 @@ export default function About() {
 
         </div>
       </section>
+</Vis>
 
     </div>
   );

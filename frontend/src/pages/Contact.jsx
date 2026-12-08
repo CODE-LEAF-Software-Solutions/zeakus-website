@@ -29,6 +29,7 @@ import { getRouteMeta } from "../data/seo";
 import { usePageMeta } from "../lib/usePageMeta";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import T from "../components/T";
+import Vis from "../components/Vis";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 35 },
@@ -124,7 +125,8 @@ function Contact() {
 
       {/* HERO SECTION */}
 
-      <section className="contact-hero">
+      <Vis page="contact" id="hero">
+<section className="contact-hero">
         <div className="contact-container contact-hero-grid">
 
           <div className="contact-hero-content">
@@ -188,11 +190,13 @@ function Contact() {
 
         </div>
       </section>
+</Vis>
 
 
       {/* CAMPUS AND ADMISSION FORM */}
 
-      <section className="contact-campus-section">
+      <Vis page="contact" id="campus">
+<section className="contact-campus-section">
         <div className="contact-container contact-campus-grid">
 
           <motion.div
@@ -358,11 +362,13 @@ function Contact() {
 
         </div>
       </section>
+</Vis>
 
 
       {/* SPECIALIZED HELPLINES */}
 
-      <section className="contact-helpline-section">
+      <Vis page="contact" id="helpline">
+<section className="contact-helpline-section">
         <div className="contact-container">
 
           <motion.div
@@ -419,6 +425,7 @@ function Contact() {
 
         </div>
       </section>
+</Vis>
 
     </div>
   );

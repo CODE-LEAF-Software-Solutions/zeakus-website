@@ -21,6 +21,7 @@ import { useCms, useSlotImage } from "../lib/cms";
 import { getRouteMeta } from "../data/seo";
 import { usePageMeta } from "../lib/usePageMeta";
 import T from "../components/T";
+import Vis from "../components/Vis";
 import "../styles/pages/Placements.css";
 
 const fadeUp = {
@@ -79,7 +80,8 @@ export default function Placements() {
 
       {/* HERO SECTION */}
 
-      <section className="placement-hero">
+      <Vis page="placements" id="hero">
+<section className="placement-hero">
         <div className="placement-hero-content">
           <span className="placement-eyebrow">
             <T k="placements.hero.eyebrow" d="CAREER SUCCESS STARTS HERE" />
@@ -119,11 +121,13 @@ export default function Placements() {
           />
         </motion.div>
       </section>
+</Vis>
 
 
       {/* CAREER IMPACT */}
 
-      <section className="placement-impact">
+      <Vis page="placements" id="impact">
+<section className="placement-impact">
         <div className="placement-container">
 
           <motion.div
@@ -168,11 +172,13 @@ export default function Placements() {
 
         </div>
       </section>
+</Vis>
 
 
       {/* HIRING PARTNERS */}
 
-      <section className="placement-partners">
+      <Vis page="placements" id="partners">
+<section className="placement-partners">
         <div className="placement-container">
 
           <motion.div
@@ -218,11 +224,13 @@ export default function Placements() {
 
         </div>
       </section>
+</Vis>
 
 
       {/* ALUMNI SPOTLIGHT */}
 
-      <section className="placement-alumni">
+      <Vis page="placements" id="alumni">
+<section className="placement-alumni">
         <div className="placement-container">
 
           <motion.div
@@ -278,11 +286,13 @@ export default function Placements() {
 
         </div>
       </section>
+</Vis>
 
 
       {/* CAREER PATHWAY */}
 
-      <section className="placement-pathway">
+      <Vis page="placements" id="pathway">
+<section className="placement-pathway">
         <div className="placement-container">
 
           <motion.div
@@ -364,6 +374,7 @@ export default function Placements() {
 
         </div>
       </section>
+</Vis>
 
     </div>
   );

@@ -17,6 +17,7 @@ import { useLeadModal } from "../components/LeadModal";
 import { useCms } from "../lib/cms";
 import T from "../components/T";
 import InstagramIcon from "../components/InstagramIcon";
+import Vis from "../components/Vis";
 import "../styles/pages/GalleryBlogs.css";
 
 export default function Gallery() {
@@ -61,7 +62,8 @@ export default function Gallery() {
   return (
     <div className="gb-page">
       {/* HERO SECTION */}
-      <section className="gb-hero">
+      <Vis page="gallery" id="hero">
+<section className="gb-hero">
         <div className="gb-hero-glow gb-glow-one" />
         <div className="gb-hero-glow gb-glow-two" />
 
@@ -130,9 +132,11 @@ export default function Gallery() {
           </div>
         </div>
       </section>
+</Vis>
 
       {/* FILTER & GALLERY GRID */}
-      <section className="gb-list-section">
+      <Vis page="gallery" id="list">
+<section className="gb-list-section">
         <div className="gb-container">
           <div className="gb-toolbar centered">
             <div className="gb-filters">
@@ -176,6 +180,7 @@ export default function Gallery() {
           </div>
         </div>
       </section>
+</Vis>
 
       {lightboxIndex !== null &&
         filteredItems[lightboxIndex] &&

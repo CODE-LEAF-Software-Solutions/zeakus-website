@@ -27,6 +27,7 @@ import {
   FileText,
 } from "lucide-react";
 import WhatsAppIcon from "../components/WhatsAppIcon";
+import Vis from "../components/Vis";
 
 import "../styles/pages/Courses.css";
 
@@ -282,7 +283,8 @@ export default function Courses() {
   return (
     <div className="courses-page">
       {/* HERO AND FILTER SECTION */}
-      <section className="courses-hero">
+      <Vis page="courses" id="hero">
+<section className="courses-hero">
         <div className="courses-hero-glow courses-glow-one" />
         <div className="courses-hero-glow courses-glow-two" />
 
@@ -365,9 +367,11 @@ export default function Courses() {
           </Reveal>
         </div>
       </section>
+</Vis>
 
       {/* FEATURED COURSE CARDS */}
-      <section className="courses-list-section">
+      <Vis page="courses" id="list">
+<section className="courses-list-section">
         <div className="courses-container">
           {filteredCourses.length > 0 ? (
             <div className="courses-grid">
@@ -394,9 +398,11 @@ export default function Courses() {
           )}
         </div>
       </section>
+</Vis>
 
       {/* WHY EMPLOYERS CHOOSE US */}
-      <section className="employer-section">
+      <Vis page="courses" id="employer">
+<section className="employer-section">
         <div className="courses-container">
           <Reveal>
             <div className="employer-heading">
@@ -446,9 +452,11 @@ export default function Courses() {
           </div>
         </div>
       </section>
+</Vis>
 
       
 {/* CAREER COUNSELLING CTA */}
+<Vis page="courses" id="cta">
 <section className="course-cta-section">
   <Reveal>
     <div className="course-cta">
@@ -489,6 +497,7 @@ export default function Courses() {
     </div>
   </Reveal>
 </section>
+</Vis>
 
     </div>
   );

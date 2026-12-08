@@ -24,6 +24,7 @@ import VideoGallery from "./components/VideoGallery";
 import Knowledge from "./components/Knowledge";
 import AdmissionCTA from "./components/AdmissionCTA";
 import Footer from "./components/Footer";
+import Vis from "./components/Vis";
 
 import About from "./pages/About";
 import Courses from "./pages/Courses";
@@ -44,17 +45,23 @@ function Home() {
   usePageMeta(getRouteMeta("/"));
   return (
     <>
-      <Hero />
-      <Features />
-      <CareerJourney />
-      <FeaturedCourses />
-      <Testimonials />
-      <Mentors />
-      <VideoGallery />
-      <Knowledge />
-      <AdmissionCTA />
+      <Vis page="home" id="hero"><Hero /></Vis>
+      <Vis page="home" id="features"><Features /></Vis>
+      <Vis page="home" id="journey"><CareerJourney /></Vis>
+      <Vis page="home" id="courses"><FeaturedCourses /></Vis>
+      <Vis page="home" id="testimonials"><Testimonials /></Vis>
+      <Vis page="home" id="mentors"><Mentors /></Vis>
+      <Vis page="home" id="videos"><VideoGallery /></Vis>
+      <Vis page="home" id="insights"><Knowledge /></Vis>
+      <Vis page="home" id="admission"><AdmissionCTA /></Vis>
     </>
   );
+}
+
+/* Shows the 404 page instead of a page the admin has hidden. */
+function Gate({ id, children }) {
+  const { isPageHidden } = useCms();
+  return isPageHidden(id) ? <NotFound /> : children;
 }
 
 function SiteLayout() {
@@ -80,19 +87,19 @@ function SiteLayout() {
         <PageTransition key={location.pathname}>
           <Routes location={location}>
             <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/courses" element={<Courses />} />
-            <Route path="/courses/:slug" element={<CourseDetail />} />
-            <Route path="/placements" element={<Placements />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/blogs" element={<Blogs />} />
-            <Route path="/blogs/:slug" element={<BlogDetail />} />
-            <Route path="/hire" element={<Hire />} />
-            <Route path="/careers" element={<Careers />} />
-            <Route path="/privacy" element={<Policy kind="privacy" />} />
-            <Route path="/terms" element={<Policy kind="terms" />} />
-            <Route path="/refund-policy" element={<Policy kind="refund-policy" />} />
-            <Route path="/contact" element={<Contact />} />
+            <Route path="/about" element={<Gate id="about"><About /></Gate>} />
+            <Route path="/courses" element={<Gate id="courses"><Courses /></Gate>} />
+            <Route path="/courses/:slug" element={<Gate id="courses"><CourseDetail /></Gate>} />
+            <Route path="/placements" element={<Gate id="placements"><Placements /></Gate>} />
+            <Route path="/gallery" element={<Gate id="gallery"><Gallery /></Gate>} />
+            <Route path="/blogs" element={<Gate id="blogs"><Blogs /></Gate>} />
+            <Route path="/blogs/:slug" element={<Gate id="blogs"><BlogDetail /></Gate>} />
+            <Route path="/hire" element={<Gate id="hire"><Hire /></Gate>} />
+            <Route path="/careers" element={<Gate id="careers"><Careers /></Gate>} />
+            <Route path="/privacy" element={<Gate id="privacy"><Policy kind="privacy" /></Gate>} />
+            <Route path="/terms" element={<Gate id="terms"><Policy kind="terms" /></Gate>} />
+            <Route path="/refund-policy" element={<Gate id="refund-policy"><Policy kind="refund-policy" /></Gate>} />
+            <Route path="/contact" element={<Gate id="contact"><Contact /></Gate>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </PageTransition>

@@ -5,6 +5,7 @@ import { Reveal } from "../components/shared";
 import { CTABand, PageHero, Section, usePageMeta } from "../components/ExtraLayout";
 import { getRouteMeta } from "../data/seo";
 import T from "../components/T";
+import Vis from "../components/Vis";
 
 const ICONS = [Users, Award, Briefcase];
 
@@ -13,7 +14,8 @@ export default function Hire() {
 
   return (
     <div className="xp-page">
-      <PageHero
+      <Vis page="hire" id="hero">
+<PageHero
         crumbs={[{ label: <T k="hire.crumb" d="Hire" /> }]}
         eyebrow={<T k="hire.for_employers" d="FOR EMPLOYERS" />}
         title={<T k="hire.zeakus" d="Zeakus" />}
@@ -32,8 +34,10 @@ export default function Hire() {
           <Phone size={15} /> {SITE.phone1}
         </a>
       </PageHero>
+</Vis>
 
-      <Section
+      <Vis page="hire" id="features">
+<Section
         eyebrow={<T k="hire.why_hire_from_zeakus" d="WHY HIRE FROM ZEAKUS" />}
         title={<T k="hire.talent_that_is" d="Talent that is" />}
         accent={<T k="hire.ready_to_contribute" d="ready to contribute" />}
@@ -53,13 +57,16 @@ export default function Hire() {
           })}
         </div>
       </Section>
+</Vis>
 
-      <CTABand title={<T k="hire.interested_in_hiring" d="Interested in hiring?" />} text={<T k="hire.contact" d={HIRE_DATA.contact} />}>
+      <Vis page="hire" id="cta">
+<CTABand title={<T k="hire.interested_in_hiring" d="Interested in hiring?" />} text={<T k="hire.contact" d={HIRE_DATA.contact} />}>
         <a
           className="xp-btn"
           href={`mailto:${SITE.email}?subject=Hiring%20enquiry`}
         ><T k="hire.contact_us" d="Contact Us" /></a>
       </CTABand>
+</Vis>
     </div>
   );
 }
