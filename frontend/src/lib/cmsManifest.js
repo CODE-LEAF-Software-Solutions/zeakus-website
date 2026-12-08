@@ -1,4 +1,11 @@
-import { CAREERS_DATA, COURSES, HIRE_DATA, POLICIES, SITE } from "../data/siteData";
+import {
+  CAREERS_DATA,
+  COURSES,
+  HIRE_DATA,
+  POLICIES,
+  SITE,
+  policyDefaultBody,
+} from "../data/siteData";
 import { EXTRA_TEXT_MANIFEST } from "./cmsManifestExtra";
 
 export const SLOT_MANIFEST = [
@@ -839,8 +846,8 @@ const BASE_TEXT_MANIFEST = [
 
 /* Texts that live in data files (Careers, Hire, Policy pages) become editable too. */
 const DATA_TEXT_MANIFEST = [];
-const addData = (key, page, section, label, text) =>
-  DATA_TEXT_MANIFEST.push({ key, page, section, label, text });
+const addData = (key, page, section, label, text, extra = {}) =>
+  DATA_TEXT_MANIFEST.push({ key, page, section, label, text, ...extra });
 
 addData("careers.intro", "other", "Careers Page", "Intro Paragraph", CAREERS_DATA.intro);
 CAREERS_DATA.roles.forEach(([title, desc], i) => {
@@ -860,10 +867,14 @@ Object.entries(POLICIES).forEach(([kind, policy]) => {
   const section = `Policy — ${policy.title}`;
   addData(`policy.${kind}.title`, "policy", section, "Page Title", policy.title);
   addData(`policy.${kind}.note`, "policy", section, "Notice Box", policy.note);
-  policy.sections.forEach(([title, text], i) => {
-    addData(`policy.${kind}.s${i + 1}_title`, "policy", section, `Section ${i + 1} — Heading`, title);
-    addData(`policy.${kind}.s${i + 1}_text`, "policy", section, `Section ${i + 1} — Text (use {email} for the contact email)`, text);
-  });
+  addData(
+    `policy.${kind}.body`,
+    "policy",
+    section,
+    "Page Content — start each section with '## Heading', then its text; leave a blank line between sections. Add or delete sections freely. {email} = contact email.",
+    policyDefaultBody(policy),
+    { tall: true }
+  );
 });
 
 export const TEXT_MANIFEST = [

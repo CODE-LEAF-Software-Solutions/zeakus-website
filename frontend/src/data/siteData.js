@@ -345,6 +345,11 @@ export const CAREERS_DATA = {
 const DRAFT_NOTE =
   "Draft wording – to be replaced with the institution's approved text.";
 
+/* Policy pages are edited as one block of text: a "## Heading" line followed by
+   its paragraph, with a blank line between sections. */
+export const policyDefaultBody = (policy) =>
+  policy.sections.map(([title, text]) => `## ${title}\n${text}`).join("\n\n");
+
 export const POLICIES = {
   privacy: {
     title: "Privacy Policy",

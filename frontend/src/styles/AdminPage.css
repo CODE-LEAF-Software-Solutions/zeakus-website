@@ -1707,3 +1707,95 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Text editor: sticky toolbar, type filters and badges */
+.zca-panel .zca-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin: 0 0 12px;
+  padding: 10px 0;
+  background: var(--bg, #fbf7fc);
+}
+
+.zca-toolbar-actions {
+  display: inline-flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.zca-toolbar-actions .zca-btn {
+  padding: 7px 12px;
+  font-size: 12.5px;
+}
+
+.zca-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.zca-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #210b2d;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zca-chip em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.zca-chip.active {
+  border-color: transparent;
+  background: #2d0a4e;
+  color: #ffffff;
+}
+
+.zca-chip.active em {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.zca-kind {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #efe7f5;
+  color: #4b2a6b;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.zca-kind.heading {
+  background: #2d0a4e;
+  color: #ffffff;
+}
+
+.zca-kind.button {
+  background: #fdf0d2;
+  color: #7a5400;
+}
+
+.zca-kind.message {
+  background: #fde4e4;
+  color: #8a1f1f;
+}
+
+.zca-kind.label {
+  background: #e4f1f7;
+  color: #1c5670;
+}

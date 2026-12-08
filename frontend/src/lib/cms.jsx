@@ -464,7 +464,8 @@ export function CmsProvider({ children }) {
           isCustom: false,
         };
       }
-      const rawSrc = slot.resolved_url || slot.src || slot.media_url || "";
+      const rawSrc =
+        slot.media || slot.resolved_url || slot.src || slot.media_url || "";
       const src = resolveMedia(rawSrc, defaultImg);
       const hasCustomMedia = Boolean(rawSrc);
       const hasCaption = Boolean(slot.title || slot.eyebrow || slot.body);
@@ -512,8 +513,14 @@ export function CmsProvider({ children }) {
     const email = getText("site.contact.email", SITE.email);
     const address = getText("site.contact.address", SITE.address);
     const instagram = getText("site.contact.instagram", SITE.instagram);
+    const brandShort = getText("site.brand.short", SITE.brandShort);
+    const brandUpper = getText("site.brand.upper", "ZEAKUS");
+    const brandLower = getText("site.brand.lower", "INSTITUTION");
     return {
       ...SITE,
+      brandShort,
+      brandUpper,
+      brandLower,
       phone1,
       phone2,
       whatsapp,

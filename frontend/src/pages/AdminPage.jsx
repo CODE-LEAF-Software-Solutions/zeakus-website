@@ -1090,6 +1090,24 @@ function SlotPanel({ groups, intro }) {
 
 /* ------------------------------ page text editor ------------------------------ */
 
+const TEXT_KINDS = [
+  { id: "all", label: "All" },
+  { id: "heading", label: "Headings" },
+  { id: "button", label: "Buttons & links" },
+  { id: "text", label: "Paragraphs" },
+  { id: "label", label: "Labels" },
+  { id: "message", label: "Messages" },
+];
+
+const kindOfText = (e) => {
+  if (e.kind) return e.kind;
+  const l = `${e.label || ""}`.toLowerCase();
+  if (/heading|headline|title/.test(l)) return "heading";
+  if (/button|cta/.test(l)) return "button";
+  if (/placeholder|badge|chip|eyebrow|tag|label/.test(l)) return "label";
+  return "text";
+};
+
 function TextPanel({
   page,
   only = "all",
@@ -1121,6 +1139,9 @@ function TextPanel({
 
   const [draft, setDraft] = useState({});
   const [query, setQuery] = useState("");
+  const [kindFilter, setKindFilter] = useState("all");
+  const [openMap, setOpenMap] = useState({});
+  const [openAll, setOpenAll] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -1140,12 +1161,18 @@ function TextPanel({
   useRegisterUnsaved(`text:${pageId}:${only}:${filterId}`, dirtyKeys.length > 0);
 
   const q = query.trim().toLowerCase();
+  const kindCounts = entries.reduce((acc, e) => {
+    const k = kindOfText(e);
+    acc[k] = (acc[k] || 0) + 1;
+    return acc;
+  }, {});
   const visible = entries.filter(
     (e) =>
-      !q ||
-      (e.label || "").toLowerCase().includes(q) ||
-      current(e).toLowerCase().includes(q) ||
-      e.text.toLowerCase().includes(q)
+      (kindFilter === "all" || kindOfText(e) === kindFilter) &&
+      (!q ||
+        (e.label || "").toLowerCase().includes(q) ||
+        current(e).toLowerCase().includes(q) ||
+        e.text.toLowerCase().includes(q))
   );
 
   const sections = [];
@@ -1230,7 +1257,49 @@ function TextPanel({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <span className="zca-muted">{entries.length} editable fields</span>
+        <span className="zca-muted">{visible.length} of {entries.length} fields</span>
+        {sections.length > 1 && (
+          <span className="zca-toolbar-actions">
+            <button
+              type="button"
+              className="zca-btn ghost"
+              onClick={() => {
+                setOpenMap({});
+                setOpenAll(true);
+              }}
+            >
+              Expand all
+            </button>
+            <button
+              type="button"
+              className="zca-btn ghost"
+              onClick={() => {
+                setOpenMap({});
+                setOpenAll(false);
+              }}
+            >
+              Collapse all
+            </button>
+          </span>
+        )}
+      </div>
+
+      <div className="zca-chips" role="tablist" aria-label="Filter by type">
+        {TEXT_KINDS.filter(
+          (k) => k.id === "all" || kindCounts[k.id]
+        ).map((k) => (
+          <button
+            type="button"
+            key={k.id}
+            role="tab"
+            aria-selected={kindFilter === k.id}
+            className={`zca-chip ${kindFilter === k.id ? "active" : ""}`}
+            onClick={() => setKindFilter(k.id)}
+          >
+            {k.label}
+            <em>{k.id === "all" ? entries.length : kindCounts[k.id]}</em>
+          </button>
+        ))}
       </div>
 
       {sections.length === 0 && (
@@ -1241,7 +1310,14 @@ function TextPanel({
         <details
           className="zca-textgroup"
           key={group.name}
-          open={!!q || sections.length === 1}
+          open={
+            openMap[group.name] ??
+            (openAll ?? (!!q || kindFilter !== "all" || sections.length === 1))
+          }
+          onToggle={(ev) => {
+            const isOpen = ev.currentTarget.open;
+            setOpenMap((m) => (m[group.name] === isOpen ? m : { ...m, [group.name]: isOpen }));
+          }}
         >
           <summary>
             <strong>{group.name}</strong>
@@ -1260,7 +1336,7 @@ function TextPanel({
                 e.text.length > 65 ||
                 e.text.includes("\n");
               const rows = Math.min(
-                7,
+                e.tall ? 26 : 7,
                 Math.max(
                   2,
                   value.split("\n").length + Math.floor(value.length / 80)
@@ -1274,6 +1350,17 @@ function TextPanel({
                   key={e.key}
                 >
                   <label htmlFor={id}>
+                    <span className={`zca-kind ${kindOfText(e)}`}>
+                      {kindOfText(e) === "heading"
+                        ? "Heading"
+                        : kindOfText(e) === "button"
+                        ? "Button"
+                        : kindOfText(e) === "message"
+                        ? "Message"
+                        : kindOfText(e) === "label"
+                        ? "Label"
+                        : "Text"}
+                    </span>
                     {e.label}
                     {isEdited(e) && <em className="zca-edited">edited</em>}
                   </label>
@@ -2416,7 +2503,7 @@ const SECTIONS = [
             render: () => (
               <TextPanel
                 page={["other", "policy"]}
-                intro="Edit the Careers page, Hire Our Graduates page, 404 page and the Privacy / Terms / Refund policy pages."
+                intro="Edit the Careers page, Hire Our Graduates page, 404 page and the Privacy / Terms / Refund policy pages. Each policy page is one text box: start every section with ## Heading on its own line, then the paragraph below it, and leave a blank line between sections. You can add, remove or reorder sections freely."
               />
             ),
           },

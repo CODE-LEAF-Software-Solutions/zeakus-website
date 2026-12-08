@@ -1,6 +1,6 @@
 import { AlertCircle } from "lucide-react";
 
-import { POLICIES, SITE } from "../data/siteData";
+import { POLICIES, SITE, policyDefaultBody } from "../data/siteData";
 import { PageHero, Section, usePageMeta } from "../components/ExtraLayout";
 import { getRouteMeta, NOT_FOUND_META } from "../data/seo";
 import NotFound from "./NotFound";
@@ -14,6 +14,24 @@ export default function Policy({ kind }) {
 
   if (!policy) return <NotFound />;
 
+  // "## Heading" line + paragraph, blocks separated by a blank line.
+  const sections = String(
+    getText(`policy.${kind}.body`, policyDefaultBody(policy))
+  )
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      const lines = block.split("\n");
+      if (lines[0].startsWith("## ")) {
+        return {
+          title: lines[0].slice(3).trim(),
+          text: lines.slice(1).join(" ").trim(),
+        };
+      }
+      return { title: "", text: lines.join(" ").trim() };
+    });
+
   return (
     <div className="xp-page">
       <PageHero
@@ -26,15 +44,10 @@ export default function Policy({ kind }) {
             <AlertCircle size={18} />
             <p>{getText(`policy.${kind}.note`, policy.note)}</p>
           </div>
-          {policy.sections.map(([title, text], i) => (
+          {sections.map((sec, i) => (
             <div key={i}>
-              <h2>{getText(`policy.${kind}.s${i + 1}_title`, title)}</h2>
-              <p>
-                {getText(`policy.${kind}.s${i + 1}_text`, text).replace(
-                  "{email}",
-                  SITE.email
-                )}
-              </p>
+              {sec.title && <h2>{sec.title}</h2>}
+              <p>{sec.text.replace(/\{email\}/g, SITE.email)}</p>
             </div>
           ))}
         </div>
