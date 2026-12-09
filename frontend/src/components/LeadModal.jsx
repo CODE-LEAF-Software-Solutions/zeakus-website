@@ -154,7 +154,7 @@ function LeadModal({ state, onClose }) {
       next.email = t("site.demo.err_email", "Enter a valid email address.");
     }
     if (!isValidPhone(form.phone)) {
-      next.phone = t("site.demo.err_phone", "Enter a valid mobile number (e.g. +91 82818 65244).");
+      next.phone = t("site.demo.err_phone", "Enter a valid mobile number (e.g. +91 81291 08777).");
     }
     if (!form.course) {
       next.course = t("site.demo.err_course", "Please choose a course.");
@@ -310,9 +310,9 @@ function LeadModal({ state, onClose }) {
                       {siteInfo.phone1}
                     </a>
                     <a
-                      href={`https://wa.me/${siteInfo.whatsapp}`}
+                      href={buildWhatsAppLink("", siteInfo.whatsapp)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                     >
                       <WhatsAppIcon size={13} />
                       <T k="site.demo.whatsapp_label" d="WhatsApp" />
@@ -358,7 +358,7 @@ function LeadModal({ state, onClose }) {
                         className="xp-btn lead-wa-btn"
                         href={whatsappSummary}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                       >
                         <WhatsAppIcon size={15} />
                         <T k="site.demo.done_whatsapp" d="Confirm on WhatsApp" />
@@ -408,7 +408,7 @@ function LeadModal({ state, onClose }) {
                           value={form.phone}
                           onChange={setField("phone")}
                           autoComplete="tel"
-                          placeholder={t("site.demo.ph_phone", "+91 82818 65244")}
+                          placeholder={t("site.demo.ph_phone", "+91 81291 08777")}
                         />
                       )}
                       {renderField(
@@ -549,9 +549,9 @@ function LeadModal({ state, onClose }) {
                               <Phone size={13} /> {siteInfo.phone1}
                             </a>
                             <a
-                              href={`https://wa.me/${siteInfo.whatsapp}`}
+                              href={buildWhatsAppLink("", siteInfo.whatsapp)}
                               target="_blank"
-                              rel="noreferrer"
+                              rel="noopener noreferrer"
                             >
                               <WhatsAppIcon size={13} /> <T k="site.demo.whatsapp_label" d="WhatsApp" />
                             </a>

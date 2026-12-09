@@ -1,54 +1,74 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Star, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck, Star, X } from "lucide-react";
 
 import { Img } from "./shared";
 import { useLeadModal } from "./LeadModal";
-import { useSlotImage } from "../lib/cms";
+import { useCms, useSlotImage } from "../lib/cms";
 import T from "./T";
 import "../styles/Hero.css";
 
 const testimonials = [
   {
-    name: <T k="home.hero_review1.name" d="Jack Dawson" />,
-    batch: <T k="home.hero_review1.batch" d="Student | Batch '25" />,
+    nameKey: "home.hero_review1.name",
+    nameDefault: "Jack Dawson",
+    batchKey: "home.hero_review1.batch",
+    batchDefault: "Student | Batch '25",
     initials: "JD",
     color: "#e9a16b",
     rating: "5.0",
-    message: <T k="home.hero_review1.message" d="An amazing course that makes learning super easy! Highly recommended for beginners." />,
+    messageKey: "home.hero_review1.message",
+    messageDefault:
+      "An amazing course that makes learning super easy! Highly recommended for beginners.",
   },
   {
-    name: <T k="home.hero_review2.name" d="Sarah Williams" />,
-    batch: <T k="home.hero_review2.batch" d="Student | Batch '25" />,
+    nameKey: "home.hero_review2.name",
+    nameDefault: "Sarah Williams",
+    batchKey: "home.hero_review2.batch",
+    batchDefault: "Student | Batch '25",
     initials: "SW",
     color: "#a77bd0",
     rating: "5.0",
-    message: <T k="home.hero_review2.message" d="The trainers are excellent and the practical learning experience helped me build confidence." />,
+    messageKey: "home.hero_review2.message",
+    messageDefault:
+      "The trainers are excellent and the practical learning experience helped me build confidence.",
   },
   {
-    name: <T k="home.hero_review3.name" d="Michael Anderson" />,
-    batch: <T k="home.hero_review3.batch" d="Student | Batch '24" />,
+    nameKey: "home.hero_review3.name",
+    nameDefault: "Michael Anderson",
+    batchKey: "home.hero_review3.batch",
+    batchDefault: "Student | Batch '24",
     initials: "MA",
     color: "#579bb7",
     rating: "4.9",
-    message: <T k="home.hero_review3.message" d="Great learning environment, professional guidance and amazing career opportunities." />,
+    messageKey: "home.hero_review3.message",
+    messageDefault:
+      "Great learning environment, professional guidance and amazing career opportunities.",
   },
   {
-    name: <T k="home.hero_review4.name" d="Emma Johnson" />,
-    batch: <T k="home.hero_review4.batch" d="Student | Batch '25" />,
+    nameKey: "home.hero_review4.name",
+    nameDefault: "Emma Johnson",
+    batchKey: "home.hero_review4.batch",
+    batchDefault: "Student | Batch '25",
     initials: "EJ",
     color: "#d47c9b",
     rating: "5.0",
-    message: <T k="home.hero_review4.message" d="I really enjoyed my learning journey. The courses are practical, engaging and career-focused." />,
+    messageKey: "home.hero_review4.message",
+    messageDefault:
+      "I really enjoyed my learning journey. The courses are practical, engaging and career-focused.",
   },
   {
-    name: <T k="home.hero_review5.name" d="David Miller" />,
-    batch: <T k="home.hero_review5.batch" d="Student | Batch '24" />,
+    nameKey: "home.hero_review5.name",
+    nameDefault: "David Miller",
+    batchKey: "home.hero_review5.batch",
+    batchDefault: "Student | Batch '24",
     initials: "DM",
     color: "#658d70",
     rating: "4.9",
-    message: <T k="home.hero_review5.message" d="A wonderful place to improve your skills and prepare for a successful professional future." />,
+    messageKey: "home.hero_review5.message",
+    messageDefault:
+      "A wonderful place to improve your skills and prepare for a successful professional future.",
   },
 ];
 
@@ -91,31 +111,95 @@ const decorationImages = [
   },
 ];
 
+function getInitials(name, fallback) {
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  if (parts.length === 1 && parts[0].length >= 2) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return fallback;
+}
+
 export default function Hero() {
   const { openDemo } = useLeadModal();
+  const { getText } = useCms();
   const heroBg = useSlotImage("home.hero_bg", "/images/hero-bg.webp");
   const studentFemale = useSlotImage("home.hero_student_female", "/images/hero-student-1.webp");
   const studentMale = useSlotImage("home.hero_student_male", "/images/hero-student-2.webp");
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [modalIndex, setModalIndex] = useState(null);
 
   useEffect(() => {
+    if (paused || modalIndex !== null) return undefined;
     const testimonialInterval = setInterval(() => {
-      setActiveTestimonial(
-        (previous) => (previous + 1) % testimonials.length
-      );
-    }, 3000);
+      setActiveTestimonial((previous) => (previous + 1) % testimonials.length);
+    }, 3800);
 
     return () => clearInterval(testimonialInterval);
-  }, []);
+  }, [paused, modalIndex]);
 
-  const currentTestimonial = testimonials[activeTestimonial];
+  useEffect(() => {
+    if (modalIndex === null) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setModalIndex(null);
+      } else if (e.key === "ArrowRight") {
+        setModalIndex((i) => (i === null ? null : (i + 1) % testimonials.length));
+      } else if (e.key === "ArrowLeft") {
+        setModalIndex((i) =>
+          i === null ? null : (i - 1 + testimonials.length) % testimonials.length
+        );
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [modalIndex]);
+
+  const resolvedTestimonials = testimonials.map((item) => {
+    const name = getText(item.nameKey, item.nameDefault);
+    const batch = getText(item.batchKey, item.batchDefault);
+    const message = getText(item.messageKey, item.messageDefault);
+    const initials = getInitials(name, item.initials);
+    return {
+      ...item,
+      name,
+      batch,
+      message,
+      initials,
+    };
+  });
+
+  const currentTestimonial = resolvedTestimonials[activeTestimonial];
+  const needsReadMore =
+    currentTestimonial.message.length > 90 ||
+    currentTestimonial.message.includes("\n");
+
+  const modalItem =
+    modalIndex !== null ? resolvedTestimonials[modalIndex] : null;
+  const modalParagraphs = modalItem
+    ? String(modalItem.message || "")
+        .split(/\r?\n\s*\r?\n|\r?\n/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : [];
 
   return (
     <section id="home" className="hero">
       <div className="container hero-container">
         <div
           className="hero-card"
-          style={heroBg ? { backgroundImage: `url(${heroBg})` } : undefined}
+          style={heroBg ? { "--hero-bg": `url(${heroBg})` } : undefined}
         >
           <div className="hero-decoration hero-decoration-one" />
           <div className="hero-decoration hero-decoration-two" />
@@ -257,16 +341,20 @@ export default function Hero() {
               />
             </motion.div>
 
-            {/* AUTOMATIC TESTIMONIAL CARD */}
-            <div className="hero-notification-wrapper">
+            {/* AUTOMATIC TESTIMONIAL CARD (bounded height + Read more) */}
+            <div
+              className="hero-notification-wrapper"
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
+            >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={activeTestimonial}
                   className="hero-notification"
-                  initial={{ opacity: 0, y: 18, x: 15 }}
+                  initial={{ opacity: 0, y: 14, x: 12 }}
                   animate={{ opacity: 1, y: 0, x: 0 }}
-                  exit={{ opacity: 0, y: -12, x: -10 }}
-                  transition={{ duration: 0.55, ease: "easeInOut" }}
+                  exit={{ opacity: 0, y: -10, x: -8 }}
+                  transition={{ duration: 0.45, ease: "easeInOut" }}
                 >
                   <div
                     className="notification-avatar"
@@ -288,27 +376,139 @@ export default function Hero() {
                       </div>
                     </div>
 
-                    <p>
+                    <p className="hero-testimonial-excerpt">
                       <span className="quote-mark">“</span>
                       {currentTestimonial.message}
                     </p>
+
+                    {needsReadMore && (
+                      <button
+                        type="button"
+                        className="hero-read-more"
+                        onClick={() => setModalIndex(activeTestimonial)}
+                      >
+                        Read more
+                      </button>
+                    )}
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
 
             {/* TESTIMONIAL INDICATORS */}
-            <div className="testimonial-indicators">
-              {testimonials.map((item, index) => (
-                <span
-                  key={index}
+            <div className="testimonial-indicators" aria-label="Select student review">
+              {resolvedTestimonials.map((item, index) => (
+                <button
+                  type="button"
+                  key={item.nameKey}
                   className={index === activeTestimonial ? "active" : ""}
+                  aria-label={`Show review by ${item.name}`}
+                  onClick={() => {
+                    setActiveTestimonial(index);
+                  }}
                 />
               ))}
             </div>
           </div>
         </div>
       </div>
+
+      {/* FULL TESTIMONIAL READER MODAL */}
+      <AnimatePresence>
+        {modalItem && (
+          <motion.div
+            className="hero-review-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setModalIndex(null)}
+          >
+            <motion.div
+              className="hero-review-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="hero-review-modal-name"
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.97 }}
+              transition={{ duration: 0.22 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="hero-review-close"
+                aria-label="Close full review"
+                onClick={() => setModalIndex(null)}
+              >
+                <X size={18} />
+              </button>
+
+              <div className="hero-review-modal-head">
+                <div
+                  className="hero-review-modal-avatar"
+                  style={{ background: modalItem.color }}
+                >
+                  {modalItem.initials}
+                </div>
+                <div className="hero-review-modal-meta">
+                  <strong id="hero-review-modal-name">{modalItem.name}</strong>
+                  <span>{modalItem.batch}</span>
+                </div>
+                <div className="hero-review-modal-stars">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star key={n} size={13} fill="currentColor" />
+                  ))}
+                  <span>{modalItem.rating}</span>
+                </div>
+              </div>
+
+              <div className="hero-review-modal-body">
+                {modalParagraphs.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+
+              <div className="hero-review-modal-foot">
+                <div className="hero-review-nav">
+                  <button
+                    type="button"
+                    aria-label="Previous review"
+                    onClick={() =>
+                      setModalIndex(
+                        (i) => (i - 1 + resolvedTestimonials.length) % resolvedTestimonials.length
+                      )
+                    }
+                  >
+                    <ChevronLeft size={16} />
+                    <span>Previous</span>
+                  </button>
+                  <small>
+                    {modalIndex + 1} / {resolvedTestimonials.length}
+                  </small>
+                  <button
+                    type="button"
+                    aria-label="Next review"
+                    onClick={() =>
+                      setModalIndex((i) => (i + 1) % resolvedTestimonials.length)
+                    }
+                  >
+                    <span>Next</span>
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="hero-review-done"
+                  onClick={() => setModalIndex(null)}
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

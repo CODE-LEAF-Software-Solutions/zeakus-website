@@ -551,6 +551,36 @@
   cursor: pointer;
 }
 
+.form-success-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.form-success-actions button {
+  margin-top: 0;
+}
+
+.form-success-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: 7px;
+  background: #1ea853;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.form-success-wa svg {
+  color: #ffffff;
+  margin-bottom: 0;
+}
+
 
 /* ========================================
    SPECIALIZED HELPLINES

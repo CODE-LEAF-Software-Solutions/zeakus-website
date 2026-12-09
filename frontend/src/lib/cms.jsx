@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { normalizeWhatsAppNumber } from "./api";
 import { SITE } from "../data/siteData";
 import { isHiddenIn } from "./visibility";
 import {
@@ -519,7 +520,12 @@ export function CmsProvider({ children }) {
   const siteInfo = useMemo(() => {
     const phone1 = getText("site.contact.phone1", SITE.phone1);
     const phone2 = getText("site.contact.phone2", SITE.phone2);
-    const whatsapp = getText("site.contact.whatsapp", SITE.whatsapp);
+    const rawWhatsapp = getText("site.contact.whatsapp", SITE.whatsapp);
+    const whatsapp = normalizeWhatsAppNumber(
+      rawWhatsapp,
+      normalizeWhatsAppNumber(phone1, SITE.whatsapp)
+    );
+    const whatsappAdmissions = normalizeWhatsAppNumber(phone1, whatsapp);
     const email = getText("site.contact.email", SITE.email);
     const address = getText("site.contact.address", SITE.address);
     const instagram = getText("site.contact.instagram", SITE.instagram);
@@ -534,7 +540,7 @@ export function CmsProvider({ children }) {
       phone1,
       phone2,
       whatsapp,
-      whatsappAdmissions: phone1.replace(/\D/g, "") || SITE.whatsappAdmissions,
+      whatsappAdmissions,
       email,
       address,
       instagram,

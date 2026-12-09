@@ -9,7 +9,7 @@ import WhatsAppIcon from "./WhatsAppIcon";
 
 import { Reveal } from "./shared";
 import { useLeadModal } from "./LeadModal";
-import { submitLead } from "../lib/api";
+import { buildWhatsAppLink, submitLead } from "../lib/api";
 import { useCms } from "../lib/cms";
 import T from "./T";
 import "../styles/AdmissionCTA.css";
@@ -101,7 +101,23 @@ export default function AdmissionCTA() {
 
           {done ? (
             <div className="cta-success">
-              <CheckCircle2 size={22} /><T k="home.ctax.thank_you_your_admission_enquiry" d="Thank you! Your admission enquiry has been received." /></div>
+              <CheckCircle2 size={22} />
+              <span>
+                <T k="home.ctax.thank_you_your_admission_enquiry" d="Thank you! Your admission enquiry has been received." />
+              </span>
+              <a
+                className="cta-whatsapp"
+                href={buildWhatsAppLink(
+                  `Hi ZEAKUS Team, I requested the prospectus for ${form.program || "your courses"}. Contact: ${form.contact}`,
+                  siteInfo.whatsapp
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <WhatsAppIcon size={15} />
+                <span>WhatsApp</span>
+              </a>
+            </div>
           ) : (
             <form className="cta-form" onSubmit={handleSubmit} noValidate>
               <div className="cta-field">
@@ -159,9 +175,9 @@ export default function AdmissionCTA() {
           <div className="cta-contact">
             <a
               className="cta-whatsapp"
-              href={`https://wa.me/${siteInfo.whatsapp}?text=Hi%2C%20I%20want%20to%20know%20about%20admissions`}
+              href={buildWhatsAppLink("Hi, I want to know about admissions", siteInfo.whatsapp)}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
               <WhatsAppIcon size={16} /><T k="home.ctax.chat_on_whatsapp" d="Chat on WhatsApp" /></a>
 

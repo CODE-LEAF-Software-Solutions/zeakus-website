@@ -1,4 +1,5 @@
 from collections import defaultdict
+import re
 
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
@@ -26,6 +27,17 @@ from .serializers import (
 
 def is_staff_request(request):
     return bool(request.user and request.user.is_staff)
+
+
+def normalize_whatsapp_digits(value):
+    digits = re.sub(r"\D+", "", str(value or ""))
+    if digits.startswith("00"):
+        digits = digits[2:]
+    if len(digits) == 11 and digits.startswith("0") and digits[1] in "6789":
+        digits = f"91{digits[1:]}"
+    elif len(digits) == 10 and digits[0] in "6789":
+        digits = f"91{digits}"
+    return digits or str(value or "").strip()
 
 
 def build_public_cms_payload(request, include_hidden=False):
@@ -89,8 +101,13 @@ class SiteTextViewSet(viewsets.ReadOnlyModelViewSet):
             if value is None or str(value).strip() == "":
                 removed += SiteText.objects.filter(key=clean_key).delete()[0]
             else:
+                stored_val = (
+                    normalize_whatsapp_digits(value)
+                    if clean_key == "site.contact.whatsapp"
+                    else str(value)
+                )
                 SiteText.objects.update_or_create(
-                    key=clean_key, defaults={"value": str(value)}
+                    key=clean_key, defaults={"value": stored_val}
                 )
                 saved += 1
         return Response({"saved": saved, "removed": removed})
@@ -210,8 +227,13 @@ class ImportCmsBundleView(APIView):
             if isinstance(texts, dict):
                 for key, value in texts.items():
                     if value is not None and str(value).strip() != "":
+                        stored_val = (
+                            normalize_whatsapp_digits(value)
+                            if str(key)[:190] == "site.contact.whatsapp"
+                            else str(value)
+                        )
                         SiteText.objects.update_or_create(
-                            key=str(key)[:190], defaults={"value": str(value)}
+                            key=str(key)[:190], defaults={"value": stored_val}
                         )
 
             slots = bundle.get("slots") or {}

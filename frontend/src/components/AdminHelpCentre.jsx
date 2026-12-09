@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useCms } from "../lib/cms";
+import { normalizeWhatsAppNumber } from "../lib/api";
 import { SITE } from "../data/siteData";
 import { HELP_TOPICS, getFieldHelp } from "../data/adminHelpContent";
 
@@ -218,7 +219,9 @@ export function HelpPanel({ open, activeSection, onClose }) {
   // Approved existing ZEAKUS contact information (never invented)
   const supportEmail = siteInfo?.email || SITE.email;
   const supportPhone = siteInfo?.phone1 || SITE.phone1;
-  const supportWhatsapp = siteInfo?.whatsapp || SITE.whatsapp;
+  const supportWhatsapp = normalizeWhatsAppNumber(
+    siteInfo?.whatsapp || SITE.whatsapp
+  );
 
   if (!open) return null;
 
@@ -484,7 +487,7 @@ export function HelpPanel({ open, activeSection, onClose }) {
               <a
                 href={`https://wa.me/${supportWhatsapp}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
                 <MessageCircle size={15} aria-hidden="true" />
                 <span>WhatsApp Support</span>

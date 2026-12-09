@@ -275,3 +275,20 @@ class ZeakusCmsApiTests(TestCase):
             HTTP_AUTHORIZATION="Bearer invalid.token.value",
         )
         self.assertEqual(bad_me.status_code, 401)
+
+    def test_site_whatsapp_digits_are_normalized_on_save(self):
+        self.client.force_authenticate(user=self.staff)
+        res = self.client.post(
+            "/api/cms/site-texts/bulk/",
+            {
+                "values": {
+                    "site.contact.whatsapp": "+91 81291 08777",
+                    "site.contact.phone1": "+91 81291 08777",
+                }
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, 200)
+        bundle = self.client.get("/api/public/cms/").json()
+        self.assertEqual(bundle["texts"]["site.contact.whatsapp"], "918129108777")
+        self.assertEqual(bundle["texts"]["site.contact.phone1"], "+91 81291 08777")

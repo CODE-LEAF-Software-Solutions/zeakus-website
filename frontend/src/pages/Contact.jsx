@@ -23,7 +23,12 @@ import {
 } from "lucide-react";
 
 import "../styles/pages/Contact.css";
-import { isValidPhone, submitLead } from "../lib/api";
+import {
+  buildWhatsAppLink,
+  isValidPhone,
+  normalizeWhatsAppNumber,
+  submitLead,
+} from "../lib/api";
 import { useCms } from "../lib/cms";
 import { getRouteMeta } from "../data/seo";
 import { usePageMeta } from "../lib/usePageMeta";
@@ -57,6 +62,20 @@ const HELPLINE_ICONS = {
   Mail,
   MessageCircle: WhatsAppIcon,
 };
+
+function resolveHelplineWhatsAppUrl(item, fallbackDigits) {
+  const phoneDigits = normalizeWhatsAppNumber(item?.phone, fallbackDigits);
+  const rawLink = String(item?.link || "").trim();
+  if (!rawLink) {
+    return `https://wa.me/${phoneDigits}`;
+  }
+  const waMatch = rawLink.match(/(?:wa\.me\/|api\.whatsapp\.com\/send\?[^#]*phone=)([^&#?]+)/i);
+  if (waMatch) {
+    const clean = normalizeWhatsAppNumber(decodeURIComponent(waMatch[1]), phoneDigits);
+    return `https://wa.me/${clean}`;
+  }
+  return `https://wa.me/${phoneDigits}`;
+}
 
 function Contact() {
   usePageMeta(getRouteMeta("/contact"));
@@ -92,7 +111,7 @@ function Contact() {
 
     if (!isValidPhone(formData.phone)) {
       setSubmitError(
-        getText("contact.x.err_phone", "Please enter a valid mobile number (e.g. +91 82818 65244).")
+        getText("contact.x.err_phone", "Please enter a valid mobile number (e.g. +91 81291 08777).")
       );
       setSubmitStatus("error");
       return;
@@ -243,7 +262,7 @@ function Contact() {
                 <a
                   href={`https://wa.me/${siteInfo.whatsapp}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                 >
                   <WhatsAppIcon size={14} /><T k="contact.x.whatsapp_kochi" d="WhatsApp Kochi" /></a>
 
@@ -275,7 +294,23 @@ function Contact() {
                 <CheckCircle2 size={48} />
                 <h3><T k="contact.x.enquiry_submitted" d="Enquiry Submitted!" /></h3>
                 <p><T k="contact.x.thank_you_for_contacting_zeakus" d="Thank you for contacting Zeakus Institution. Our admissions team will get in touch with you." /></p>
-                <button onClick={() => setSubmitted(false)}><T k="contact.x.submit_another_enquiry" d="Submit Another Enquiry" /></button>
+                <div className="form-success-actions">
+                  <a
+                    className="form-success-wa"
+                    href={buildWhatsAppLink(
+                      `Hi ZEAKUS Team, I submitted an enquiry on Contact Us.\nName: ${formData.name}\nPhone: ${formData.phone}\nEmail: ${formData.email}\nProgram: ${formData.program || "General"}`,
+                      siteInfo.whatsapp
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <WhatsAppIcon size={15} />
+                    <span>Continue on WhatsApp</span>
+                  </a>
+                  <button type="button" onClick={() => setSubmitted(false)}>
+                    <T k="contact.x.submit_another_enquiry" d="Submit Another Enquiry" />
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
@@ -297,7 +332,7 @@ function Contact() {
                   <input
                     type="tel"
                     name="phone"
-                    placeholder="+91 82818 65244"
+                    placeholder="+91 81291 08777"
                     value={formData.phone}
                     onChange={handleChange}
                     required
@@ -413,9 +448,9 @@ function Contact() {
                     </a>
 
                     <a
-                      href={item.link}
+                      href={resolveHelplineWhatsAppUrl(item, siteInfo.whatsapp)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                     ><T k="contact.x.whatsapp" d="WhatsApp" /></a>
                   </div>
                 </motion.div>

@@ -111,7 +111,7 @@ function SiteLayout() {
         className="wa-float"
         href={`https://wa.me/${siteInfo.whatsapp}`}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
       >
         <WhatsAppIcon size={54} />

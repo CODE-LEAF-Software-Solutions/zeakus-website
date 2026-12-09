@@ -411,7 +411,7 @@ export const HELP_TOPICS = [
     fields: [
       {
         name: "WhatsApp URL (Helplines)",
-        detail: "Full link starting with https://wa.me/ followed by country code and number (no '+' or spaces).",
+        detail: "Full link starting with https://wa.me/ followed by country code and number (digits only, no '+' or spaces, e.g. https://wa.me/918129108777).",
       },
       {
         name: "Phone Number * & Icon",
@@ -431,7 +431,7 @@ export const HELP_TOPICS = [
       },
       {
         mistake: "WhatsApp link fails validation.",
-        fix: "Include the full https:// prefix (example: https://wa.me/917994199902).",
+        fix: "Include the full https:// prefix and digits only (example: https://wa.me/918129108777).",
       },
     ],
     safetyTips: [
@@ -653,7 +653,7 @@ const FIELD_HELP_COMMON = {
   },
   link: {
     title: "Full URL Required",
-    body: "Enter the complete web address starting with https:// (for example: https://wa.me/917994199902).",
+    body: "Enter the complete web address starting with https:// (for example: https://wa.me/918129108777).",
   },
   order: {
     title: "Display Order",

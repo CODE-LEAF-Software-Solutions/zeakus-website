@@ -1352,8 +1352,8 @@ export const DEFAULT_LISTS = {
     },
   ],
   helplines: [
-    { id: "help-1", order: 0, is_published: true, iconKey: "GraduationCap", title: "Admissions Desk", description: "Application status, fees, and prospective batch timings.", phone: "+91 82818 65244", link: "https://wa.me/918281865244" },
-    { id: "help-2", order: 1, is_published: true, iconKey: "Headphones", title: "Student Support", description: "Transcript assistance, LMS access, and student services.", phone: "+91 79941 99902", link: "https://wa.me/917994199902" },
-    { id: "help-3", order: 2, is_published: true, iconKey: "BriefcaseBusiness", title: "Corporate Partnerships", description: "Executive training, placements, and enterprise MoUs.", phone: "+91 74491 9482", link: "https://wa.me/91744919482" },
+    { id: "help-1", order: 0, is_published: true, iconKey: "GraduationCap", title: "Admissions Desk", description: "Application status, fees, and prospective batch timings.", phone: "+91 81291 08777", link: "https://wa.me/918129108777" },
+    { id: "help-2", order: 1, is_published: true, iconKey: "Headphones", title: "Student Support", description: "Transcript assistance, LMS access, and student services.", phone: "+91 81291 08777", link: "https://wa.me/918129108777" },
+    { id: "help-3", order: 2, is_published: true, iconKey: "BriefcaseBusiness", title: "Corporate Partnerships", description: "Executive training, placements, and enterprise MoUs.", phone: "+91 81291 08777", link: "https://wa.me/918129108777" },
   ],
 };

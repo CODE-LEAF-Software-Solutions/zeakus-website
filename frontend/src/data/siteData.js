@@ -1,10 +1,10 @@
 export const SITE = {
   name: "ZEAKUS INSTITUTION",
   brandShort: "Zeakus Institution",
-  phone1: "+91 82818 65244",
-  phone2: "+91 79941 99902",
-  whatsapp: "917994199902",
-  whatsappAdmissions: "918281865244",
+  phone1: "+91 81291 08777",
+  phone2: "+91 81291 08777",
+  whatsapp: "918129108777",
+  whatsappAdmissions: "918129108777",
   email:
     import.meta.env?.VITE_CONTACT_EMAIL ||
     (typeof process !== "undefined" && process.env?.VITE_CONTACT_EMAIL) ||

@@ -488,7 +488,7 @@ export default function Courses() {
           <a
             href={`https://wa.me/${siteInfo.whatsapp}`}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="course-cta-secondary"
           >
             <WhatsAppIcon size={14} /><T k="courses.x.whatsapp_admissions" d="WhatsApp Admissions" /></a>

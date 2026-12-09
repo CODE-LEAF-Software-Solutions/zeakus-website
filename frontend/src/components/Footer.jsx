@@ -146,7 +146,7 @@ export default function Footer() {
             <a
               href={`https://wa.me/${siteInfo.whatsapp}`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               aria-label="WhatsApp"
             >
               <WhatsAppIcon size={16} />

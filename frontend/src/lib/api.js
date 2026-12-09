@@ -32,8 +32,36 @@ export function isValidEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value || "").trim());
 }
 
+const LEGACY_INVALID_WA_DIGITS = new Set([
+  "918281865244",
+  "917994199902",
+  "91744919482",
+]);
+
+export function normalizeWhatsAppNumber(value, fallback = SITE.whatsapp) {
+  let digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith("0") && /^[6-9]/.test(digits.slice(1))) {
+    digits = `91${digits.slice(1)}`;
+  } else if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    digits = `91${digits}`;
+  }
+
+  if (digits.length >= 10 && !LEGACY_INVALID_WA_DIGITS.has(digits)) {
+    return digits;
+  }
+
+  const fb = String(fallback || "918129108777").replace(/\D/g, "");
+  return fb.length >= 10 ? fb : "918129108777";
+}
+
 export function buildWhatsAppLink(text, phone = SITE.whatsapp) {
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  const cleanPhone = normalizeWhatsAppNumber(phone);
+  return text
+    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/${cleanPhone}`;
 }
 
 async function sendLeadEmailDirect(kind, payload) {
