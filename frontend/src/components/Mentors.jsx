@@ -69,9 +69,9 @@ export default function Mentors() {
 
                 <div className="mentor-overlay"></div>
 
-                <span className={`m-exp ${index === 3 ? "success" : ""}`}>
-                  {mentor.exp}
-                </span>
+                {String(mentor.exp || "").trim() && (
+                  <span className="m-exp">{mentor.exp}</span>
+                )}
 
                 <div className="m-info">
                   <small className="m-area">{mentor.area}</small>
@@ -80,11 +80,13 @@ export default function Mentors() {
 
                   <p>{mentor.role}</p>
 
-                  <div className="m-tags">
-                    {tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
+                  {tags.length > 0 && (
+                    <div className="m-tags">
+                      {tags.map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </Reveal>
             );
