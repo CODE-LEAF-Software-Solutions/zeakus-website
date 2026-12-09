@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
-import { Reveal, Counter, go } from "./shared";
-import { useSlotImage } from "../lib/cms";
+import { Reveal, CountUp, go } from "./shared";
+import { useCms, useSlotImage } from "../lib/cms";
 import T from "./T";
 import "../styles/CareerJourney.css";
 
@@ -36,6 +36,7 @@ const perks = [
 ];
 
 export default function CareerJourney() {
+  const { getText } = useCms();
   const campusPhoto = useSlotImage("home.career_classroom", "/images/classroom.webp");
 
   return (
@@ -154,7 +155,7 @@ export default function CareerJourney() {
 
         <div className="stat-item">
           <strong className="stat-number">
-            <Counter to={94} suffix="%" />
+            <CountUp value={getText("home.journey.stat1_value", "94%")} />
           </strong>
 
           <div className="stat-description">
@@ -167,7 +168,7 @@ export default function CareerJourney() {
 
         <div className="stat-item">
           <strong className="stat-number stat-dark">
-            4:1
+            <T k="home.journey.stat2_value" d="4:1" />
           </strong>
 
           <div className="stat-description">

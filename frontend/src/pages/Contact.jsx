@@ -305,7 +305,7 @@ function Contact() {
                     rel="noopener noreferrer"
                   >
                     <WhatsAppIcon size={15} />
-                    <span>Continue on WhatsApp</span>
+                    <span><T k="contact.x.continue_on_whatsapp" d="Continue on WhatsApp" /></span>
                   </a>
                   <button type="button" onClick={() => setSubmitted(false)}>
                     <T k="contact.x.submit_another_enquiry" d="Submit Another Enquiry" />
@@ -332,7 +332,7 @@ function Contact() {
                   <input
                     type="tel"
                     name="phone"
-                    placeholder="+91 81291 08777"
+                    placeholder={getText("contact.x.phone_placeholder", "+91 81291 08777")}
                     value={formData.phone}
                     onChange={handleChange}
                     required

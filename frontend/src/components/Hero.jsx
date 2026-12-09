@@ -257,7 +257,7 @@ export default function Hero() {
                 <span>MK</span>
                 <span>AL</span>
                 <span>RS</span>
-                <span className="avatar-more">+45k</span>
+                <span className="avatar-more"><T k="home.hero.avatar_more" d="+45k" /></span>
               </div>
 
               <div className="hero-rating">
@@ -387,7 +387,7 @@ export default function Hero() {
                         className="hero-read-more"
                         onClick={() => setModalIndex(activeTestimonial)}
                       >
-                        Read more
+                        {getText("home.hero.review_read_more", "Read more")}
                       </button>
                     )}
                   </div>

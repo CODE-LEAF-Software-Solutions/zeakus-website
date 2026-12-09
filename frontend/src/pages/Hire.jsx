@@ -1,9 +1,10 @@
 import { Award, Briefcase, Mail, Phone, Users } from "lucide-react";
 
-import { HIRE_DATA, SITE } from "../data/siteData";
+import { HIRE_DATA } from "../data/siteData";
 import { Reveal } from "../components/shared";
 import { CTABand, PageHero, Section, usePageMeta } from "../components/ExtraLayout";
 import { getRouteMeta } from "../data/seo";
+import { useCms } from "../lib/cms";
 import T from "../components/T";
 import Vis from "../components/Vis";
 
@@ -11,6 +12,7 @@ const ICONS = [Users, Award, Briefcase];
 
 export default function Hire() {
   usePageMeta(getRouteMeta("/hire"));
+  const { siteInfo } = useCms();
 
   return (
     <div className="xp-page">
@@ -24,14 +26,14 @@ export default function Hire() {
       >
         <a
           className="xp-btn"
-          href={`mailto:${SITE.email}?subject=Hiring%20enquiry`}
+          href={`mailto:${siteInfo.email}?subject=Hiring%20enquiry`}
         >
           <Mail size={15} />{" "}<T k="hire.email_us" d="Email Us" /></a>
         <a
           className="xp-btn ghost"
-          href={`tel:${SITE.phone1.replace(/\s/g, "")}`}
+          href={`tel:${siteInfo.phone1.replace(/\s/g, "")}`}
         >
-          <Phone size={15} /> {SITE.phone1}
+          <Phone size={15} /> {siteInfo.phone1}
         </a>
       </PageHero>
 </Vis>
@@ -63,7 +65,7 @@ export default function Hire() {
 <CTABand title={<T k="hire.interested_in_hiring" d="Interested in hiring?" />} text={<T k="hire.contact" d={HIRE_DATA.contact} />}>
         <a
           className="xp-btn"
-          href={`mailto:${SITE.email}?subject=Hiring%20enquiry`}
+          href={`mailto:${siteInfo.email}?subject=Hiring%20enquiry`}
         ><T k="hire.contact_us" d="Contact Us" /></a>
       </CTABand>
 </Vis>

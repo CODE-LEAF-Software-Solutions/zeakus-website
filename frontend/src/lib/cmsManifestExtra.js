@@ -321,4 +321,10 @@ export const EXTRA_TEXT_MANIFEST = [
   {"key": "careers.crumb", "page": "other", "section": "Careers Page", "label": "Breadcrumb Label", "text": "Careers", "kind": "text"},
   {"key": "hire.crumb", "page": "other", "section": "Hire Our Graduates Page", "label": "Breadcrumb Label", "text": "Hire", "kind": "text"},
   {"key": "site.brand.short", "page": "site", "setting": true, "section": "Brand & Navigation", "label": "Short Brand Name (footer heading, popups)", "text": "Zeakus Institution", "kind": "heading"},
+  {"key": "home.hero.avatar_more", "page": "home", "section": "Hero Section", "label": "Rating Avatars Badge (+45k)", "text": "+45k", "kind": "label"},
+  {"key": "home.hero.review_read_more", "page": "home", "section": "Hero Section", "label": "Student Review Card — Read More Button", "text": "Read more", "kind": "button"},
+  {"key": "home.journey.stat1_value", "page": "home", "section": "Career Journey", "label": "Statistic 1 Value (e.g. 94%)", "text": "94%", "kind": "label"},
+  {"key": "home.journey.stat2_value", "page": "home", "section": "Career Journey", "label": "Statistic 2 Value (e.g. 4:1)", "text": "4:1", "kind": "label"},
+  {"key": "contact.x.continue_on_whatsapp", "page": "contact", "section": "Contact Enquiry Form — Buttons & Messages", "label": "Success Button — Continue on WhatsApp", "text": "Continue on WhatsApp", "kind": "button"},
+  {"key": "contact.x.phone_placeholder", "page": "contact", "section": "More Contact Page Text", "label": "Placeholder — Phone Number", "text": "+91 81291 08777", "kind": "label"},
 ];

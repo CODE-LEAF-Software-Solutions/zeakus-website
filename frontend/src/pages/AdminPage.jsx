@@ -1094,7 +1094,9 @@ function SlotPanel({ groups, intro }) {
 
 function VisibilityPanel({ page = null, intro }) {
   const { rawState, updateTexts } = useCms();
-  const pages = page ? VIS_PAGES.filter((p) => p.id === page) : VIS_PAGES;
+  const pageList = Array.isArray(page) ? page : page ? [page] : null;
+  const pageId = pageList ? pageList.join("+") : "all";
+  const pages = pageList ? VIS_PAGES.filter((p) => pageList.includes(p.id)) : VIS_PAGES;
   const [draft, setDraft] = useState({});
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -1113,7 +1115,7 @@ function VisibilityPanel({ page = null, intro }) {
   const hiddenNow = (key) => (draft[key] !== undefined ? draft[key] : saved(key));
   const dirtyKeys = allKeys.filter((k) => draft[k] !== undefined && draft[k] !== saved(k));
 
-  useRegisterUnsaved(`vis:${page || "all"}`, dirtyKeys.length > 0);
+  useRegisterUnsaved(`vis:${pageId}`, dirtyKeys.length > 0);
 
   const setHidden = (key, hidden) => setDraft((d) => ({ ...d, [key]: hidden }));
 
@@ -2657,6 +2659,70 @@ const SECTIONS = [
     ),
   },
   {
+    key: "policies",
+    label: "Policies & Pages",
+    hint: "Privacy, Terms, Refund, Careers, Hire",
+    render: () => (
+      <Tabs
+        tabs={[
+          {
+            key: "policy",
+            label: "Privacy, Terms & Refund",
+            render: () => (
+              <TextPanel
+                page="policy"
+                intro="Edit Privacy Policy, Terms of Service, and Refund & Cancellation Policy. Start each section with '## Heading' on its own line, then its paragraph below, and leave a blank line between sections. Use {email} or {phone} to pull your global Site-wide contact details automatically. Leave the Optional Notice Banner empty to keep it hidden."
+              />
+            ),
+          },
+          {
+            key: "careers",
+            label: "Careers Page",
+            render: () => (
+              <TextPanel
+                page="other"
+                sectionPrefix="Careers Page"
+                intro="Edit all headings, role cards, openings text, and CTA wording on the /careers page."
+              />
+            ),
+          },
+          {
+            key: "hire",
+            label: "Hire Graduates Page",
+            render: () => (
+              <TextPanel
+                page="other"
+                sectionPrefix="Hire Our Graduates Page"
+                intro="Edit all headings, employer benefit cards, and contact banners on the /hire page."
+              />
+            ),
+          },
+          {
+            key: "notfound",
+            label: "404 Page",
+            render: () => (
+              <TextPanel
+                page="other"
+                sectionPrefix="404 Page"
+                intro="Edit the 'Page not found' message and button labels."
+              />
+            ),
+          },
+          {
+            key: "visibility",
+            label: "Show / Hide Pages",
+            render: () => (
+              <VisibilityPanel
+                page={["careers", "hire", "privacy", "terms", "refund-policy"]}
+                intro="Publish or hide Careers, Hire Our Graduates, Privacy Policy, Terms of Service, or Refund Policy. Hidden pages automatically hide from the footer and show 404 if visited."
+              />
+            ),
+          },
+        ]}
+      />
+    ),
+  },
+  {
     key: "leads",
     label: "Enquiries",
     hint: "Demo bookings & leads",
@@ -2731,16 +2797,6 @@ const SECTIONS = [
             label: "Show / Hide Pages",
             render: () => (
               <VisibilityPanel intro="Publish or hide whole pages, and switch individual sections on or off across the whole website. A hidden page shows the 'page not found' screen and its menu / footer links disappear." />
-            ),
-          },
-          {
-            key: "otherpages",
-            label: "Careers, Hire & Policies",
-            render: () => (
-              <TextPanel
-                page={["other", "policy"]}
-                intro="Edit the Careers page, Hire Our Graduates page, 404 page and the Privacy / Terms / Refund policy pages. Each policy page is one text box: start every section with ## Heading on its own line, then the paragraph below it, and leave a blank line between sections. You can add, remove or reorder sections freely."
-              />
             ),
           },
           {

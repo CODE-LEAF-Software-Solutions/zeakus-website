@@ -527,6 +527,51 @@ export const HELP_TOPICS = [
     ],
   },
   {
+    id: "policies",
+    label: "Policies & Pages",
+    badge: "Privacy, Terms, Refund & Careers",
+    sectionKeys: ["policies"],
+    purpose:
+      "Edit Privacy Policy, Terms of Service, Refund & Cancellation Policy, Careers, Hire Our Graduates, and 404 Page text, or show/hide those pages across the website.",
+    steps: [
+      "Open 'Policies & Pages' in the left sidebar.",
+      "Choose 'Privacy, Terms & Refund' to edit any legal or policy page.",
+      "In 'Page Content', start each section with '## Heading' on its own line, write the paragraph below it, and leave one blank line before the next '## Heading'.",
+      "Keep 'Optional Notice Banner (leave blank to hide)' empty if you do not want a highlighted notice banner at the top of the page.",
+      "Use the 'Careers Page', 'Hire Graduates Page', or '404 Page' tabs to edit headings, role cards, and call-to-action copy on those pages, and click 'Save changes'.",
+    ],
+    fields: [
+      {
+        name: "Optional Notice Banner (leave blank to hide)",
+        detail:
+          "Leave this box blank to hide the notice box completely. Any text you type here appears inside an alert banner above the policy sections.",
+      },
+      {
+        name: "{email} and {phone} placeholders",
+        detail:
+          "Using {email} or {phone} inside a policy automatically fills in your Contact Email / Primary Phone from Site-wide → Contact & Social.",
+      },
+    ],
+    mediaRequirements: "No image uploads are required on legal, Careers, or Hire text pages.",
+    publishSteps: [
+      "Review each policy section heading ('## Heading') and paragraph spacing.",
+      "Click 'Save changes' at the bottom of the tab to update the live website.",
+    ],
+    commonMistakes: [
+      {
+        mistake: "Missing a blank line between two policy sections so they merge into one paragraph.",
+        fix: "Leave an empty line above each new '## Heading' line.",
+      },
+      {
+        mistake: "Wanting a cleaner policy page without a yellow notice box.",
+        fix: "Clear 'Optional Notice Banner (leave blank to hide)' completely and click 'Save changes'—the banner disappears automatically.",
+      },
+    ],
+    safetyTips: [
+      "Use 'Undo changes' or 'Reset to saved version' at any time while editing policies without deleting the live page.",
+    ],
+  },
+  {
     id: "site",
     label: "Site-wide Settings",
     badge: "Logos, Contact & Backup",
@@ -537,7 +582,7 @@ export const HELP_TOPICS = [
       "Open 'Site-wide' in the left sidebar.",
       "Under 'Contact & Social', edit global phone numbers, WhatsApp, email, campus address, or Instagram URL once to update Header, Footer, Contact Us, and Lead forms everywhere, then click 'Save changes'.",
       "Under 'Logos', replace the Header Logo or Footer White Logo crest.",
-      "Use the 'Footer' tab for all footer text, 'Book a Demo Popup' for the demo/enquiry popup (labels, placeholders, time slots, messages), 'Navbar & Other Popups' for menu names and the 'Admissions Have Started!' popup, and 'Careers, Hire & Policies' for those pages.",
+      "Use the 'Footer' tab for all footer text, 'Book a Demo Popup' for the demo/enquiry popup (labels, placeholders, time slots, messages), 'Navbar & Other Popups' for menu names and the 'Admissions Have Started!' popup, and 'Policies & Pages' in the sidebar for Careers, Hire, and Policy pages.",
       "Under 'Export / Reset', click 'Export cms-config.json' regularly to save a full offline backup.",
       "Under 'Account', update your admin login password (minimum 8 characters).",
     ],

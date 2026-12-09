@@ -866,7 +866,7 @@ addData("hire.contact", "other", "Hire Our Graduates Page", "Bottom Banner Text"
 Object.entries(POLICIES).forEach(([kind, policy]) => {
   const section = `Policy — ${policy.title}`;
   addData(`policy.${kind}.title`, "policy", section, "Page Title", policy.title);
-  addData(`policy.${kind}.note`, "policy", section, "Notice Box", policy.note);
+  addData(`policy.${kind}.note`, "policy", section, "Optional Notice Banner (leave blank to hide)", policy.note);
   addData(
     `policy.${kind}.body`,
     "policy",

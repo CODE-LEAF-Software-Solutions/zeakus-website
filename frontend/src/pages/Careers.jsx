@@ -1,9 +1,10 @@
 import { GraduationCap, Mail, Users } from "lucide-react";
 
-import { CAREERS_DATA, SITE } from "../data/siteData";
+import { CAREERS_DATA } from "../data/siteData";
 import { Reveal } from "../components/shared";
 import { CTABand, PageHero, Section, usePageMeta } from "../components/ExtraLayout";
 import { getRouteMeta } from "../data/seo";
+import { useCms } from "../lib/cms";
 import T from "../components/T";
 import Vis from "../components/Vis";
 
@@ -11,6 +12,7 @@ const ICONS = [GraduationCap, Users];
 
 export default function Careers() {
   usePageMeta(getRouteMeta("/careers"));
+  const { siteInfo } = useCms();
 
   return (
     <div className="xp-page">
@@ -47,7 +49,7 @@ export default function Careers() {
 <CTABand title={<T k="careers.current_openings" d="Current openings" />} text={<T k="careers.openings" d={CAREERS_DATA.openings} />}>
         <a
           className="xp-btn"
-          href={`mailto:${SITE.email}?subject=Career%20interest`}
+          href={`mailto:${siteInfo.email}?subject=Career%20interest`}
         >
           <Mail size={15} />{" "}<T k="careers.send_your_details" d="Send your details" /></a>
       </CTABand>

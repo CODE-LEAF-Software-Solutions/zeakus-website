@@ -342,9 +342,6 @@ export const CAREERS_DATA = {
     "There are no open positions right now. You can still send your details and we will contact you when a suitable role opens.",
 };
 
-const DRAFT_NOTE =
-  "Draft wording – to be replaced with the institution's approved text.";
-
 /* Policy pages are edited as one block of text: a "## Heading" line followed by
    its paragraph, with a blank line between sections. */
 export const policyDefaultBody = (policy) =>
@@ -353,7 +350,7 @@ export const policyDefaultBody = (policy) =>
 export const POLICIES = {
   privacy: {
     title: "Privacy Policy",
-    note: DRAFT_NOTE,
+    note: "",
     sections: [
       [
         "Information we collect",
@@ -365,14 +362,14 @@ export const POLICIES = {
       ],
       [
         "Sharing",
-        "We do not sell personal information. Details of any sharing will be confirmed in the final policy.",
+        "We do not sell personal information to third parties. Information is shared only as needed to process your admission or as required by law.",
       ],
       ["Contact", "For privacy questions, write to {email}."],
     ],
   },
   terms: {
     title: "Terms of Service",
-    note: DRAFT_NOTE,
+    note: "",
     sections: [
       [
         "Use of this website",
@@ -390,7 +387,7 @@ export const POLICIES = {
   },
   "refund-policy": {
     title: "Refund & Cancellation Policy",
-    note: "Draft wording – to be confirmed by ZEAKUS management.",
+    note: "",
     sections: [
       [
         "Cancellation Policy",
@@ -398,7 +395,7 @@ export const POLICIES = {
       ],
       [
         "Refund Policy",
-        "Course fees and admission fees, once paid, are shown here as non-refundable (draft – to be confirmed).",
+        "Course fees and admission fees, once paid, are non-refundable.",
       ],
     ],
   },

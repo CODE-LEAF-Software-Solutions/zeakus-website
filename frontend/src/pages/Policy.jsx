@@ -1,6 +1,6 @@
 import { AlertCircle } from "lucide-react";
 
-import { POLICIES, SITE, policyDefaultBody } from "../data/siteData";
+import { POLICIES, policyDefaultBody } from "../data/siteData";
 import { PageHero, Section, usePageMeta } from "../components/ExtraLayout";
 import { getRouteMeta, NOT_FOUND_META } from "../data/seo";
 import NotFound from "./NotFound";
@@ -8,11 +8,13 @@ import { useCms } from "../lib/cms";
 
 export default function Policy({ kind }) {
   const policy = POLICIES[kind];
-  const { getText } = useCms();
+  const { getText, siteInfo } = useCms();
 
   usePageMeta(policy ? getRouteMeta(`/${kind}`) : NOT_FOUND_META);
 
   if (!policy) return <NotFound />;
+
+  const noteText = String(getText(`policy.${kind}.note`, policy.note) || "").trim();
 
   // "## Heading" line + paragraph, blocks separated by a blank line.
   const sections = String(
@@ -40,14 +42,20 @@ export default function Policy({ kind }) {
       />
       <Section>
         <div className="xp-policy">
-          <div className="xp-note warn">
-            <AlertCircle size={18} />
-            <p>{getText(`policy.${kind}.note`, policy.note)}</p>
-          </div>
+          {noteText && (
+            <div className="xp-note warn">
+              <AlertCircle size={18} />
+              <p>{noteText}</p>
+            </div>
+          )}
           {sections.map((sec, i) => (
             <div key={i}>
               {sec.title && <h2>{sec.title}</h2>}
-              <p>{sec.text.replace(/\{email\}/g, SITE.email)}</p>
+              <p>
+                {sec.text
+                  .replace(/\{email\}/g, siteInfo.email)
+                  .replace(/\{phone\}/g, siteInfo.phone1)}
+              </p>
             </div>
           ))}
         </div>
