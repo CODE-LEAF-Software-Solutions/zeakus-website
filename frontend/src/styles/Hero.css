@@ -820,13 +820,17 @@
   z-index: 12;
   width: 245px;
   min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   pointer-events: none;
 }
 
 .hero-notification {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  inset: auto;
   width: 100%;
+  height: auto;
   min-height: 112px;
   display: flex;
   align-items: flex-start;
@@ -895,6 +899,7 @@
   color: #65566d;
   font-size: 9px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .quote-mark {
