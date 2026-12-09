@@ -391,24 +391,37 @@ export function CmsProvider({ children }) {
     [mediaUrls]
   );
 
+  const applyRemoteBundle = useCallback((data) => {
+    setRawState({
+      texts: data?.texts && typeof data.texts === "object" ? data.texts : {},
+      slots: data?.slots && typeof data.slots === "object" ? data.slots : {},
+      lists: data?.lists && typeof data.lists === "object" ? data.lists : {},
+    });
+  }, []);
+
   const reloadRemoteCms = useCallback(async () => {
     if (!hasBackendApi()) return;
     try {
-      const token = getAccessToken();
-      const headers = {};
-      if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(`${API_BASE}/api/public/cms/`, { headers });
+      // Public CMS fetch must never attach an Authorization header so stale/expired admin JWTs never cause 401s.
+      const res = await fetch(`${API_BASE}/api/public/cms/`);
       if (!res.ok) return;
       const data = await res.json();
-      setRawState({
-        texts: data?.texts && typeof data.texts === "object" ? data.texts : {},
-        slots: data?.slots && typeof data.slots === "object" ? data.slots : {},
-        lists: data?.lists && typeof data.lists === "object" ? data.lists : {},
-      });
+      applyRemoteBundle(data);
     } catch {
       // Keep default/static fallback content if backend is unreachable
     }
-  }, []);
+  }, [applyRemoteBundle]);
+
+  const reloadAdminCms = useCallback(async () => {
+    if (!hasBackendApi()) return null;
+    try {
+      const data = await adminApiRequest("public/cms");
+      applyRemoteBundle(data);
+      return data;
+    } catch {
+      return null;
+    }
+  }, [applyRemoteBundle]);
 
   useEffect(() => {
     if (hasBackendApi()) {
@@ -556,7 +569,7 @@ export function CmsProvider({ children }) {
           method: "POST",
           body: JSON.stringify({ values: patch }),
         });
-        await reloadRemoteCms();
+        await reloadAdminCms();
         return;
       }
 
@@ -573,7 +586,7 @@ export function CmsProvider({ children }) {
       setRawState(next);
       saveLocalCmsState(next);
     },
-    [reloadRemoteCms]
+    [reloadAdminCms]
   );
 
   const saveSlot = useCallback(
@@ -598,7 +611,7 @@ export function CmsProvider({ children }) {
           method: "POST",
           body: form,
         });
-        await reloadRemoteCms();
+        await reloadAdminCms();
         return;
       }
 
@@ -642,7 +655,7 @@ export function CmsProvider({ children }) {
       setRawState(next);
       saveLocalCmsState(next);
     },
-    [reloadRemoteCms]
+    [reloadAdminCms]
   );
 
   const resetSlot = useCallback(
@@ -651,7 +664,7 @@ export function CmsProvider({ children }) {
         await adminApiRequest(`cms/slots/${encodeURIComponent(slotKey)}`, {
           method: "DELETE",
         });
-        await reloadRemoteCms();
+        await reloadAdminCms();
         return;
       }
 
@@ -665,7 +678,7 @@ export function CmsProvider({ children }) {
       setRawState(next);
       saveLocalCmsState(next);
     },
-    [reloadRemoteCms]
+    [reloadAdminCms]
   );
 
   const ensureRemoteListSynced = useCallback(
@@ -678,10 +691,10 @@ export function CmsProvider({ children }) {
         method: "POST",
         body: JSON.stringify({ list_key: listKey, items: seed }),
       });
-      await reloadRemoteCms();
+      await reloadAdminCms();
       return res?.items || [];
     },
-    [rawState.lists, reloadRemoteCms]
+    [rawState.lists, reloadAdminCms]
   );
 
   const saveListItem = useCallback(
@@ -778,7 +791,7 @@ export function CmsProvider({ children }) {
             body: form,
           });
         }
-        await reloadRemoteCms();
+        await reloadAdminCms();
         return;
       }
 
@@ -824,7 +837,7 @@ export function CmsProvider({ children }) {
       setRawState(next);
       saveLocalCmsState(next);
     },
-    [ensureRemoteListSynced, rawState.lists, reloadRemoteCms]
+    [ensureRemoteListSynced, rawState.lists, reloadAdminCms]
   );
 
   const deleteListItem = useCallback(
@@ -841,7 +854,7 @@ export function CmsProvider({ children }) {
           await adminApiRequest(`cms/items/${target.db_id}`, {
             method: "DELETE",
           });
-          await reloadRemoteCms();
+          await reloadAdminCms();
         }
         return;
       }
@@ -858,7 +871,7 @@ export function CmsProvider({ children }) {
       setRawState(next);
       saveLocalCmsState(next);
     },
-    [ensureRemoteListSynced, rawState.lists, reloadRemoteCms]
+    [ensureRemoteListSynced, rawState.lists, reloadAdminCms]
   );
 
   const resetList = useCallback(
@@ -868,7 +881,7 @@ export function CmsProvider({ children }) {
           method: "DELETE",
           query: `?list_key=${encodeURIComponent(listKey)}`,
         });
-        await reloadRemoteCms();
+        await reloadAdminCms();
         return;
       }
 
@@ -879,7 +892,7 @@ export function CmsProvider({ children }) {
       setRawState(next);
       saveLocalCmsState(next);
     },
-    [reloadRemoteCms]
+    [reloadAdminCms]
   );
 
   const exportConfig = useCallback(async () => {
@@ -922,7 +935,7 @@ export function CmsProvider({ children }) {
             lists: bundle.lists || {},
           }),
         });
-        await reloadRemoteCms();
+        await reloadAdminCms();
         return;
       }
 
@@ -950,13 +963,13 @@ export function CmsProvider({ children }) {
       setRawState(next);
       saveLocalCmsState(next);
     },
-    [reloadRemoteCms]
+    [reloadAdminCms]
   );
 
   const resetAllCms = useCallback(async () => {
     if (hasBackendApi()) {
       await adminApiRequest("cms/reset-all", { method: "POST" });
-      await reloadRemoteCms();
+      await reloadAdminCms();
       return;
     }
 
@@ -965,7 +978,7 @@ export function CmsProvider({ children }) {
     window.localStorage.removeItem(STATE_KEY);
     setRawState(EMPTY_STATE);
     window.dispatchEvent(new CustomEvent(SYNC_EVENT));
-  }, [reloadRemoteCms]);
+  }, [reloadAdminCms]);
 
   const state = useMemo(() => {
     const resolvedLists = {};
@@ -991,6 +1004,7 @@ export function CmsProvider({ children }) {
       getList,
       resolveMedia,
       reloadRemoteCms,
+      reloadAdminCms,
       updateTexts,
       saveSlot,
       resetSlot,
@@ -1012,6 +1026,7 @@ export function CmsProvider({ children }) {
       getList,
       resolveMedia,
       reloadRemoteCms,
+      reloadAdminCms,
       updateTexts,
       saveSlot,
       resetSlot,

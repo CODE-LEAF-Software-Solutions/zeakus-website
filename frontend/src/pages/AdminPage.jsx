@@ -752,6 +752,7 @@ function ResourcePanel({
     getList,
     resolveMedia,
     reloadRemoteCms,
+    reloadAdminCms,
     saveListItem,
     deleteListItem,
     resetList,
@@ -780,8 +781,7 @@ function ResourcePanel({
         onReloadSaved={async () => {
           if (isNew) return null;
           if (hasBackendApi()) {
-            const bundle = await adminApiRequest("public/cms");
-            await reloadRemoteCms();
+            const bundle = await reloadAdminCms();
             const list = bundle?.lists?.[listKey] || [];
             const found = list.find((x) => x.id === editing.id);
             if (found) return found;
@@ -940,7 +940,7 @@ function ResourcePanel({
 /* ------------------------------ image / media slots panel ------------------------------ */
 
 function SlotPanel({ groups, intro }) {
-  const { getSlot, reloadRemoteCms, saveSlot, resetSlot } = useCms();
+  const { getSlot, reloadRemoteCms, reloadAdminCms, saveSlot, resetSlot } = useCms();
   const [editKey, setEditKey] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -983,8 +983,7 @@ function SlotPanel({ groups, intro }) {
         canResetSaved
         onReloadSaved={async () => {
           if (hasBackendApi()) {
-            const bundle = await adminApiRequest("public/cms");
-            await reloadRemoteCms();
+            const bundle = await reloadAdminCms();
             const srv = bundle?.slots?.[slot.key];
             if (srv) {
               return {
@@ -1274,7 +1273,7 @@ function TextPanel({
   sectionPrefix = null,
   excludeSectionPrefix = null,
 }) {
-  const { rawState, reloadRemoteCms, updateTexts } = useCms();
+  const { rawState, reloadRemoteCms, reloadAdminCms, updateTexts } = useCms();
   const { requestConfirm } = useAdminUnsaved();
   const pageList = Array.isArray(page) ? page : [page];
   const pageId = pageList.join("+");
@@ -1384,9 +1383,10 @@ function TextPanel({
         setError("");
         try {
           if (hasBackendApi()) {
-            await adminApiRequest("public/cms");
+            await reloadAdminCms();
+          } else {
+            await reloadRemoteCms();
           }
-          await reloadRemoteCms();
           setDraft({});
           setNotice("Restored the last saved version.");
         } catch (err) {
@@ -2961,7 +2961,7 @@ function AdminWorkspace({ onSignOut }) {
 }
 
 export default function AdminPage() {
-  const { reloadRemoteCms } = useCms();
+  const { reloadAdminCms } = useCms();
   const [loggedIn, setLoggedIn] = useState(isAdminAuthenticated);
   const [sessionNotice, setSessionNotice] = useState("");
 
@@ -2976,8 +2976,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!loggedIn) return;
-    verifyAdminSession();
-  }, [loggedIn]);
+    verifyAdminSession().then((ok) => {
+      if (ok && hasBackendApi()) reloadAdminCms();
+    });
+  }, [loggedIn, reloadAdminCms]);
 
   useEffect(() => {
     document.title = "Zeakus Institution — Website Admin";
@@ -3002,7 +3004,7 @@ export default function AdminPage() {
         onLoggedIn={() => {
           setSessionNotice("");
           setLoggedIn(true);
-          reloadRemoteCms();
+          reloadAdminCms();
         }}
       />
     );

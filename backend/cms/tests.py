@@ -292,3 +292,127 @@ class ZeakusCmsApiTests(TestCase):
         bundle = self.client.get("/api/public/cms/").json()
         self.assertEqual(bundle["texts"]["site.contact.whatsapp"], "918129108777")
         self.assertEqual(bundle["texts"]["site.contact.phone1"], "+91 81291 08777")
+
+    def test_public_cms_works_without_authorization_header(self):
+        SiteText.objects.create(key="home.hero.title1", value="Live Title")
+        ContentItem.objects.create(
+            list_key="courses",
+            item_id="pub-1",
+            payload={"title": "Published Course"},
+            order=0,
+            is_published=True,
+        )
+        ContentItem.objects.create(
+            list_key="courses",
+            item_id="hid-1",
+            payload={"title": "Hidden Draft Course"},
+            order=1,
+            is_published=False,
+        )
+
+        res = self.client.get("/api/public/cms/")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["texts"]["home.hero.title1"], "Live Title")
+        course_ids = [c["id"] for c in data["lists"].get("courses", [])]
+        self.assertEqual(course_ids, ["pub-1"])
+
+    def test_public_cms_works_with_stale_or_expired_bearer_token(self):
+        SiteText.objects.create(key="home.hero.title1", value="Client Edited Hero")
+        ContentItem.objects.create(
+            list_key="courses",
+            item_id="pub-2",
+            payload={"title": "Published Program"},
+            order=0,
+            is_published=True,
+        )
+        ContentItem.objects.create(
+            list_key="courses",
+            item_id="hid-2",
+            payload={"title": "Hidden Draft Program"},
+            order=1,
+            is_published=False,
+        )
+
+        # 1. Expired access JWT in Authorization header must NOT 401 public CMS or leak hidden drafts
+        expired = RefreshToken.for_user(self.staff)
+        expired_access = expired.access_token
+        expired_access.set_exp(lifetime=-timedelta(minutes=10))
+        self.assertEqual(
+            self.client.get(
+                "/api/auth/me/",
+                HTTP_AUTHORIZATION=f"Bearer {str(expired_access)}",
+            ).status_code,
+            401,
+        )
+        res_expired = self.client.get(
+            "/api/public/cms/",
+            HTTP_AUTHORIZATION=f"Bearer {str(expired_access)}",
+        )
+        self.assertEqual(res_expired.status_code, 200)
+        expired_json = res_expired.json()
+        self.assertEqual(expired_json["texts"]["home.hero.title1"], "Client Edited Hero")
+        self.assertEqual(
+            [c["id"] for c in expired_json["lists"].get("courses", [])],
+            ["pub-2"],
+        )
+
+        # 2. Malformed/stale JWT string must ALSO return 200 without hidden items
+        res_invalid = self.client.get(
+            "/api/public/cms/",
+            HTTP_AUTHORIZATION="Bearer completely.invalid.stale.jwt",
+        )
+        self.assertEqual(res_invalid.status_code, 200)
+        self.assertEqual(
+            res_invalid.json()["texts"]["home.hero.title1"], "Client Edited Hero"
+        )
+
+        # 3. Valid staff token STILL receives hidden drafts for /admin editing
+        token_res = self.client.post(
+            "/api/auth/token/",
+            {"username": "admin_staff", "password": "StrongPass!123"},
+            format="json",
+        )
+        valid_access = token_res.json()["access"]
+        res_staff = self.client.get(
+            "/api/public/cms/",
+            HTTP_AUTHORIZATION=f"Bearer {valid_access}",
+        )
+        self.assertEqual(res_staff.status_code, 200)
+        self.assertEqual(
+            [c["id"] for c in res_staff.json()["lists"].get("courses", [])],
+            ["pub-2", "hid-2"],
+        )
+
+    def test_admin_endpoints_still_require_valid_authentication(self):
+        stale = "Bearer expired.or.invalid.token"
+
+        # Protected admin endpoints must strictly reject missing or stale tokens
+        for method, url in [
+            ("get", "/api/auth/me/"),
+            ("get", "/api/cms/leads/"),
+            ("post", "/api/cms/site-texts/bulk/"),
+            ("post", "/api/cms/slots/"),
+            ("post", "/api/cms/items/"),
+            ("post", "/api/cms/reset-all/"),
+        ]:
+            no_auth = getattr(self.client, method)(url, {}, format="json")
+            self.assertEqual(no_auth.status_code, 401, f"{method.upper()} {url} without auth")
+
+            stale_auth = getattr(self.client, method)(
+                url, {}, format="json", HTTP_AUTHORIZATION=stale
+            )
+            self.assertEqual(stale_auth.status_code, 401, f"{method.upper()} {url} with stale auth")
+
+        # Non-staff authenticated user remains forbidden (403) on staff write endpoints
+        self.client.force_authenticate(user=self.visitor)
+        self.assertEqual(
+            self.client.post(
+                "/api/cms/site-texts/bulk/",
+                {"values": {"home.hero.title1": "Hijack"}},
+                format="json",
+            ).status_code,
+            403,
+        )
+        self.assertEqual(self.client.get("/api/cms/leads/").status_code, 403)
+        self.assertEqual(self.client.post("/api/cms/reset-all/").status_code, 403)

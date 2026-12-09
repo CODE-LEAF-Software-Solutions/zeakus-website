@@ -9,10 +9,12 @@ from django.db import transaction
 from django.http import JsonResponse
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .models import ContentItem, LeadSubmission, MediaSlot, SiteText
 from .permissions import PublicReadAdminWrite
@@ -73,9 +75,20 @@ def build_public_cms_payload(request, include_hidden=False):
     }
 
 
+class OptionalJWTAuthentication(JWTAuthentication):
+    """Authenticate valid Bearer tokens on public endpoints without rejecting stale/expired ones."""
+
+    def authenticate(self, request):
+        try:
+            return super().authenticate(request)
+        except AuthenticationFailed:
+            return None
+
+
 class PublicCmsBundleView(APIView):
     """Single read endpoint returning all live texts, media slots, and lists."""
 
+    authentication_classes = [OptionalJWTAuthentication]
     permission_classes = [AllowAny]
 
     def get(self, request):
