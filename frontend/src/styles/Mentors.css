@@ -455,3 +455,43 @@
   }
 
 }
+/* =========================================
+   SCROLLING FACULTY ROW
+========================================= */
+
+.mentor-track {
+  --cx-gap: 18px;
+}
+
+.mentor-track > .mentor {
+  flex: 0 0 236px;
+  width: 236px;
+  max-width: none;
+  height: 382px;
+}
+
+@media (max-width: 1050px) {
+  .mentor-track > .mentor {
+    flex-basis: 260px;
+    width: 260px;
+    height: 375px;
+  }
+}
+
+@media (max-width: 600px) {
+  .mentor-track {
+    --cx-gap: 14px;
+  }
+
+  .mentor-track > .mentor {
+    flex-basis: min(78%, 280px);
+    width: min(78%, 280px);
+    height: 370px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mentor-track > .mentor {
+    height: 350px;
+  }
+}

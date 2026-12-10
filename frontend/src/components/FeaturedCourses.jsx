@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Img, Reveal } from "./shared";
+import Carousel from "./Carousel";
 import { useLeadModal } from "./LeadModal";
 import { useCms } from "../lib/cms";
 import T from "./T";
@@ -36,7 +37,8 @@ const trustItems = [
 export default function FeaturedCourses() {
   const { openDemo } = useLeadModal();
   const { getList, resolveMedia } = useCms();
-  const courses = getList("courses").slice(0, 4);
+  // Every published course (same list as the Courses page) in a scrolling row.
+  const courses = getList("courses");
 
   return (
     <section className="courses" id="courses">
@@ -54,7 +56,7 @@ export default function FeaturedCourses() {
           </p>
         </Reveal>
 
-        <div className="course-grid">
+        <Carousel label="courses" trackClassName="home-course-track">
           {courses.map((course, index) => {
             const ic = iconsList[index % iconsList.length];
             const infoRows = [
@@ -72,7 +74,7 @@ export default function FeaturedCourses() {
             );
 
             return (
-              <Reveal key={course.slug || course.title} delay={index * 0.1} className="course">
+              <div key={course.slug || course.title} className="course">
                 <div className="c-img">
                   <Img src={imageSrc} alt={course.title} />
 
@@ -116,10 +118,10 @@ export default function FeaturedCourses() {
                     onClick={() => openDemo(course.title)}
                   ><T k="home.featured.book_a_demo" d="Book a Demo" /></button>
                 </div>
-              </Reveal>
+              </div>
             );
           })}
-        </div>
+        </Carousel>
 
         <Reveal className="trust">
           {trustItems.map((item, trustIndex) => (

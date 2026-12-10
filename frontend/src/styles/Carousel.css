@@ -1,0 +1,152 @@
+/* Scrolling carousel with manual navigation (used by Featured Courses + Mentors) */
+
+.cx {
+  position: relative;
+  width: 100%;
+}
+
+.cx-track {
+  display: flex;
+  gap: var(--cx-gap, 18px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 6px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+
+  /* room for hover lift + shadows so cards are not clipped */
+  padding: 12px 6px 26px;
+  margin: -12px -6px -10px;
+}
+
+.cx-track::-webkit-scrollbar {
+  display: none;
+}
+
+.cx-track:focus-visible {
+  outline: 2px solid #762be5;
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.cx-track > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* centre the cards when they all fit, left-align once they overflow */
+.cx-track > :first-child {
+  margin-left: auto;
+}
+
+.cx-track > :last-child {
+  margin-right: auto;
+}
+
+/* ---------- navigation ---------- */
+
+.cx-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.cx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #e3d6ee;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #2d0a4e;
+  box-shadow: 0 6px 16px rgba(45, 10, 78, 0.1);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.cx-btn:hover:not(:disabled) {
+  background: #2d0a4e;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.cx-btn:focus-visible,
+.cx-dot:focus-visible {
+  outline: 2px solid #762be5;
+  outline-offset: 3px;
+}
+
+.cx-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+
+.cx-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 60%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cx-dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cx-dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #d5c4e4;
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.25s ease,
+    background 0.25s ease;
+}
+
+.cx-dot.active::after {
+  width: 22px;
+  background: #762be5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-btn,
+  .cx-dot::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .cx-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .cx-controls {
+    gap: 12px;
+    margin-top: 14px;
+  }
+}

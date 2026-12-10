@@ -1,4 +1,5 @@
 import { Reveal, Img, go } from "./shared";
+import Carousel from "./Carousel";
 import { CalendarDays } from "lucide-react";
 import { useCms } from "../lib/cms";
 import T from "./T";
@@ -46,8 +47,8 @@ export default function Mentors() {
 
         {/* MENTOR CARDS */}
 
-        <div className="m-grid">
-          {mentors.map((mentor, index) => {
+        <Carousel label="faculty members" trackClassName="mentor-track">
+          {mentors.map((mentor) => {
             const rawImg = mentor.img?.startsWith("idb:") || mentor.img?.startsWith("/") || mentor.img?.startsWith("http")
               ? mentor.img
               : `/images/${mentor.img}`;
@@ -60,11 +61,7 @@ export default function Mentors() {
                   .filter(Boolean);
 
             return (
-              <Reveal
-                key={mentor.id || mentor.name}
-                delay={index * 0.1}
-                className="mentor"
-              >
+              <div key={mentor.id || mentor.name} className="mentor">
                 <Img src={imgSrc} alt={mentor.name} className="m-img" />
 
                 <div className="mentor-overlay"></div>
@@ -88,10 +85,10 @@ export default function Mentors() {
                     </div>
                   )}
                 </div>
-              </Reveal>
+              </div>
             );
           })}
-        </div>
+        </Carousel>
       </div>
     </section>
   );

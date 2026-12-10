@@ -518,3 +518,42 @@
     min-height: 34px;
   }
 }
+/* ======================================
+   SCROLLING COURSE ROW (all courses)
+====================================== */
+
+.home-course-track {
+  --cx-gap: 18px;
+}
+
+.home-course-track > .course {
+  flex: 0 0 calc((100% - 54px) / 4);
+  min-width: 0;
+}
+
+@media (max-width: 1050px) {
+  .home-course-track {
+    --cx-gap: 20px;
+  }
+
+  .home-course-track > .course {
+    flex-basis: calc((100% - 20px) / 2);
+  }
+}
+
+@media (max-width: 600px) {
+  .home-course-track {
+    --cx-gap: 12px;
+  }
+
+  /* a little of the next card peeks in, so it is clear the row scrolls */
+  .home-course-track > .course {
+    flex-basis: calc((100% - 12px) / 2.15);
+  }
+}
+
+@media (max-width: 360px) {
+  .home-course-track > .course {
+    flex-basis: 82%;
+  }
+}
