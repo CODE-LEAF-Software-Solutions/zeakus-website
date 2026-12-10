@@ -1,4 +1,5 @@
-/* Scrolling carousel with manual navigation (used by Featured Courses + Mentors) */
+/* Endless scrolling row (used by Featured Courses + Mentors).
+   Same feel as the "Voices of Achievers" row. */
 
 .cx {
   position: relative;
@@ -11,10 +12,9 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 6px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
+  -ms-overflow-style: none;
 
   /* room for hover lift + shadows so cards are not clipped */
   padding: 12px 6px 26px;
@@ -33,10 +33,9 @@
 
 .cx-track > * {
   flex: 0 0 auto;
-  scroll-snap-align: start;
 }
 
-/* centre the cards when they all fit, left-align once they overflow */
+/* centre the cards when they all fit; they start at the left once they scroll */
 .cx-track > :first-child {
   margin-left: auto;
 }
@@ -45,137 +44,53 @@
   margin-right: auto;
 }
 
-/* ---------- navigation ---------- */
+/* ---------- round arrow buttons (same look as Voices of Achievers) ---------- */
 
 .cx-controls {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 22px;
 }
 
 .cx-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  border: 1px solid #e3d6ee;
+  border: 1px solid #e6dce9;
   border-radius: 50%;
   background: #ffffff;
-  color: #2d0a4e;
-  box-shadow: 0 6px 16px rgba(45, 10, 78, 0.1);
+  color: #21092e;
+  box-shadow: 0 2px 5px rgba(35, 10, 45, 0.05);
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    transform 0.2s ease,
-    opacity 0.2s ease;
+  transition: all 0.3s ease;
 }
 
-.cx-btn:hover:not(:disabled) {
-  background: #2d0a4e;
+.cx-btn:hover {
+  transform: translateY(-3px);
+  border-color: #772ce9;
+}
+
+.cx-btn.dark {
   color: #ffffff;
-  transform: translateY(-1px);
+  background: #460b5b;
+  border-color: #460b5b;
 }
 
-.cx-btn:focus-visible,
-.cx-dot:focus-visible {
+.cx-btn.dark:hover {
+  background: #7220a0;
+}
+
+.cx-btn:focus-visible {
   outline: 2px solid #762be5;
   outline-offset: 3px;
-}
-
-.cx-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-  box-shadow: none;
-}
-
-.cx-dots {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 60%;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.cx-dot {
-  position: relative;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.cx-dot::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #d5c4e4;
-  transform: translate(-50%, -50%);
-  transition:
-    width 0.25s ease,
-    background 0.25s ease;
-}
-
-.cx-dot.active::after {
-  width: 22px;
-  background: #762be5;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cx-btn,
-  .cx-dot::after {
+  .cx-btn {
     transition: none;
   }
-}
-
-@media (max-width: 600px) {
-  .cx-btn {
-    width: 40px;
-    height: 40px;
-  }
-
-  .cx-controls {
-    gap: 12px;
-    margin-top: 14px;
-  }
-}
-
-/* pause / play for auto-scroll */
-.cx-play {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  margin-left: 4px;
-  padding: 0;
-  border: 1px solid #e3d6ee;
-  border-radius: 50%;
-  background: transparent;
-  color: #762be5;
-  cursor: pointer;
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.cx-play:hover {
-  background: #762be5;
-  color: #ffffff;
-}
-
-.cx-play:focus-visible {
-  outline: 2px solid #762be5;
-  outline-offset: 3px;
 }

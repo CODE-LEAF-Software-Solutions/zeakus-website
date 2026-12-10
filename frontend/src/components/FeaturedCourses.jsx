@@ -56,7 +56,7 @@ export default function FeaturedCourses() {
           </p>
         </Reveal>
 
-        <Carousel label="courses" trackClassName="home-course-track" autoplay={4000}>
+        <Carousel label="courses" trackClassName="home-course-track">
           {courses.map((course, index) => {
             const ic = iconsList[index % iconsList.length];
             const infoRows = [

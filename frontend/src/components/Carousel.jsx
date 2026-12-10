@@ -1,195 +1,234 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import "../styles/Carousel.css";
 
-const HOLD_AFTER_INTERACTION_MS = 8000;
+/* Same pace as the "Voices of Achievers" row: pixels per 60fps frame. */
+const DEFAULT_SPEED = 0.55;
 
-/* Horizontally scrolling row with manual navigation:
-   previous / next arrows, clickable dots, swipe / trackpad scrolling and
-   keyboard arrow keys. Every direct child becomes one slide.
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  !!window.matchMedia &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-   `autoplay` (milliseconds) turns on auto-scroll: it moves one card at a time,
-   loops back to the start, pauses while the mouse is over the row, while a
-   control has keyboard focus, after any manual interaction, when the tab is
-   hidden or the row is off-screen, and never runs for visitors who prefer
-   reduced motion. A pause / play button lets visitors stop it. */
+/* Slow, continuous, endless scrolling row (like "Voices of Achievers").
+   - Scrolls by itself and loops forever when the cards do not all fit.
+   - Pauses while the mouse is over it, while a control has keyboard focus,
+     and briefly after touch / wheel / arrow use.
+   - Two round arrow buttons scroll one card at a time.
+   - If every card already fits on screen, nothing moves and no arrows show.
+   Every direct child becomes one card. */
 export default function Carousel({
   children,
   label = "items",
   trackClassName = "",
   className = "",
-  autoplay = 0,
+  autoScroll = true,
+  speed = DEFAULT_SPEED,
 }) {
+  const items = Children.toArray(children);
+  const count = items.length;
+
   const rootRef = useRef(null);
   const trackRef = useRef(null);
-  const frame = useRef(0);
-  const navRef = useRef(null);
-  const hovering = useRef(false);
-  const keyboardFocus = useRef(false);
-  const inView = useRef(true);
-  const holdUntil = useRef(0);
-  const [playing, setPlaying] = useState(true);
-  const [nav, setNav] = useState({ canPrev: false, canNext: false, pages: 1, page: 0 });
+  const countRef = useRef(count);
+  const loopRef = useRef(false);
+  const floatRef = useRef(0);
+  const lastSetRef = useRef(0);
+  const hoverRef = useRef(false);
+  const focusRef = useRef(false);
+  const pauseUntilRef = useRef(0);
 
-  const update = useCallback(() => {
+  const [loop, setLoop] = useState(false);
+  const [inView, setInView] = useState(true);
+
+  countRef.current = count;
+  loopRef.current = loop;
+
+  // Do the cards overflow the row? Only then do we loop (and add the copies).
+  const measure = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    let next;
-    if (max <= 2) {
-      next = { canPrev: false, canNext: false, pages: 1, page: 0 };
-    } else {
-      const pages = Math.max(2, Math.ceil(el.scrollWidth / el.clientWidth - 0.05));
-      const page = Math.min(pages - 1, Math.round((el.scrollLeft / max) * (pages - 1)));
-      next = {
-        canPrev: el.scrollLeft > 4,
-        canNext: el.scrollLeft < max - 4,
-        pages,
-        page,
-      };
+    const kids = Array.from(el.children).slice(0, countRef.current);
+    if (kids.length < 2) {
+      setLoop(false);
+      return;
     }
-    setNav((cur) =>
-      cur.canPrev === next.canPrev &&
-      cur.canNext === next.canNext &&
-      cur.pages === next.pages &&
-      cur.page === next.page
-        ? cur
-        : next
-    );
+    const cs = window.getComputedStyle(el);
+    const inner =
+      el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    const first = kids[0];
+    const last = kids[kids.length - 1];
+    const span = last.offsetLeft + last.offsetWidth - first.offsetLeft;
+    setLoop(span > inner + 1);
   }, []);
 
-  // Re-measure after every render (slides can be added / removed in the admin).
-  useEffect(update);
-
-  useEffect(() => {
-    navRef.current = nav;
-  });
+  // Re-measure after each render (cards can be added / removed in the admin).
+  useEffect(measure);
 
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return undefined;
-    const onScroll = () => {
-      cancelAnimationFrame(frame.current);
-      frame.current = requestAnimationFrame(update);
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", measure);
     let observer;
     if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(onScroll);
+      observer = new ResizeObserver(measure);
       observer.observe(el);
     }
     return () => {
-      el.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", measure);
       if (observer) observer.disconnect();
-      cancelAnimationFrame(frame.current);
     };
-  }, [update]);
+  }, [measure]);
 
-  const prefersReducedMotion = () =>
-    typeof window !== "undefined" &&
-    !!window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const smooth = () => (prefersReducedMotion() ? "auto" : "smooth");
-
-  // Pause auto-scroll for a few seconds after the visitor takes over.
-  const hold = () => {
-    holdUntil.current = Date.now() + HOLD_AFTER_INTERACTION_MS;
-  };
-
-  const measure = () => {
-    const el = trackRef.current;
-    const first = el.firstElementChild;
-    const style = window.getComputedStyle(el);
-    const gap = parseFloat(style.columnGap || style.gap) || 0;
-    const card = first ? first.getBoundingClientRect().width + gap : el.clientWidth;
-    const perView = Math.max(1, Math.floor((el.clientWidth + gap) / card));
-    return { el, card, perView };
-  };
-
-  const scrollByPage = (dir) => {
-    if (!trackRef.current) return;
-    const { el, card, perView } = measure();
-    el.scrollBy({ left: dir * card * perView, behavior: smooth() });
-  };
-
-  // Auto-scroll: one card at a time, then loop back to the first card.
+  // Copies of the cards are for the loop only: keep them out of the tab order.
   useEffect(() => {
-    if (!autoplay || !playing || prefersReducedMotion()) return undefined;
-    const id = window.setInterval(() => {
-      const el = trackRef.current;
-      const n = navRef.current;
-      if (!el || !n || (!n.canPrev && !n.canNext)) return;
-      if (document.hidden || !inView.current) return;
-      if (hovering.current || keyboardFocus.current) return;
-      if (Date.now() < holdUntil.current) return;
-      if (!n.canNext) {
-        el.scrollTo({ left: 0, behavior: smooth() });
-      } else {
-        const { card } = measure();
-        el.scrollBy({ left: card, behavior: smooth() });
-      }
-    }, autoplay);
-    return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplay, playing]);
+    const el = trackRef.current;
+    if (!el) return;
+    el.querySelectorAll(
+      "[data-cx-clone] a, [data-cx-clone] button, [data-cx-clone] [tabindex]"
+    ).forEach((node) => node.setAttribute("tabindex", "-1"));
+  });
 
-  // Only auto-scroll while the row is actually on screen.
+  // Only auto-scroll while the row is on screen.
   useEffect(() => {
     const root = rootRef.current;
     if (!root || typeof IntersectionObserver === "undefined") return undefined;
     const io = new IntersectionObserver(
-      ([entry]) => {
-        inView.current = entry.isIntersecting;
-      },
-      { threshold: 0.25 }
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.15 }
     );
     io.observe(root);
     return () => io.disconnect();
   }, []);
 
-  const scrollToPage = (index) => {
-    hold();
+  const getLoopWidth = () => {
+    const el = trackRef.current;
+    if (!el || !loopRef.current || el.children.length <= countRef.current) return 0;
+    // exact (fractional) distance from the first card to its copy
+    return (
+      el.children[countRef.current].getBoundingClientRect().left -
+      el.children[0].getBoundingClientRect().left
+    );
+  };
+
+  // The slow endless scroll.
+  useEffect(() => {
+    if (!loop || !autoScroll || !inView || prefersReducedMotion()) return undefined;
+    const el = trackRef.current;
+    if (!el) return undefined;
+
+    floatRef.current = el.scrollLeft;
+    lastSetRef.current = el.scrollLeft;
+    let raf;
+    let last = performance.now();
+
+    const step = (now) => {
+      const dt = Math.min(now - last, 50);
+      last = now;
+      const actual = el.scrollLeft;
+
+      // Someone else moved the row (finger, wheel, arrows): continue from there.
+      if (Math.abs(actual - lastSetRef.current) > 2) floatRef.current = actual;
+
+      if (!hoverRef.current && !focusRef.current && now > pauseUntilRef.current) {
+        const loopWidth = getLoopWidth();
+        if (loopWidth > 0) {
+          floatRef.current += speed * (dt / 16.67);
+          if (floatRef.current >= loopWidth) floatRef.current -= loopWidth;
+          el.scrollLeft = floatRef.current;
+          lastSetRef.current = floatRef.current;
+        }
+      } else {
+        floatRef.current = actual;
+        lastSetRef.current = actual;
+      }
+      raf = requestAnimationFrame(step);
+    };
+
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [loop, autoScroll, inView, speed]);
+
+  // Arrow buttons: one card per click, wrapping around the loop.
+  const scrollTrack = (dir) => {
     const el = trackRef.current;
     if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    el.scrollTo({ left: (max * index) / Math.max(1, nav.pages - 1), behavior: smooth() });
+    const card = el.children[0];
+    const style = window.getComputedStyle(el);
+    const gap = parseFloat(style.columnGap || style.gap) || 14;
+    const stepSize = (card ? card.offsetWidth : 200) + gap;
+    const loopWidth = getLoopWidth();
+
+    pauseUntilRef.current = performance.now() + 1600;
+
+    if (dir < 0 && loopWidth > 0 && el.scrollLeft < stepSize) {
+      el.scrollLeft += loopWidth;
+      floatRef.current = el.scrollLeft;
+      lastSetRef.current = el.scrollLeft;
+    } else if (dir > 0 && loopWidth > 0 && el.scrollLeft >= loopWidth) {
+      el.scrollLeft -= loopWidth;
+      floatRef.current = el.scrollLeft;
+      lastSetRef.current = el.scrollLeft;
+    }
+
+    el.scrollBy({
+      left: dir * stepSize,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
   };
 
   const onKeyDown = (e) => {
-    hold();
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      scrollByPage(1);
+      scrollTrack(1);
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      scrollByPage(-1);
+      scrollTrack(-1);
     }
   };
 
-  const scrollable = nav.canPrev || nav.canNext;
+  const clones = loop
+    ? items.map((child, i) =>
+        isValidElement(child)
+          ? cloneElement(child, {
+              key: `cx-clone-${i}`,
+              "aria-hidden": true,
+              "data-cx-clone": "",
+            })
+          : child
+      )
+    : null;
 
   return (
     <div
       ref={rootRef}
       className={`cx ${className}`}
       onMouseEnter={() => {
-        hovering.current = true;
+        hoverRef.current = true;
       }}
       onMouseLeave={() => {
-        hovering.current = false;
+        hoverRef.current = false;
       }}
       onFocus={(e) => {
-        keyboardFocus.current = !!e.target.matches?.(":focus-visible");
+        focusRef.current = !!e.target.matches?.(":focus-visible");
       }}
       onBlur={() => {
-        keyboardFocus.current = false;
+        focusRef.current = false;
       }}
-      onPointerDown={hold}
-      onTouchStart={hold}
-      onWheel={hold}
+      onWheel={() => {
+        pauseUntilRef.current = performance.now() + 1800;
+      }}
+      onTouchStart={() => {
+        pauseUntilRef.current = performance.now() + 2200;
+      }}
     >
       <div
         ref={trackRef}
@@ -200,66 +239,28 @@ export default function Carousel({
         tabIndex={0}
         onKeyDown={onKeyDown}
       >
-        {children}
+        {items}
+        {clones}
       </div>
 
-      {scrollable && (
+      {loop && (
         <div className="cx-controls">
           <button
             type="button"
             className="cx-btn"
-            aria-label={`Previous ${label}`}
-            onClick={() => {
-              hold();
-              scrollByPage(-1);
-            }}
-            disabled={!nav.canPrev}
+            aria-label={`Scroll ${label} left`}
+            onClick={() => scrollTrack(-1)}
           >
-            <ChevronLeft size={20} />
+            <ArrowLeft size={17} />
           </button>
-
-          <div className="cx-dots">
-            {Array.from({ length: nav.pages }).map((_, i) => (
-              <button
-                type="button"
-                key={i}
-                className={`cx-dot ${i === nav.page ? "active" : ""}`}
-                aria-label={`Go to ${label} page ${i + 1} of ${nav.pages}`}
-                aria-current={i === nav.page ? "true" : undefined}
-                onClick={() => scrollToPage(i)}
-              />
-            ))}
-          </div>
-
           <button
             type="button"
-            className="cx-btn"
-            aria-label={`Next ${label}`}
-            onClick={() => {
-              hold();
-              scrollByPage(1);
-            }}
-            disabled={!nav.canNext}
+            className="cx-btn dark"
+            aria-label={`Scroll ${label} right`}
+            onClick={() => scrollTrack(1)}
           >
-            <ChevronRight size={20} />
+            <ArrowRight size={17} />
           </button>
-
-          {autoplay > 0 && (
-            <button
-              type="button"
-              className="cx-play"
-              aria-label={playing ? `Pause auto-scroll of ${label}` : `Start auto-scroll of ${label}`}
-              aria-pressed={!playing}
-              title={playing ? "Pause auto-scroll" : "Start auto-scroll"}
-              onClick={() => {
-                // Pressing Play should start moving again straight away.
-                holdUntil.current = 0;
-                setPlaying((p) => !p);
-              }}
-            >
-              {playing ? <Pause size={15} /> : <Play size={15} />}
-            </button>
-          )}
         </div>
       )}
     </div>

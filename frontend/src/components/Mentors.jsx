@@ -47,7 +47,7 @@ export default function Mentors() {
 
         {/* MENTOR CARDS */}
 
-        <Carousel label="faculty members" trackClassName="mentor-track" autoplay={4500}>
+        <Carousel label="faculty members" trackClassName="mentor-track">
           {mentors.map((mentor) => {
             const rawImg = mentor.img?.startsWith("idb:") || mentor.img?.startsWith("/") || mentor.img?.startsWith("http")
               ? mentor.img
