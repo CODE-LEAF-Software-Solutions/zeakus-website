@@ -284,9 +284,9 @@ function Contact() {
             transition={{ duration: 0.7 }}
           >
             <div className="form-heading">
-              <span><T k="contact.x.fast_track_consultation" d="FAST-TRACK CONSULTATION" /></span>
-              <h3><T k="contact.x.admission_enquiry" d="Admission Enquiry" /></h3>
-              <p><T k="contact.x.send_your_details_and_an" d="Send your details and an advisor will connect within 2 hours." /></p>
+              <span>{getText("contact.form.eyebrow", getText("contact.x.fast_track_consultation", "FAST-TRACK CONSULTATION"))}</span>
+              <h3>{getText("contact.form.heading", getText("contact.x.admission_enquiry", "Admission Enquiry"))}</h3>
+              <p>{getText("contact.form.desc", getText("contact.x.send_your_details_and_an", "Send your details and an advisor will connect within 2 hours."))}</p>
             </div>
 
             {submitted ? (

@@ -17,6 +17,7 @@ const testimonials = [
     batchDefault: "Student | Batch '25",
     initials: "JD",
     color: "#e9a16b",
+    ratingKey: "home.hero_review1.rating",
     rating: "5.0",
     messageKey: "home.hero_review1.message",
     messageDefault:
@@ -29,6 +30,7 @@ const testimonials = [
     batchDefault: "Student | Batch '25",
     initials: "SW",
     color: "#a77bd0",
+    ratingKey: "home.hero_review2.rating",
     rating: "5.0",
     messageKey: "home.hero_review2.message",
     messageDefault:
@@ -41,6 +43,7 @@ const testimonials = [
     batchDefault: "Student | Batch '24",
     initials: "MA",
     color: "#579bb7",
+    ratingKey: "home.hero_review3.rating",
     rating: "4.9",
     messageKey: "home.hero_review3.message",
     messageDefault:
@@ -53,6 +56,7 @@ const testimonials = [
     batchDefault: "Student | Batch '25",
     initials: "EJ",
     color: "#d47c9b",
+    ratingKey: "home.hero_review4.rating",
     rating: "5.0",
     messageKey: "home.hero_review4.message",
     messageDefault:
@@ -65,6 +69,7 @@ const testimonials = [
     batchDefault: "Student | Batch '24",
     initials: "DM",
     color: "#658d70",
+    ratingKey: "home.hero_review5.rating",
     rating: "4.9",
     messageKey: "home.hero_review5.message",
     messageDefault:
@@ -169,12 +174,14 @@ export default function Hero() {
   const resolvedTestimonials = testimonials.map((item) => {
     const name = getText(item.nameKey, item.nameDefault);
     const batch = getText(item.batchKey, item.batchDefault);
+    const rating = getText(item.ratingKey, item.rating);
     const message = getText(item.messageKey, item.messageDefault);
     const initials = getInitials(name, item.initials);
     return {
       ...item,
       name,
       batch,
+      rating,
       message,
       initials,
     };
@@ -254,9 +261,9 @@ export default function Hero() {
             {/* STUDENT RATINGS */}
             <div className="hero-proof">
               <div className="hero-avatars">
-                <span>MK</span>
-                <span>AL</span>
-                <span>RS</span>
+                <span><T k="home.hero.avatar1" d="MK" /></span>
+                <span><T k="home.hero.avatar2" d="AL" /></span>
+                <span><T k="home.hero.avatar3" d="RS" /></span>
                 <span className="avatar-more"><T k="home.hero.avatar_more" d="+45k" /></span>
               </div>
 
@@ -480,7 +487,7 @@ export default function Hero() {
                     }
                   >
                     <ChevronLeft size={16} />
-                    <span>Previous</span>
+                    <span><T k="home.hero.review_prev" d="Previous" /></span>
                   </button>
                   <small>
                     {modalIndex + 1} / {resolvedTestimonials.length}
@@ -492,7 +499,7 @@ export default function Hero() {
                       setModalIndex((i) => (i + 1) % resolvedTestimonials.length)
                     }
                   >
-                    <span>Next</span>
+                    <span><T k="home.hero.review_next" d="Next" /></span>
                     <ChevronRight size={16} />
                   </button>
                 </div>
@@ -502,7 +509,7 @@ export default function Hero() {
                   className="hero-review-done"
                   onClick={() => setModalIndex(null)}
                 >
-                  Close
+                  <T k="home.hero.review_close" d="Close" />
                 </button>
               </div>
             </motion.div>
