@@ -1,18 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import "../styles/Carousel.css";
+
+const HOLD_AFTER_INTERACTION_MS = 8000;
 
 /* Horizontally scrolling row with manual navigation:
    previous / next arrows, clickable dots, swipe / trackpad scrolling and
-   keyboard arrow keys. Every direct child becomes one slide. */
+   keyboard arrow keys. Every direct child becomes one slide.
+
+   `autoplay` (milliseconds) turns on auto-scroll: it moves one card at a time,
+   loops back to the start, pauses while the mouse is over the row, while a
+   control has keyboard focus, after any manual interaction, when the tab is
+   hidden or the row is off-screen, and never runs for visitors who prefer
+   reduced motion. A pause / play button lets visitors stop it. */
 export default function Carousel({
   children,
   label = "items",
   trackClassName = "",
   className = "",
+  autoplay = 0,
 }) {
+  const rootRef = useRef(null);
   const trackRef = useRef(null);
   const frame = useRef(0);
+  const navRef = useRef(null);
+  const hovering = useRef(false);
+  const keyboardFocus = useRef(false);
+  const inView = useRef(true);
+  const holdUntil = useRef(0);
+  const [playing, setPlaying] = useState(true);
   const [nav, setNav] = useState({ canPrev: false, canNext: false, pages: 1, page: 0 });
 
   const update = useCallback(() => {
@@ -46,6 +62,10 @@ export default function Carousel({
   useEffect(update);
 
   useEffect(() => {
+    navRef.current = nav;
+  });
+
+  useEffect(() => {
     const el = trackRef.current;
     if (!el) return undefined;
     const onScroll = () => {
@@ -67,25 +87,71 @@ export default function Carousel({
     };
   }, [update]);
 
-  const smooth = () =>
+  const prefersReducedMotion = () =>
     typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "auto"
-      : "smooth";
+    !!window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const scrollByPage = (dir) => {
+  const smooth = () => (prefersReducedMotion() ? "auto" : "smooth");
+
+  // Pause auto-scroll for a few seconds after the visitor takes over.
+  const hold = () => {
+    holdUntil.current = Date.now() + HOLD_AFTER_INTERACTION_MS;
+  };
+
+  const measure = () => {
     const el = trackRef.current;
-    if (!el) return;
     const first = el.firstElementChild;
     const style = window.getComputedStyle(el);
     const gap = parseFloat(style.columnGap || style.gap) || 0;
     const card = first ? first.getBoundingClientRect().width + gap : el.clientWidth;
     const perView = Math.max(1, Math.floor((el.clientWidth + gap) / card));
+    return { el, card, perView };
+  };
+
+  const scrollByPage = (dir) => {
+    if (!trackRef.current) return;
+    const { el, card, perView } = measure();
     el.scrollBy({ left: dir * card * perView, behavior: smooth() });
   };
 
+  // Auto-scroll: one card at a time, then loop back to the first card.
+  useEffect(() => {
+    if (!autoplay || !playing || prefersReducedMotion()) return undefined;
+    const id = window.setInterval(() => {
+      const el = trackRef.current;
+      const n = navRef.current;
+      if (!el || !n || (!n.canPrev && !n.canNext)) return;
+      if (document.hidden || !inView.current) return;
+      if (hovering.current || keyboardFocus.current) return;
+      if (Date.now() < holdUntil.current) return;
+      if (!n.canNext) {
+        el.scrollTo({ left: 0, behavior: smooth() });
+      } else {
+        const { card } = measure();
+        el.scrollBy({ left: card, behavior: smooth() });
+      }
+    }, autoplay);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoplay, playing]);
+
+  // Only auto-scroll while the row is actually on screen.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView.current = entry.isIntersecting;
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(root);
+    return () => io.disconnect();
+  }, []);
+
   const scrollToPage = (index) => {
+    hold();
     const el = trackRef.current;
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
@@ -93,6 +159,7 @@ export default function Carousel({
   };
 
   const onKeyDown = (e) => {
+    hold();
     if (e.key === "ArrowRight") {
       e.preventDefault();
       scrollByPage(1);
@@ -105,7 +172,25 @@ export default function Carousel({
   const scrollable = nav.canPrev || nav.canNext;
 
   return (
-    <div className={`cx ${className}`}>
+    <div
+      ref={rootRef}
+      className={`cx ${className}`}
+      onMouseEnter={() => {
+        hovering.current = true;
+      }}
+      onMouseLeave={() => {
+        hovering.current = false;
+      }}
+      onFocus={(e) => {
+        keyboardFocus.current = !!e.target.matches?.(":focus-visible");
+      }}
+      onBlur={() => {
+        keyboardFocus.current = false;
+      }}
+      onPointerDown={hold}
+      onTouchStart={hold}
+      onWheel={hold}
+    >
       <div
         ref={trackRef}
         className={`cx-track ${trackClassName}`}
@@ -124,7 +209,10 @@ export default function Carousel({
             type="button"
             className="cx-btn"
             aria-label={`Previous ${label}`}
-            onClick={() => scrollByPage(-1)}
+            onClick={() => {
+              hold();
+              scrollByPage(-1);
+            }}
             disabled={!nav.canPrev}
           >
             <ChevronLeft size={20} />
@@ -147,11 +235,31 @@ export default function Carousel({
             type="button"
             className="cx-btn"
             aria-label={`Next ${label}`}
-            onClick={() => scrollByPage(1)}
+            onClick={() => {
+              hold();
+              scrollByPage(1);
+            }}
             disabled={!nav.canNext}
           >
             <ChevronRight size={20} />
           </button>
+
+          {autoplay > 0 && (
+            <button
+              type="button"
+              className="cx-play"
+              aria-label={playing ? `Pause auto-scroll of ${label}` : `Start auto-scroll of ${label}`}
+              aria-pressed={!playing}
+              title={playing ? "Pause auto-scroll" : "Start auto-scroll"}
+              onClick={() => {
+                // Pressing Play should start moving again straight away.
+                holdUntil.current = 0;
+                setPlaying((p) => !p);
+              }}
+            >
+              {playing ? <Pause size={15} /> : <Play size={15} />}
+            </button>
+          )}
         </div>
       )}
     </div>
