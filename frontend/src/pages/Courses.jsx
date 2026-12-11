@@ -144,7 +144,7 @@ function Reveal({ children, className = "", delay = 0 }) {
       variants={fadeUp}
       initial={reduceMotion ? false : "hidden"}
       whileInView={reduceMotion ? undefined : "visible"}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ delay }}
     >
       {children}
@@ -168,6 +168,7 @@ function CourseCard({ course, index }) {
       <motion.article
         className="course-card"
         whileHover={{ y: -8 }}
+        whileTap={{ scale: 0.985 }}
         transition={{ duration: 0.3 }}
       >
         <div className="course-image">

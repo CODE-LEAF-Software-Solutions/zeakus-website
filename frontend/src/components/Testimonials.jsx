@@ -22,7 +22,7 @@ export default function Testimonials() {
   const pauseUntilRef = useRef(0);
 
   const reduce = useReducedMotion();
-  const inView = useInView(sectionRef, { amount: 0.15 });
+  const inView = useInView(sectionRef, { amount: "some" });
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -151,8 +151,8 @@ export default function Testimonials() {
             onMouseLeave={() => {
               isPausedRef.current = false;
             }}
-            onFocusCapture={() => {
-              isPausedRef.current = true;
+            onFocusCapture={(e) => {
+              isPausedRef.current = !!e.target.matches?.(":focus-visible");
             }}
             onBlurCapture={() => {
               isPausedRef.current = false;

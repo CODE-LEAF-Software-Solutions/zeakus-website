@@ -223,7 +223,7 @@ function Contact() {
               className="campus-details-column"
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: "some" }}
               variants={stagger}
             >
               <motion.div className="contact-section-heading" variants={fadeUp}>
@@ -425,7 +425,7 @@ function Contact() {
             className="helpline-grid"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
             variants={stagger}
           >
             {helplines.map((item) => {
@@ -437,6 +437,7 @@ function Contact() {
                   key={item.id || item.title}
                   variants={fadeUp}
                   whileHover={{ y: -7 }}
+                  whileTap={{ scale: 0.985 }}
                 >
                   <div className="helpline-icon">
                     <Icon size={19} />

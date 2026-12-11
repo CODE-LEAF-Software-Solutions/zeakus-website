@@ -141,4 +141,42 @@ html { scroll-behavior: smooth; }
 .placement-stat-card:hover,.about-stat-item:hover{box-shadow:0 18px 42px rgba(42,10,85,.14)}
 .footer-modules span{transition:transform .3s var(--motion-ease),background .3s}
 .footer-modules span:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
-@media (prefers-reduced-motion:reduce){.header,.status-dot,.hero-label svg,.hero-copy h1 span{animation:none!important}.scroll-progress{display:none}}
+
+/* Touch & mobile active motion + ambient touch polish (mirrors desktop hover vibrancy) */
+.feature:active, .perk-item:active, .article:active{transform:translateY(-3px) scale(.99);border-color:rgba(124,58,237,.35)}
+.course:active, .mentor:active, .placement-stat-card:active, .about-stat-item:active{transform:translateY(-4px) scale(.99);box-shadow:0 14px 32px rgba(42,10,85,.14)}
+.gv-btn:active .gv-play, .kv:active .kv-play{transform:translate(-50%,-50%) scale(1.1)}
+.vvideo-btn:active .vvideo-play{transform:scale(1.08)}
+.footer-social a:active, .cta-contact a:active{transform:translateY(-2px) scale(.96)}
+
+@media (hover: none), (max-width: 900px) {
+  .btn-orange::after, .hero-primary-btn::after, .cta-submit::after {
+    animation: mobileSheen 5.2s var(--motion-ease) 1.5s infinite;
+  }
+  .gv-play, .kv-play {
+    animation: mobilePlayBreathe 3.2s ease-in-out infinite;
+  }
+  .vvideo-play {
+    animation: mobileCenterPlayBreathe 3.2s ease-in-out infinite;
+  }
+  .feature .f-icon {
+    animation: mobileIconNudge 4.5s ease-in-out infinite;
+  }
+}
+@keyframes mobileSheen {
+  0%, 72% { left: -45%; }
+  88%, 100% { left: 125%; }
+}
+@keyframes mobilePlayBreathe {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.06); }
+}
+@keyframes mobileCenterPlayBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes mobileIconNudge {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(-4deg) scale(1.04); }
+}
+@media (prefers-reduced-motion:reduce){.header,.status-dot,.hero-label svg,.hero-copy h1 span,.btn-orange::after,.hero-primary-btn::after,.cta-submit::after,.gv-play,.kv-play,.vvideo-play,.feature .f-icon{animation:none!important}.scroll-progress{display:none}}

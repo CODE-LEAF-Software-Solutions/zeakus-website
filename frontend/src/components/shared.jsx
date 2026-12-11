@@ -14,7 +14,7 @@ export function Reveal({ children, delay = 0, y = 24, className = "", as = "div"
       className={className}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y, x }}
       whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0, x: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: reduce ? 0.2 : 0.65, delay: reduce ? 0 : delay, ease }}
       onAnimationComplete={() => {
         if (nodeRef.current) {
@@ -50,7 +50,7 @@ export function Img({ src, alt, className = "", eager = false }) {
 /* Scroll-triggered animated number counter. */
 export function Counter({ to, suffix = "", decimals = 0 }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.2 });
+  const inView = useInView(ref, { once: true, amount: "some" });
   const reduce = useReducedMotion();
   const [v, setV] = useState(0);
   useEffect(() => {
@@ -76,7 +76,7 @@ export const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior
 export function CountUp({ value }) {
   const m = String(value).match(/^([^\d]*)([\d,]*\.?\d+)(.*)$/);
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const inView = useInView(ref, { once: true, amount: "some" });
   const reduce = useReducedMotion();
   const target = m ? parseFloat(m[2].replace(/,/g, "")) : 0;
   const decimals = m && m[2].includes(".") ? m[2].split(".")[1].length : 0;

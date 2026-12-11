@@ -103,7 +103,7 @@ export default function Carousel({
     if (!root || typeof IntersectionObserver === "undefined") return undefined;
     const io = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.15 }
+      { threshold: 0.05 }
     );
     io.observe(root);
     return () => io.disconnect();

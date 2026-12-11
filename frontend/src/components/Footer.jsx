@@ -50,7 +50,7 @@ export default function Footer() {
         variants={stag}
         initial="hidden"
         whileInView="show"
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: "some" }}
       >
         {/* BRAND SECTION */}
         <motion.div className="footer-brand" variants={item}>

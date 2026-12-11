@@ -145,7 +145,7 @@ export default function Placements() {
             className="placement-stats-grid"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
             variants={stagger}
           >
             {stats.map((stat, statIndex) => {
@@ -157,6 +157,7 @@ export default function Placements() {
                   key={stat.icon?.displayName || stat.value}
                   variants={fadeUp}
                   whileHover={{ y: -6 }}
+                  whileTap={{ scale: 0.985 }}
                 >
                   <div className="placement-stat-top">
                     <span>{stat.label}</span>
@@ -196,7 +197,7 @@ export default function Placements() {
             className="placement-partners-grid"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
             variants={stagger}
           >
             {partners.map((partner) => (
@@ -205,6 +206,7 @@ export default function Placements() {
                 key={partner.name}
                 variants={fadeUp}
                 whileHover={{ y: -5, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
               >
                 <div
                   className="placement-partner-logo"
@@ -248,7 +250,7 @@ export default function Placements() {
             className="placement-alumni-grid"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: "some" }}
             variants={stagger}
           >
             {achievers.map((person) => (
@@ -257,6 +259,7 @@ export default function Placements() {
                 key={person.id || person.name}
                 variants={fadeUp}
                 whileHover={{ y: -6 }}
+                whileTap={{ scale: 0.985 }}
               >
                 <div className="alumni-image">
                   <img
@@ -314,7 +317,7 @@ export default function Placements() {
             className="placement-steps-grid"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
             variants={stagger}
           >
             {steps.map((step) => (
@@ -323,6 +326,7 @@ export default function Placements() {
                 className={`placement-step-card step-${step.color || "purple"}`}
                 variants={fadeUp}
                 whileHover={{ y: -5 }}
+                whileTap={{ scale: 0.985 }}
               >
                 <span className="step-number">
                   {step.number}
