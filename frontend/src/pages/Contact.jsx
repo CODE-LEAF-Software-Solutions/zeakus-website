@@ -294,7 +294,7 @@ function Contact() {
                 <h3><T k="contact.x.enquiry_submitted" d="Enquiry Submitted!" /></h3>
                 <p><T k="contact.x.thank_you_for_contacting_zeakus" d="Thank you for contacting Zeakus Institution. Our admissions team will get in touch with you." /></p>
                 <div className="form-success-actions">
-                  <button type="button" onClick={() => setSubmitted(false)}>Submit Another Message</button>
+                  <button type="button" onClick={() => setSubmitted(false)}><T k="contact.x.submit_another_message" d="Submit Another Message" /></button>
                 </div>
               </div>
             ) : (
@@ -325,11 +325,11 @@ function Contact() {
                 </div>
 
                 <div className="form-field">
-                  <label>Message (Optional)</label>
+                  <label><T k="contact.x.message_optional" d="Message (Optional)" /></label>
                   <textarea
                     name="message"
                     rows={4}
-                    placeholder="How can we help you?"
+                    placeholder="Tell us which course you are interested in or how we can help"
                     value={formData.message}
                     onChange={handleChange}
                   />

@@ -269,10 +269,10 @@ export default function Hero() {
 
               <button
                 type="button"
-                className="hero-secondary-btn"
+                className="hero-secondary-btn zbtn zbtn-blue"
                 onClick={() => openEnquiry()}
               >
-                Enquire Now
+                <T k="home.x.enquire_now" d="Enquire Now" />
                 <ArrowRight size={15} />
               </button>
             </div>

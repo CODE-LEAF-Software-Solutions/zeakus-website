@@ -189,8 +189,8 @@ export default function Gallery() {
 </Vis>
 
       <section id="campus" className="gb-container" style={{ padding: "44px 0", display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-        <button type="button" className="gb-btn-primary" onClick={() => openDemo()}>Book a Demo</button>
-        <button type="button" className="gb-btn-outline" onClick={() => openEnquiry()}>Enquire Now</button>
+        <button type="button" className="gb-btn-primary zbtn zbtn-primary" onClick={() => openDemo()}><T k="gallery.x.book_a_demo" d="Book a Demo" /></button>
+        <button type="button" className="gb-btn-outline zbtn zbtn-blue" onClick={() => openEnquiry()}><T k="gallery.x.enquire_now" d="Enquire Now" /></button>
       </section>
 
       {lightboxIndex !== null &&

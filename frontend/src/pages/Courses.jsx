@@ -238,7 +238,7 @@ function CourseCard({ course, index }) {
               type="button"
               className="course-act"
               onClick={() => openEnquiry(course.title)}
-            >Enquire Now</button>
+            ><T k="courses.x.enquire_now" d="Enquire Now" /></button>
           </div>
         </div>
       </motion.article>
@@ -483,12 +483,9 @@ export default function Courses() {
         </p>
 
         <div className="course-cta-actions">
-          <a href="/#mentors" className="course-cta-secondary">See Who Teaches</a>
-          <a href="/gallery#campus" className="course-cta-secondary">Explore Campus</a>
-          <button type="button" className="course-cta-primary" onClick={() => openCustomEnquiry({ heading: "Consult Us", emailKind: "admission" })}>
-            <CalendarCheck size={14} />Consult Us</button>
-
-          <a
+          <a href="/#mentors" className="course-cta-secondary"><T k="courses.x.see_who_teaches" d="See Who Teaches" /></a>
+          <a href="/gallery#campus" className="course-cta-secondary"><T k="courses.x.explore_campus" d="Explore Campus" /></a>
+<a
             href={`https://wa.me/${siteInfo.whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"

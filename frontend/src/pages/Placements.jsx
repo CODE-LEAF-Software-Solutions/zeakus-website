@@ -105,9 +105,8 @@ export default function Placements() {
 
           <div className="placement-hero-actions">
             <button type="button" className="placement-primary-btn" onClick={() => openCustomEnquiry({ heading: "Talk to a Career Advisor", emailKind: "career" })}>
-              <CalendarDays size={14} />Talk to Career Advisor
+              <CalendarDays size={14} /><T k="placements.x.talk_to_career_advisor" d="Talk to Career Advisor" />
             </button>
-            <button type="button" className="placement-student-btn" onClick={() => openCustomEnquiry({ heading: "Consult Us", emailKind: "admission" })}>Consult Us</button>
           </div>
         </div>
 
@@ -367,9 +366,8 @@ export default function Placements() {
               </p>
 
               <div className="placement-cta-actions">
-                <button type="button" className="placement-hire-btn" onClick={() => openCustomEnquiry({ heading: "Hire From ZEAKUS", emailKind: "hiring" })}>Hire From ZEAKUS Institution</button>
-                <button type="button" className="placement-student-btn" onClick={() => openApplication()}>Apply as Student</button>
-                <a href="mailto:christeena@zeakusinstitution.com?subject=Start%20Hiring%20With%20ZEAKUS" className="placement-student-btn">Start Hiring With Us</a>
+                <button type="button" className="placement-hire-btn" onClick={() => openCustomEnquiry({ heading: "Hire From ZEAKUS Institution", emailKind: "hiring" })}><T k="placements.x.hire_from_zeakus_institution" d="Hire From ZEAKUS Institution" /></button>
+                <button type="button" className="placement-student-btn" onClick={() => openApplication()}><T k="placements.x.apply_as_student" d="Apply as Student" /></button>
               </div>
             </motion.div>
           </Vis>

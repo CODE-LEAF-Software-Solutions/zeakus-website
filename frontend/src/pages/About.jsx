@@ -136,7 +136,7 @@ export default function About() {
                 </a>
 
                 <button type="button" className="about-btn-outline" onClick={() => openEnquiry()}>
-                  <Users size={15} />Enquire Now
+                  <Users size={15} /><T k="about.x.enquire_now" d="Enquire Now" />
                 </button>
               </div>
 
@@ -510,10 +510,10 @@ export default function About() {
 
                 <div className="about-bottom-cta-actions">
                   <button type="button" className="about-bottom-primary" onClick={() => openDemo()}>
-                    <Phone size={14} />Book a Demo
+                    <Phone size={14} /><T k="about.x.book_a_demo" d="Book a Demo" />
                   </button>
                   <button type="button" className="about-bottom-secondary" onClick={() => openEnquiry()}>
-                    <ArrowRight size={14} />Enquire Now
+                    <ArrowRight size={14} /><T k="about.x.enquire_now" d="Enquire Now" />
                   </button>
                 </div>
 

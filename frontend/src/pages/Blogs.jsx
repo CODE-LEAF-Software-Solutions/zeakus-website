@@ -137,7 +137,7 @@ export default function Blogs() {
             <div className="gb-hero-buttons">
               <button
                 type="button"
-                className="gb-btn-primary"
+                className="gb-btn-primary zbtn zbtn-blue"
                 onClick={() => openEnquiry()}
               ><T k="blogs.x.enquire_now" d="Enquire Now" /></button>
 

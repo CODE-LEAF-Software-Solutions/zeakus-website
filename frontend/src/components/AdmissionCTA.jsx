@@ -14,8 +14,8 @@ export default function AdmissionCTA() {
           <h2><T k="home.cta.title" d="Ready to Take the Next Step?" /></h2>
           <p className="cta-description"><T k="home.cta.desc" d="Connect with our admissions team for course guidance, fee structures, and upcoming batches." /></p>
           <div className="cta-form" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <button type="button" className="cta-submit" onClick={() => openDemo()}><CalendarDays size={16} /> Book a Demo</button>
-            <button type="button" className="cta-demo" onClick={() => openEnquiry()}><MessageCircle size={16} /> Enquire Now</button>
+            <button type="button" className="cta-submit zbtn zbtn-primary" onClick={() => openDemo()}><CalendarDays size={16} /> <T k="home.x.book_a_demo" d="Book a Demo" /></button>
+            <button type="button" className="cta-demo zbtn zbtn-blue" onClick={() => openEnquiry()}><MessageCircle size={16} /> <T k="home.x.enquire_now" d="Enquire Now" /></button>
           </div>
         </Reveal>
       </div>
