@@ -114,7 +114,7 @@ export default function FeaturedCourses() {
 
                   <button
                     type="button"
-                    className="course-demo-link zbtn zbtn-primary zbtn-sm"
+                    className="course-demo-link zbtn zbtn-blue zbtn-sm"
                     onClick={() => openEnquiry(course.title)}
                   ><T k="home.featured.book_now" d="Book Now" /></button>
                 </div>
