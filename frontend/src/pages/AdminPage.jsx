@@ -766,7 +766,7 @@ function SectionVisPill({ page, section = "__page", label, onChanged }) {
   );
 }
 
-function PageVisibilityBar({ page, title }) {
+function PageVisibilityBar({ page, title, includeSections = null }) {
   const { rawState, updateTexts } = useCms();
   const pageList = Array.isArray(page) ? page : [page];
   const pages = VIS_PAGES.filter((p) => pageList.includes(p.id));
@@ -865,27 +865,32 @@ function PageVisibilityBar({ page, title }) {
       </div>
 
       <div className="zca-visbar-grid">
-        {pages.map((p) => (
-          <React.Fragment key={p.id}>
-            {p.canHidePage && (
-              <SectionVisPill
-                page={p.id}
-                section="__page"
-                label={`${p.label} Page`}
-                onChanged={recordToggle}
-              />
-            )}
-            {p.sections.map((s) => (
-              <SectionVisPill
-                key={`${p.id}.${s.id}`}
-                page={p.id}
-                section={s.id}
-                label={s.label}
-                onChanged={recordToggle}
-              />
-            ))}
-          </React.Fragment>
-        ))}
+        {pages.map((p) => {
+          const secs = includeSections
+            ? p.sections.filter((s) => includeSections.includes(s.id))
+            : p.sections;
+          return (
+            <React.Fragment key={p.id}>
+              {p.canHidePage && (
+                <SectionVisPill
+                  page={p.id}
+                  section="__page"
+                  label={`${p.label} Page`}
+                  onChanged={recordToggle}
+                />
+              )}
+              {secs.map((s) => (
+                <SectionVisPill
+                  key={`${p.id}.${s.id}`}
+                  page={p.id}
+                  section={s.id}
+                  label={s.label}
+                  onChanged={recordToggle}
+                />
+              ))}
+            </React.Fragment>
+          );
+        })}
       </div>
     </div>
   );
@@ -1202,22 +1207,27 @@ const SECTION_VIS_MAP = {
   "About Hero": { page: "about", section: "hero", label: "Hero banner" },
   "Mission & Vision": { page: "about", section: "mission", label: "Mission & Vision" },
   "Pedagogical Method": { page: "about", section: "approach", label: "Curriculum / approach" },
-  "Bottom CTA Banner": { page: "about", section: "approach", label: "Curriculum / approach" },
+  "Bottom CTA Banner": { page: "about", section: "cta", label: "Corporate CTA banner" },
   "Courses Hero": { page: "courses", section: "hero", label: "Hero banner" },
   "Courses Page": { page: "courses", section: "list", label: "Course list" },
   "Employer Benefits": { page: "courses", section: "employer", label: "Employer cards" },
   "Counselling CTA": { page: "courses", section: "cta", label: "Profile evaluation CTA" },
+  "Course Detail Page": { page: "coursedetail", section: "modules", label: "Course Modules section" },
   "Placements Hero": { page: "placements", section: "hero", label: "Hero banner" },
   "Impact Stat Card 1": { page: "placements", section: "impact", label: "Career Impact stats" },
   "Impact Stat Card 2": { page: "placements", section: "impact", label: "Career Impact stats" },
   "Impact Stat Card 3": { page: "placements", section: "impact", label: "Career Impact stats" },
   "Impact Stat Card 4": { page: "placements", section: "impact", label: "Career Impact stats" },
   "4-Step Pathway": { page: "placements", section: "pathway", label: "4-Step Pathway" },
-  "Employer Network CTA": { page: "placements", section: "pathway", label: "4-Step Pathway" },
+  "Employer Network CTA": { page: "placements", section: "employer", label: "Employer Network CTA" },
   "Gallery Hero": { page: "gallery", section: "hero", label: "Hero banner" },
   "Blogs Hero": { page: "blogs", section: "hero", label: "Hero banner" },
-  "Contact Hero": { page: "contact", section: "hero", label: "Hero banner & form" },
-  "Enquiry Form Card": { page: "contact", section: "campus", label: "Campuses & form" },
+  "Blog Detail Page": { page: "blogdetail", section: "content", label: "Article Body" },
+  "Contact Hero": { page: "contact", section: "hero", label: "Hero banner" },
+  "Enquiry Form Card": { page: "contact", section: "form", label: "Enquiry form" },
+  "Enquiry Form & Validation": { page: "contact", section: "form", label: "Enquiry form" },
+  "Admissions Welcome Popup": { page: "site", section: "admissions_popup", label: "Admissions Welcome Popup" },
+  "Footer": { page: "site", section: "footer", label: "Website Footer" },
   "Policy — Privacy Policy": { page: "privacy", section: "__page", label: "Privacy Policy Page" },
   "Policy — Terms of Service": { page: "terms", section: "__page", label: "Terms Page" },
   "Policy — Refund & Cancellation Policy": { page: "refund-policy", section: "__page", label: "Refund Policy Page" },
@@ -2270,8 +2280,8 @@ const SECTIONS = [
                   thumbField=""
                   renderMeta={(s) => `${s.number} — ${s.label}`}
                   visPage="about"
-                  visSection="hero"
-                  visLabel="About Hero & Stats"
+                  visSection="stats"
+                  visLabel="Statistics cards section"
                   intro="The 4 institutional metrics below the About Hero."
                 />
               ),
@@ -2306,7 +2316,7 @@ const SECTIONS = [
     hint: "Programs, syllabus, detail text",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page="courses" title="Show / Hide Courses Page & Sections" />
+        <PageVisibilityBar page={["courses", "coursedetail"]} title="Show / Hide Courses & Course Detail Sections" />
         <Tabs
           tabs={[
             {
@@ -2499,7 +2509,7 @@ const SECTIONS = [
     hint: "Articles, cover photos & sharing",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page="blogs" title="Show / Hide Blogs Page & Sections" />
+        <PageVisibilityBar page={["blogs", "blogdetail"]} title="Show / Hide Blogs & Article Page Sections" />
         <Tabs
           tabs={[
             {
@@ -2610,8 +2620,14 @@ const SECTIONS = [
     label: "Popups & Modals",
     hint: "Admissions welcome, Demo, Enquire, Video",
     render: () => (
-      <Tabs
-        tabs={[
+      <div className="zca-panel">
+        <PageVisibilityBar
+          page="site"
+          includeSections={["admissions_popup"]}
+          title="Show / Hide Admissions Welcome Popup"
+        />
+        <Tabs
+          tabs={[
           {
             key: "admissions",
             label: "Admissions Welcome Popup",
@@ -2646,7 +2662,8 @@ const SECTIONS = [
             ),
           },
         ]}
-      />
+        />
+      </div>
     ),
   },
   {
@@ -2726,8 +2743,14 @@ const SECTIONS = [
     label: "Header, Footer & Contact",
     hint: "Logos, menus, contact info, backup",
     render: () => (
-      <Tabs
-        tabs={[
+      <div className="zca-panel">
+        <PageVisibilityBar
+          page="site"
+          includeSections={["whatsapp_float", "footer"]}
+          title="Show / Hide Floating WhatsApp & Footer"
+        />
+        <Tabs
+          tabs={[
           {
             key: "contact",
             label: "Contact & WhatsApp",
@@ -2784,7 +2807,8 @@ const SECTIONS = [
             render: () => <AccountPanel />,
           },
         ]}
-      />
+        />
+      </div>
     ),
   },
 ];

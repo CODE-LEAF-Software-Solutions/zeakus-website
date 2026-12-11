@@ -21,17 +21,33 @@ export const VIS_PAGES = [
     id: "about", label: "About", path: "/about", canHidePage: true,
     sections: [
       { id: "hero", label: "Hero banner" },
+      { id: "stats", label: "Statistics cards" },
       { id: "mission", label: "Mission & Vision" },
       { id: "approach", label: "Curriculum / approach" },
+      { id: "cta", label: "Corporate CTA banner" },
     ],
   },
   {
-    id: "courses", label: "Courses (and course detail pages)", path: "/courses", canHidePage: true,
+    id: "courses", label: "Courses", path: "/courses", canHidePage: true,
     sections: [
       { id: "hero", label: "Hero banner" },
       { id: "list", label: "Course list" },
       { id: "employer", label: "Zeakus standard / employer cards" },
       { id: "cta", label: "Free profile evaluation banner" },
+    ],
+  },
+  {
+    id: "coursedetail", label: "Course Detail Pages", canHidePage: false,
+    sections: [
+      { id: "hero", label: "Course Detail: Hero banner" },
+      { id: "overview", label: "Course Detail: Facts & About course" },
+      { id: "objectives", label: "Course Detail: Learning Objectives" },
+      { id: "modules", label: "Course Detail: Course Modules (Curriculum)" },
+      { id: "outcomes", label: "Course Detail: Outcomes card" },
+      { id: "benefits", label: "Course Detail: Course Benefits card" },
+      { id: "faqs", label: "Course Detail: Common Questions (FAQs)" },
+      { id: "explore", label: "Course Detail: Other Courses" },
+      { id: "cta", label: "Course Detail: Interested CTA banner" },
     ],
   },
   {
@@ -41,7 +57,8 @@ export const VIS_PAGES = [
       { id: "impact", label: "Career Impact at a Glance (stat cards)", defaultHidden: true },
       { id: "partners", label: "Our Trusted Hiring Partners" },
       { id: "alumni", label: "Placed Achievers" },
-      { id: "pathway", label: "4-Step Career Pathway & employer banner" },
+      { id: "pathway", label: "4-Step Career Pathway" },
+      { id: "employer", label: "Employer Network CTA banner" },
     ],
   },
   {
@@ -52,17 +69,26 @@ export const VIS_PAGES = [
     ],
   },
   {
-    id: "blogs", label: "Blogs (and blog article pages)", path: "/blogs", canHidePage: true,
+    id: "blogs", label: "Blogs", path: "/blogs", canHidePage: true,
     sections: [
       { id: "hero", label: "Hero banner" },
       { id: "list", label: "Blog list" },
     ],
   },
   {
+    id: "blogdetail", label: "Blog Article Pages", canHidePage: false,
+    sections: [
+      { id: "hero", label: "Article: Hero banner" },
+      { id: "content", label: "Article: Body & share bar" },
+      { id: "related", label: "Article: Related articles" },
+    ],
+  },
+  {
     id: "contact", label: "Contact Us", path: "/contact", canHidePage: true,
     sections: [
-      { id: "hero", label: "Hero banner & enquiry form" },
+      { id: "hero", label: "Hero banner" },
       { id: "campus", label: "Campuses & desks" },
+      { id: "form", label: "Enquiry form card" },
       { id: "helpline", label: "Specialized helplines" },
     ],
   },
@@ -85,6 +111,14 @@ export const VIS_PAGES = [
   { id: "privacy", label: "Privacy Policy", path: "/privacy", canHidePage: true, sections: [] },
   { id: "terms", label: "Terms of Service", path: "/terms", canHidePage: true, sections: [] },
   { id: "refund-policy", label: "Refund Policy", path: "/refund-policy", canHidePage: true, sections: [] },
+  {
+    id: "site", label: "Popups & Site-wide", canHidePage: false,
+    sections: [
+      { id: "admissions_popup", label: "Admissions welcome popup" },
+      { id: "whatsapp_float", label: "Floating WhatsApp button" },
+      { id: "footer", label: "Website footer" },
+    ],
+  },
 ];
 
 export const visKey = (page, section = "__page") => `vis.${page}.${section}`;
@@ -105,4 +139,6 @@ export function isHiddenIn(texts, page, section = "__page") {
   return !!VIS_DEFAULT_HIDDEN[key];
 }
 
-export const PATH_TO_PAGE = Object.fromEntries(VIS_PAGES.map((p) => [p.path, p.id]));
+export const PATH_TO_PAGE = Object.fromEntries(
+  VIS_PAGES.filter((p) => p.path).map((p) => [p.path, p.id])
+);

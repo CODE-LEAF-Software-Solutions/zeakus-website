@@ -337,40 +337,42 @@ export default function Placements() {
 
           {/* EMPLOYER CTA */}
 
-          <motion.div
-            className="placement-employer-cta"
-            initial={{ opacity: 0, y: 35 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-            <span>
-              <T k="placements.employer.eyebrow" d="EMPLOYER NETWORK" />
-            </span>
+          <Vis page="placements" id="employer">
+            <motion.div
+              className="placement-employer-cta"
+              initial={{ opacity: 0, y: 35 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+            >
+              <span>
+                <T k="placements.employer.eyebrow" d="EMPLOYER NETWORK" />
+              </span>
 
-            <h2>
-              <T k="placements.employer.heading" d="Looking for Job-Ready Talent?" />
-            </h2>
+              <h2>
+                <T k="placements.employer.heading" d="Looking for Job-Ready Talent?" />
+              </h2>
 
-            <p>
-              <T
-                k="placements.employer.desc"
-                d="Connect directly with pre-screened graduates in Accounting, Healthcare, HR, and Supply Chain."
-              />
-            </p>
+              <p>
+                <T
+                  k="placements.employer.desc"
+                  d="Connect directly with pre-screened graduates in Accounting, Healthcare, HR, and Supply Chain."
+                />
+              </p>
 
-            <div className="placement-cta-actions">
-              <a
-                href={`mailto:${siteInfo.email}?subject=Hiring%20from%20Zeakus%20Institution`}
-                className="placement-hire-btn"
-              ><T k="placements.x.hire_from_zeakus_institution" d="Hire from Zeakus Institution" /></a>
+              <div className="placement-cta-actions">
+                <a
+                  href={`mailto:${siteInfo.email}?subject=Hiring%20from%20Zeakus%20Institution`}
+                  className="placement-hire-btn"
+                ><T k="placements.x.hire_from_zeakus_institution" d="Hire from Zeakus Institution" /></a>
 
-              <a
-                href="/contact#admission-form"
-                className="placement-student-btn"
-              ><T k="placements.x.apply_as_student" d="Apply as Student" /></a>
-            </div>
-          </motion.div>
+                <a
+                  href="/contact#admission-form"
+                  className="placement-student-btn"
+                ><T k="placements.x.apply_as_student" d="Apply as Student" /></a>
+              </div>
+            </motion.div>
+          </Vis>
 
         </div>
       </section>

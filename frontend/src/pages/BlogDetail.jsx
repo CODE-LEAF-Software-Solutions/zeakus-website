@@ -9,6 +9,7 @@ import { useCms } from "../lib/cms";
 import { getRouteMeta, NOT_FOUND_META, SITE_ORIGIN, absoluteUrl } from "../data/seo";
 import NotFound from "./NotFound";
 import T from "../components/T";
+import Vis from "../components/Vis";
 
 const formatDate = (d) =>
   new Date(d).toLocaleDateString("en-IN", {
@@ -74,62 +75,68 @@ export default function BlogDetail() {
 
   return (
     <div className="xp-page">
-      <PageHero
-        crumbs={[{ label: <T k="blogdetail.crumb" d="Blog" />, to: "/blogs" }, { label: post.title }]}
-        eyebrow={post.cat.toUpperCase()}
-        title={post.title}
-      >
-        <span className="xp-meta-line"><T k="blogdetail.by" d="By" />{" "}{siteInfo.name} · {formatDate(post.date)} · <Clock size={13} />{" "}
-          {post.read}
-        </span>
-      </PageHero>
+      <Vis page="blogdetail" id="hero">
+        <PageHero
+          crumbs={[{ label: <T k="blogdetail.crumb" d="Blog" />, to: "/blogs" }, { label: post.title }]}
+          eyebrow={post.cat.toUpperCase()}
+          title={post.title}
+        >
+          <span className="xp-meta-line"><T k="blogdetail.by" d="By" />{" "}{siteInfo.name} · {formatDate(post.date)} · <Clock size={13} />{" "}
+            {post.read}
+          </span>
+        </PageHero>
+      </Vis>
 
-      <Section>
-        <article className="xp-article">
-          <div className="xp-article-img">
-            <Img src={postImg} alt={post.title} />
-          </div>
-          {paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-          <div className="xp-share">
-            <Share2 size={15} />{" "}<T k="blogdetail.share" d="Share" /><a
-              href={`https://wa.me/?text=${enc(`${post.title} ${url}`)}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Share on WhatsApp"
-            >
-              <WhatsAppIcon size={15} />
-            </a>
-            <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Share on Facebook"
-            >
-              <Facebook size={15} />
-            </a>
-            <a
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Share on LinkedIn"
-            >
-              <Linkedin size={15} />
-            </a>
-          </div>
-          <Link className="xp-link" to="/blogs">
-            <ArrowLeft size={14} />{" "}<T k="blogdetail.all_articles" d="All articles" /></Link>
-        </article>
-      </Section>
+      <Vis page="blogdetail" id="content">
+        <Section>
+          <article className="xp-article">
+            <div className="xp-article-img">
+              <Img src={postImg} alt={post.title} />
+            </div>
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+            <div className="xp-share">
+              <Share2 size={15} />{" "}<T k="blogdetail.share" d="Share" /><a
+                href={`https://wa.me/?text=${enc(`${post.title} ${url}`)}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Share on WhatsApp"
+              >
+                <WhatsAppIcon size={15} />
+              </a>
+              <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Share on Facebook"
+              >
+                <Facebook size={15} />
+              </a>
+              <a
+                href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Share on LinkedIn"
+              >
+                <Linkedin size={15} />
+              </a>
+            </div>
+            <Link className="xp-link" to="/blogs">
+              <ArrowLeft size={14} />{" "}<T k="blogdetail.all_articles" d="All articles" /></Link>
+          </article>
+        </Section>
+      </Vis>
 
-      <Section tint eyebrow={<T k="blogdetail.keep_reading" d="KEEP READING" />} title={<T k="blogdetail.related" d="Related" />} accent={<T k="blogdetail.articles" d="Articles" />}>
-        <div className="xp-grid3">
-          {related.map((b, i) => (
-            <BlogCard key={b.slug} post={b} index={i} />
-          ))}
-        </div>
-      </Section>
+      <Vis page="blogdetail" id="related">
+        <Section tint eyebrow={<T k="blogdetail.keep_reading" d="KEEP READING" />} title={<T k="blogdetail.related" d="Related" />} accent={<T k="blogdetail.articles" d="Articles" />}>
+          <div className="xp-grid3">
+            {related.map((b, i) => (
+              <BlogCard key={b.slug} post={b} index={i} />
+            ))}
+          </div>
+        </Section>
+      </Vis>
     </div>
   );
 }

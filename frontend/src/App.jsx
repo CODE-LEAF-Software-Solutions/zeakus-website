@@ -105,17 +105,21 @@ function SiteLayout() {
         </PageTransition>
       </main>
 
-      <Footer />
+      <Vis page="site" id="footer">
+        <Footer />
+      </Vis>
 
-      <a
-        className="wa-float"
-        href={`https://wa.me/${siteInfo.whatsapp}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-      >
-        <WhatsAppIcon size={54} />
-      </a>
+      <Vis page="site" id="whatsapp_float">
+        <a
+          className="wa-float"
+          href={`https://wa.me/${siteInfo.whatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+        >
+          <WhatsAppIcon size={54} />
+        </a>
+      </Vis>
     </LeadModalProvider>
   );
 }

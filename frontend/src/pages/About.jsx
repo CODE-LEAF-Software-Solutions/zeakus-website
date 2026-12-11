@@ -173,20 +173,22 @@ export default function About() {
 
           {/* STATISTICS */}
 
-          <Reveal className="about-stats">
-            {statistics.map((stat, index) => (
-              <motion.div
-                className="about-stat-item"
-                key={stat.label}
-                whileHover={{ y: -5 }}
-                transition={{ duration: 0.25 }}
-              >
-                <h2 className={stat.color}><CountUp value={stat.number} /></h2>
-                <h3>{stat.label}</h3>
-                <p>{stat.description}</p>
-              </motion.div>
-            ))}
-          </Reveal>
+          <Vis page="about" id="stats">
+            <Reveal className="about-stats">
+              {statistics.map((stat, index) => (
+                <motion.div
+                  className="about-stat-item"
+                  key={stat.label}
+                  whileHover={{ y: -5 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <h2 className={stat.color}><CountUp value={stat.number} /></h2>
+                  <h3>{stat.label}</h3>
+                  <p>{stat.description}</p>
+                </motion.div>
+              ))}
+            </Reveal>
+          </Vis>
 
         </div>
       </section>
@@ -468,50 +470,52 @@ export default function About() {
 
           {/* CORPORATE CTA */}
 
-          <Reveal delay={0.15}>
-            <div className="about-bottom-cta">
+          <Vis page="about" id="cta">
+            <Reveal delay={0.15}>
+              <div className="about-bottom-cta">
 
-              <div className="about-bottom-cta-copy">
-                <span className="about-bottom-cta-label">
-                  <Award size={12} />
-                  <T
-                    k="about.cta.badge"
-                    d="ADMISSIONS OPEN 2026 • LIMITED COHORT SEATS"
-                  />
-                </span>
+                <div className="about-bottom-cta-copy">
+                  <span className="about-bottom-cta-label">
+                    <Award size={12} />
+                    <T
+                      k="about.cta.badge"
+                      d="ADMISSIONS OPEN 2026 • LIMITED COHORT SEATS"
+                    />
+                  </span>
 
-                <h3>
-                  <T
-                    k="about.cta.heading"
-                    d="Fast-Track Corporate Certifications & Executive Diplomas"
-                  />
-                </h3>
+                  <h3>
+                    <T
+                      k="about.cta.heading"
+                      d="Fast-Track Corporate Certifications & Executive Diplomas"
+                    />
+                  </h3>
 
-                <p>
-                  <T
-                    k="about.cta.desc"
-                    d="Weekend & Evening Batches Available • GCC Placement Support • Live Dubai & Kochi Smart Campus Connectivity"
-                  />
-                </p>
+                  <p>
+                    <T
+                      k="about.cta.desc"
+                      d="Weekend & Evening Batches Available • GCC Placement Support • Live Dubai & Kochi Smart Campus Connectivity"
+                    />
+                  </p>
+                </div>
+
+                <div className="about-bottom-cta-actions">
+                  <a
+                    href="/contact"
+                    className="about-bottom-primary"
+                  >
+                    <Phone size={14} /><T k="about.x.call_free_counselling" d="Call Free Counselling" /></a>
+
+                  <a
+                    href={getText("about.cta.syllabus_url", "/files/placement-report.pdf")}
+                    className="about-bottom-secondary"
+                    download
+                  >
+                    <Download size={14} /><T k="about.x.download_syllabus" d="Download Syllabus" /></a>
+                </div>
+
               </div>
-
-              <div className="about-bottom-cta-actions">
-                <a
-                  href="/contact"
-                  className="about-bottom-primary"
-                >
-                  <Phone size={14} /><T k="about.x.call_free_counselling" d="Call Free Counselling" /></a>
-
-                <a
-                  href={getText("about.cta.syllabus_url", "/files/placement-report.pdf")}
-                  className="about-bottom-secondary"
-                  download
-                >
-                  <Download size={14} /><T k="about.x.download_syllabus" d="Download Syllabus" /></a>
-              </div>
-
-            </div>
-          </Reveal>
+            </Reveal>
+          </Vis>
 
         </div>
       </section>

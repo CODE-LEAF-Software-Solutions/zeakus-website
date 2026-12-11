@@ -21,7 +21,8 @@ const COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes between page loads
 const REMINDER_MS = 45 * 1000; // 45 seconds reminder after closing
 
 export default function AdmissionsPopup() {
-  const { siteInfo, getText } = useCms();
+  const { siteInfo, getText, isSectionHidden } = useCms();
+  const popupHidden = isSectionHidden("site", "admissions_popup");
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -38,7 +39,7 @@ export default function AdmissionsPopup() {
   };
 
   useEffect(() => {
-    if (isSubmitted()) return;
+    if (popupHidden || isSubmitted()) return;
 
     let delay = 7500;
     try {
@@ -62,7 +63,7 @@ export default function AdmissionsPopup() {
     }, delay);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [popupHidden]);
 
   // Re-open gently after closing (up to 3 reminders per session unless submitted)
   useEffect(() => {
@@ -150,6 +151,8 @@ export default function AdmissionsPopup() {
     `Hi ZEAKUS Team, I would like to claim my seat for the 2026 Batch. My number is ${phone.trim()}.`,
     siteInfo.whatsapp
   );
+
+  if (popupHidden) return null;
 
   return (
     <AnimatePresence>

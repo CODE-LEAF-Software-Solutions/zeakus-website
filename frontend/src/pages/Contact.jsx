@@ -79,7 +79,7 @@ function resolveHelplineWhatsAppUrl(item, fallbackDigits) {
 
 function Contact() {
   usePageMeta(getRouteMeta("/contact"));
-  const { getList, getSlot, siteInfo, getText } = useCms();
+  const { getList, getSlot, siteInfo, getText, isSectionHidden } = useCms();
   const helplines = getList("helplines");
   const programs = getList("courses").map((c) => c.title);
   const heroSlot = getSlot("contact.hero_image", "/images/campus.webp", {
@@ -214,70 +214,73 @@ function Contact() {
 
       {/* CAMPUS AND ADMISSION FORM */}
 
-      <Vis page="contact" id="campus">
+      {!(isSectionHidden("contact", "campus") && isSectionHidden("contact", "form")) && (
 <section className="contact-campus-section">
         <div className="contact-container contact-campus-grid">
 
-          <motion.div
-            className="campus-details-column"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={stagger}
-          >
-            <motion.div className="contact-section-heading" variants={fadeUp}>
-              <span><T k="contact.x.our_locations" d="OUR LOCATIONS" /></span>
-              <h2><T k="contact.x.campuses_desks" d="Campuses & Desks" /></h2>
-            </motion.div>
+          <Vis page="contact" id="campus">
+            <motion.div
+              className="campus-details-column"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              variants={stagger}
+            >
+              <motion.div className="contact-section-heading" variants={fadeUp}>
+                <span><T k="contact.x.our_locations" d="OUR LOCATIONS" /></span>
+                <h2><T k="contact.x.campuses_desks" d="Campuses & Desks" /></h2>
+              </motion.div>
 
-            <motion.div className="campus-card" variants={fadeUp} whileHover={{ y: -4 }}>
-              <div className="campus-card-top">
-                <span className="campus-tag"><T k="contact.x.india_academic_hq" d="India Academic HQ" /></span>
-                <div className="campus-card-icon">
-                  <Building2 size={19} />
+              <motion.div className="campus-card" variants={fadeUp} whileHover={{ y: -4 }}>
+                <div className="campus-card-top">
+                  <span className="campus-tag"><T k="contact.x.india_academic_hq" d="India Academic HQ" /></span>
+                  <div className="campus-card-icon">
+                    <Building2 size={19} />
+                  </div>
                 </div>
-              </div>
 
-              <h3><T k="contact.x.kochi_campus" d="Kochi Campus" /></h3>
+                <h3><T k="contact.x.kochi_campus" d="Kochi Campus" /></h3>
 
-              <div className="campus-info">
-                <MapPin />
-                <span>{siteInfo.address}</span>
-              </div>
+                <div className="campus-info">
+                  <MapPin />
+                  <span>{siteInfo.address}</span>
+                </div>
 
-              <div className="campus-info">
-                <Phone />
-                <span>{siteInfo.phone1}</span>
-                <small><T k="contact.x.mon_sat_9am_6_30pm" d="Mon – Sat, 9am – 6:30pm" /></small>
-              </div>
+                <div className="campus-info">
+                  <Phone />
+                  <span>{siteInfo.phone1}</span>
+                  <small><T k="contact.x.mon_sat_9am_6_30pm" d="Mon – Sat, 9am – 6:30pm" /></small>
+                </div>
 
-              <div className="campus-info">
-                <Mail />
-                <span>{siteInfo.email}</span>
-              </div>
+                <div className="campus-info">
+                  <Mail />
+                  <span>{siteInfo.email}</span>
+                </div>
 
-              <div className="campus-card-divider"></div>
+                <div className="campus-card-divider"></div>
 
-              <div className="campus-card-actions">
-                <a
-                  href={`https://wa.me/${siteInfo.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <WhatsAppIcon size={14} /><T k="contact.x.whatsapp_kochi" d="WhatsApp Kochi" /></a>
+                <div className="campus-card-actions">
+                  <a
+                    href={`https://wa.me/${siteInfo.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <WhatsAppIcon size={14} /><T k="contact.x.whatsapp_kochi" d="WhatsApp Kochi" /></a>
 
-                <a href={`tel:${siteInfo.phone1.replace(/\s/g, "")}`}>
-                  <Phone size={14} /><T k="contact.x.call_desk" d="Call Desk" /></a>
-              </div>
+                  <a href={`tel:${siteInfo.phone1.replace(/\s/g, "")}`}>
+                    <Phone size={14} /><T k="contact.x.call_desk" d="Call Desk" /></a>
+                </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </Vis>
 
 
           {/* ADMISSION FORM */}
 
-          <motion.div
-            className="admission-form-card"
-            id="admission-form"
+          <Vis page="contact" id="form">
+            <motion.div
+              className="admission-form-card"
+              id="admission-form"
             initial={{ opacity: 0, y: 45 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -394,10 +397,11 @@ function Contact() {
               </form>
             )}
           </motion.div>
+          </Vis>
 
         </div>
       </section>
-</Vis>
+      )}
 
 
       {/* SPECIALIZED HELPLINES */}

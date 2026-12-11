@@ -181,6 +181,7 @@ export const HELP_TOPICS = [
       "Create, edit, reorder, hide, or publish training programs. Course updates automatically sync across Featured Courses on the Homepage, /courses, course detail pages, Footer links, and Enquiry/Demo course dropdowns.",
     steps: [
       "Select 'Courses Page' from the sidebar.",
+      "Use 'Show / Hide Courses & Course Detail Sections' at the top to toggle the main courses catalog OR individual Course Detail sections (Hero, Facts & About, Learning Objectives, Course Modules, Outcomes, Course Benefits, FAQs, Other Courses, Bottom CTA).",
       "Under 'Programs & Syllabus', click '+ Add course' to create a program or click 'Edit' beside an existing course.",
       "Fill in 'Course Card & Basics' (Title *, URL Slug *, Short Category Tag *, photo, summary, tags).",
       "Scroll to 'Full Course Detail Page' to add Learning Objectives, Curriculum Modules, Career Outcomes, Course Benefits, and FAQs.",
@@ -536,6 +537,7 @@ export const HELP_TOPICS = [
       "Edit every word and option inside the website's popups: the automatic 'Admissions Have Started!' popup, Book a Demo / Enquire Now modals (labels, placeholders, time slots, confirmation messages), and the Video popup.",
     steps: [
       "Select 'Popups & Modals' in the left sidebar.",
+      "Use 'Show / Hide Admissions Welcome Popup' at the top to turn the automatic welcome popup on or off across the live site.",
       "Open 'Admissions Welcome Popup' to edit its badge, headline, stats (Next Batch, Format, Placement), phone placeholder, submit/dismiss buttons, and confirmation text.",
       "Open 'Book a Demo & Enquire Modals' to edit Demo vs Enquire headings, perks list, contact method chips, Preferred Time Slots (one slot per line), field labels, and thank-you screens.",
       "Open 'Video & Shared Popups' to edit video unavailable copy and shared breadcrumb labels.",
