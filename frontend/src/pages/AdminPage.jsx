@@ -1268,6 +1268,7 @@ function TextPanel({
   intro,
   sectionPrefix = null,
   excludeSectionPrefix = null,
+  simple = false,
 }) {
   const { rawState, updateTexts } = useCms();
   const pageList = Array.isArray(page) ? page : [page];
@@ -1302,7 +1303,7 @@ function TextPanel({
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("all");
   const [openMap, setOpenMap] = useState({});
-  const [openAll, setOpenAll] = useState(null);
+  const [openAll, setOpenAll] = useState(simple ? true : null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -1388,6 +1389,7 @@ function TextPanel({
         {notice}
       </Notice>
 
+      {!simple && (<>
       <div className="zca-toolbar">
         <input
           className="zca-search"
@@ -1440,6 +1442,7 @@ function TextPanel({
           </button>
         ))}
       </div>
+      </>)}
 
       {sections.length === 0 && (
         <p className="zca-empty">No matching text fields found.</p>
@@ -2111,6 +2114,43 @@ function Tabs({ tabs }) {
   );
 }
 
+const HOME_SECTIONS = [
+  ["hero", "Top banner", ["Hero"], ["images"]],
+  ["features", "Feature cards", [], ["features"]],
+  ["journey", "Career journey", ["Career Journey"], []],
+  ["courses", "Featured courses", ["Featured Courses"], []],
+  ["testimonials", "Student stories", ["Voices of Achievers"], ["voices"]],
+  ["mentors", "Mentors", ["Mentors"], ["mentors"]],
+  ["videos", "Campus life videos", ["Campus Life"], ["videos"]],
+  ["insights", "Career insights", ["Practical Knowledge", "Career Insights"], ["storyVideos"]],
+  ["admission", "Admission banner", ["Admission CTA", "Bottom Enquiry"], []],
+];
+
+function HomeSections({ tabs }) {
+  const [open, setOpen] = useState(null);
+  return (
+    <div>
+      <p className="zca-intro">Pick a part of the home page to change it. Use the button beside it to show or hide it.</p>
+      {HOME_SECTIONS.map(([id, title, texts, parts]) => (
+        <div key={id} style={{ border: "1px solid #e3e3ea", borderRadius: 10, marginBottom: 8, padding: 12 }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+            <button type="button" className="zca-btn ghost" aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>
+              {open === id ? "▾" : "▸"} {title}
+            </button>
+            <SectionVisPill page="home" section={id} label={title} />
+          </div>
+          {open === id && (
+            <>
+              {tabs.filter((t) => parts.includes(t.key)).map((t) => <div key={t.key}>{t.render()}</div>)}
+              {texts.length > 0 && <TextPanel key={id} page="home" sectionPrefix={texts} simple />}
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const SECTIONS = [
   {
     key: "home",
@@ -2118,8 +2158,7 @@ const SECTIONS = [
     hint: "Hero, backgrounds, videos, mentors, CTA",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page="home" title="Show / Hide Home Page Sections" />
-        <Tabs
+                <HomeSections
           tabs={[
             {
               key: "images",

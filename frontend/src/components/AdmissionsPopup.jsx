@@ -25,6 +25,7 @@ export default function AdmissionsPopup() {
   const { siteInfo, getText, isSectionHidden } = useCms();
   const popupHidden = isSectionHidden("site", "admissions_popup");
   const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -113,6 +114,10 @@ export default function AdmissionsPopup() {
     if (submitting) return;
 
     const clean = phone.trim();
+    if (!name.trim()) {
+      setError(getText("site.popupx.err_name", "Please enter your name."));
+      return;
+    }
     if (!isValidPhone(clean)) {
       setError(getText("site.popupx.err_phone", "Please enter a valid WhatsApp or mobile number."));
       return;
@@ -122,7 +127,8 @@ export default function AdmissionsPopup() {
     setError("");
     try {
       await submitLead("enquiry", {
-        full_name: "Admissions Popup Lead",
+        full_name: name.trim(),
+        fullName: name.trim(),
         email: "",
         mobile: clean,
         course: "2026 Cohort Enquiry",
@@ -149,7 +155,7 @@ export default function AdmissionsPopup() {
   );
 
   const seatWhatsAppLink = buildWhatsAppLink(
-    `Hi ZEAKUS Team, I would like to claim my seat for the 2026 Batch. My number is ${phone.trim()}.`,
+    `Hi ZEAKUS Team, I would like to claim my seat for the 2026 Batch. My name is ${name.trim()} and my number is ${phone.trim()}.`,
     siteInfo.whatsapp
   );
 
@@ -251,6 +257,9 @@ export default function AdmissionsPopup() {
                   noValidate
                 >
                   <div className="adm-popup-input-wrap">
+<input type="text" autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} placeholder={getText("site.popupx.name_placeholder", "Your name")} aria-label="Your name" />
+</div>
+<div className="adm-popup-input-wrap">
                     <Phone size={16} />
                     <input
                       type="tel"

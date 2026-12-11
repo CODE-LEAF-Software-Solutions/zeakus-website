@@ -828,6 +828,22 @@ const BASE_TEXT_MANIFEST = [
     text: "Admissions Open 2026",
   },
   {
+    key: "site.popupx.name_placeholder",
+    page: "site",
+    setting: false,
+    section: "Admissions Welcome Popup",
+    label: "Name box hint",
+    text: "Your name",
+  },
+  {
+    key: "site.popupx.err_name",
+    page: "site",
+    setting: false,
+    section: "Admissions Welcome Popup",
+    label: "Message when name is missing",
+    text: "Please enter your name.",
+  },
+  {
     key: "site.popup.badge",
     page: "site",
     setting: false,
