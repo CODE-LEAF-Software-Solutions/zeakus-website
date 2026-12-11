@@ -344,6 +344,7 @@ export const EXTRA_TEXT_MANIFEST = [
   {"key": "blogs.x.filter_all", "page": "blogs", "section": "More Blogs Text", "label": "All Categories Filter Tab Label", "text": "All", "kind": "button"},
   {"key": "about.cta.syllabus_url", "page": "about", "section": "Bottom CTA Banner", "label": "Download Syllabus File URL", "text": "/files/placement-report.pdf", "kind": "button"},
   {"key": "home.x.book_a_demo", "page": "home", "section": "Admission CTA Banner", "label": "Book a Demo", "text": "Book a Demo", "kind": "button"},
+  {"key": "home.featured.book_now", "page": "home", "section": "Featured Courses", "label": "Course card button", "text": "Book Now", "kind": "button"},
   {"key": "home.x.enquire_now", "page": "home", "section": "Admission CTA Banner", "label": "Enquire Now", "text": "Enquire Now", "kind": "button"},
   {"key": "site.x.application_sent", "page": "site", "section": "Book a Demo Popup — Form", "label": "Application Sent", "text": "Application Sent", "kind": "button"},
   {"key": "site.x.thank_you_the_zeakus_team_will_contact_y", "page": "site", "section": "Book a Demo Popup — Form", "label": "Thank you. The ZEAKUS team will contact you soon.", "text": "Thank you. The ZEAKUS team will contact you soon.", "kind": "paragraph"},

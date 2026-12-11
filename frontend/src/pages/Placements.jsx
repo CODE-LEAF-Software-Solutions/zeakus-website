@@ -20,6 +20,7 @@ import { CountUp } from "../components/shared";
 import { useCms, useSlotImage } from "../lib/cms";
 import { getRouteMeta } from "../data/seo";
 import { usePageMeta } from "../lib/usePageMeta";
+import { openAdmissionPopup } from "../lib/admissionPopup";
 import T from "../components/T";
 import { useLeadModal } from "../components/LeadModal";
 import Vis from "../components/Vis";
@@ -104,7 +105,7 @@ export default function Placements() {
           </p>
 
           <div className="placement-hero-actions">
-            <button type="button" className="placement-primary-btn" onClick={() => openCustomEnquiry({ heading: "Talk to a Career Advisor", emailKind: "career" })}>
+            <button type="button" className="placement-primary-btn" onClick={() => openAdmissionPopup({ heading: "Talk to a Career Advisor", emailKind: "career" })}>
               <CalendarDays size={14} /><T k="placements.x.talk_to_career_advisor" d="Talk to Career Advisor" />
             </button>
           </div>
@@ -366,7 +367,7 @@ export default function Placements() {
               </p>
 
               <div className="placement-cta-actions">
-                <button type="button" className="placement-hire-btn" onClick={() => openCustomEnquiry({ heading: "Hire From ZEAKUS Institution", emailKind: "hiring" })}><T k="placements.x.hire_from_zeakus_institution" d="Hire From ZEAKUS Institution" /></button>
+                <button type="button" className="placement-hire-btn" onClick={() => openAdmissionPopup({ heading: "Hire From ZEAKUS Institution", emailKind: "hiring" })}><T k="placements.x.hire_from_zeakus_institution" d="Hire From ZEAKUS Institution" /></button>
                 <button type="button" className="placement-student-btn" onClick={() => openApplication()}><T k="placements.x.apply_as_student" d="Apply as Student" /></button>
               </div>
             </motion.div>

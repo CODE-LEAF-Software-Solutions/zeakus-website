@@ -6,6 +6,7 @@ import { useLeadModal } from "../components/LeadModal";
 import { useCms } from "../lib/cms";
 import { getRouteMeta } from "../data/seo";
 import { usePageMeta } from "../lib/usePageMeta";
+import { openAdmissionPopup } from "../lib/admissionPopup";
 import T from "../components/T";
 import {
   ShieldCheck,
@@ -443,9 +444,13 @@ export default function Courses() {
                     <h3>{benefit.title}</h3>
                     <p>{benefit.description}</p>
 
-                    <span className="employer-link">
-                      {benefit.link}
-                    </span>
+                    {index === 0 && <a href="/#mentors" className="employer-link">{benefit.link}</a>}
+                    {index === 1 && <a href="/gallery#campus" className="employer-link">{benefit.link}</a>}
+                    {index >= 2 && (
+                      <button type="button" className="employer-link" onClick={() => openAdmissionPopup({ heading: "Hire From ZEAKUS Institution", emailKind: "hiring" })}>
+                        {benefit.link}
+                      </button>
+                    )}
                   </motion.article>
                 </Reveal>
               );
@@ -483,8 +488,9 @@ export default function Courses() {
         </p>
 
         <div className="course-cta-actions">
-          <a href="/#mentors" className="course-cta-secondary"><T k="courses.x.see_who_teaches" d="See Who Teaches" /></a>
-          <a href="/gallery#campus" className="course-cta-secondary"><T k="courses.x.explore_campus" d="Explore Campus" /></a>
+          <button type="button" className="course-cta-primary" onClick={() => openAdmissionPopup({ heading: "Consult Us", emailKind: "admission" })}>
+            <T k="courses.x.consult_us" d="Consult Us" />
+          </button>
 <a
             href={`https://wa.me/${siteInfo.whatsapp}`}
             target="_blank"

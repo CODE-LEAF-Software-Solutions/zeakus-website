@@ -26,6 +26,7 @@ export default function AdmissionsPopup() {
   const popupHidden = isSectionHidden("site", "admissions_popup");
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const [custom, setCustom] = useState(null);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -86,8 +87,20 @@ export default function AdmissionsPopup() {
     return () => clearTimeout(reminderTimer);
   }, [popupHidden, open, done, dismissCount]);
 
+  useEffect(() => {
+    const onOpen = (e) => {
+      setCustom(e.detail?.heading ? e.detail : null);
+      setDone(false);
+      setError("");
+      setOpen(true);
+    };
+    window.addEventListener("zeakus:open-admission", onOpen);
+    return () => window.removeEventListener("zeakus:open-admission", onOpen);
+  }, []);
+
   const close = () => {
     setOpen(false);
+    setCustom(null);
     setDismissCount((c) => c + 1);
     try {
       sessionStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
@@ -126,14 +139,14 @@ export default function AdmissionsPopup() {
     setSubmitting(true);
     setError("");
     try {
-      await submitLead("admission", {
+      await submitLead(custom?.emailKind || "admission", {
         full_name: name.trim(),
         fullName: name.trim(),
         email: "",
         mobile: clean,
         course: "2026 Cohort Enquiry",
         preferred_contact_method: "WhatsApp",
-        message: "Requested seat callback from Admissions Have Started popup",
+        message: custom?.heading ? `Request from: ${custom.heading}` : "Requested seat callback from Admissions Have Started popup",
         source_page: window.location.pathname,
       });
       setDone(true);
@@ -159,7 +172,7 @@ export default function AdmissionsPopup() {
     siteInfo.whatsapp
   );
 
-  if (popupHidden) return null;
+  if (popupHidden && !open) return null;
 
   return (
     <AnimatePresence>
@@ -198,7 +211,7 @@ export default function AdmissionsPopup() {
               </span>
 
               <h2 id="adm-popup-title">
-                <T k="site.popup.title" d="Admissions Have Started!" />
+                {custom?.heading || <T k="site.popup.title" d="Admissions Have Started!" />}
               </h2>
               <p>
                 <T
