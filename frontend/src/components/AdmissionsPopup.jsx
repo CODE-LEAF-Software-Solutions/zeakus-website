@@ -15,9 +15,10 @@ import { useCms } from "../lib/cms";
 import T from "./T";
 import WhatsAppIcon from "./WhatsAppIcon";
 
-const LAST_SHOWN_KEY = "zeakus_welcome_popup_last_shown";
-const SUBMITTED_KEY = "zeakus_welcome_popup_submitted";
-const COOLDOWN_MS = 2 * 60 * 1000; // 2 minutes between page loads
+const LAST_SHOWN_KEY = "zeakus_welcome_popup_last_shown_v2";
+const SUBMITTED_KEY = "zeakus_welcome_popup_submitted_v2";
+const INITIAL_DELAY_MS = 5000;
+const COOLDOWN_MS = 30 * 1000; // brief cooldown on rapid reloads within the same tab
 const REMINDER_MS = 45 * 1000; // 45 seconds reminder after closing
 
 export default function AdmissionsPopup() {
@@ -32,7 +33,7 @@ export default function AdmissionsPopup() {
 
   const isSubmitted = () => {
     try {
-      return localStorage.getItem(SUBMITTED_KEY) === "1";
+      return sessionStorage.getItem(SUBMITTED_KEY) === "1";
     } catch {
       return false;
     }
@@ -41,12 +42,12 @@ export default function AdmissionsPopup() {
   useEffect(() => {
     if (popupHidden || isSubmitted()) return;
 
-    let delay = 7500;
+    let delay = INITIAL_DELAY_MS;
     try {
-      const lastShown = Number(localStorage.getItem(LAST_SHOWN_KEY) || 0);
+      const lastShown = Number(sessionStorage.getItem(LAST_SHOWN_KEY) || 0);
       const elapsed = Date.now() - lastShown;
       if (lastShown && elapsed < COOLDOWN_MS) {
-        delay = Math.max(7500, REMINDER_MS - elapsed);
+        delay = Math.max(INITIAL_DELAY_MS, COOLDOWN_MS - elapsed);
       }
     } catch {
       // Ignore storage errors
@@ -56,7 +57,7 @@ export default function AdmissionsPopup() {
       if (isSubmitted()) return;
       setOpen(true);
       try {
-        localStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
+        sessionStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
       } catch {
         // Ignore storage errors
       }
@@ -67,7 +68,7 @@ export default function AdmissionsPopup() {
 
   // Re-open gently after closing (up to 3 reminders per session unless submitted)
   useEffect(() => {
-    if (open || done || dismissCount === 0 || dismissCount > 3 || isSubmitted()) {
+    if (popupHidden || open || done || dismissCount === 0 || dismissCount > 3 || isSubmitted()) {
       return;
     }
 
@@ -75,20 +76,20 @@ export default function AdmissionsPopup() {
       if (isSubmitted()) return;
       setOpen(true);
       try {
-        localStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
+        sessionStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
       } catch {
         // Ignore storage errors
       }
     }, REMINDER_MS);
 
     return () => clearTimeout(reminderTimer);
-  }, [open, done, dismissCount]);
+  }, [popupHidden, open, done, dismissCount]);
 
   const close = () => {
     setOpen(false);
     setDismissCount((c) => c + 1);
     try {
-      localStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
+      sessionStorage.setItem(LAST_SHOWN_KEY, String(Date.now()));
     } catch {
       // Ignore storage errors
     }
@@ -131,7 +132,7 @@ export default function AdmissionsPopup() {
       });
       setDone(true);
       try {
-        localStorage.setItem(SUBMITTED_KEY, "1");
+        sessionStorage.setItem(SUBMITTED_KEY, "1");
       } catch {
         // Ignore storage errors
       }
