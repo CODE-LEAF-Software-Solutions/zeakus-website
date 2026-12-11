@@ -1,13 +1,13 @@
 /* Shared CTA buttons. Loaded in main.jsx; selectors are doubled so page CSS cannot override them. */
-:root { --zk-purple: #7536b4; --zk-purple-dark: #5f2a96; --zk-blue: #1d4ed8; }
+:root { --zk-purple: #7536b4; --zk-purple-dark: #5f2a96; --zk-logo: #38003c; --zk-orange: #f5a31a; --zk-orange-dark: #dd8f0b; }
 
-button.zbtn.zbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; min-height: 44px; width: auto; padding: 0 22px; border-radius: 10px; border: 2px solid transparent; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1; cursor: pointer; text-decoration: none; transition: background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
-button.zbtn.zbtn-primary { background: var(--zk-purple); color: #fff; box-shadow: 0 8px 18px rgba(117, 54, 180, .25); }
-button.zbtn.zbtn-primary:hover { background: var(--zk-purple-dark); transform: translateY(-1px); }
-button.zbtn.zbtn-blue { background: var(--zk-purple); color: #fff; border-color: var(--zk-purple); box-shadow: 0 8px 18px rgba(117, 54, 180, .25); }
-button.zbtn.zbtn-blue:hover { background: #fff; color: var(--zk-purple); border-color: var(--zk-purple); }
+button.zbtn.zbtn { margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; min-height: 44px; width: auto; padding: 0 22px; border-radius: 10px; border: 2px solid transparent; font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1; cursor: pointer; text-decoration: none; transition: background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+button.zbtn.zbtn-primary { background: var(--zk-orange); color: #fff; border-color: var(--zk-orange); box-shadow: 0 8px 18px rgba(245, 163, 26, .3); }
+button.zbtn.zbtn-primary:hover { background: var(--zk-orange-dark); border-color: var(--zk-orange-dark); transform: translateY(-1px); }
+button.zbtn.zbtn-blue { background: var(--zk-logo); color: #fff; border-color: var(--zk-logo); box-shadow: 0 8px 18px rgba(56, 0, 60, .25); }
+button.zbtn.zbtn-blue:hover { background: #fff; color: var(--zk-logo); border-color: var(--zk-logo); }
 button.zbtn.zbtn-sm { height: 36px; min-height: 36px; padding: 0 16px; font-size: 12px; }
-button.zbtn:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--zk-purple); }
+button.zbtn:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(--zk-logo); }
 
 /* CTA rows: one tidy, wrapping, centred row everywhere */
 .course-cta-actions.course-cta-actions, .placement-hero-actions.placement-hero-actions, .placement-cta-actions.placement-cta-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; width: 100%; }
@@ -27,3 +27,10 @@ button.zbtn:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(-
 .employer-card .employer-link.employer-link { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--zk-purple); color: #fff; font-family: inherit; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color .25s ease; }
 .employer-card .employer-link.employer-link:hover, .employer-card:hover .employer-link.employer-link { background: var(--zk-purple-dark); color: #fff; }
 .employer-card .employer-link.employer-link:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 5px var(--zk-purple); }
+
+/* Home admission CTA: plain aligned row, no grey box */
+.cta-box .cta-form.cta-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 0; background: none; border: 0; box-shadow: none; max-width: none; }
+
+/* Popup submit button for Career Advisor / Hiring / Consult Us */
+.adm-popup-submit.adm-submit-logo { background: var(--zk-logo); color: #fff; box-shadow: 0 10px 22px rgba(56, 0, 60, .28); }
+.adm-popup-submit.adm-submit-logo:hover { background: #4d0a52; }

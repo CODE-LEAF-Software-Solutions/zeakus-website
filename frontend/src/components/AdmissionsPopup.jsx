@@ -21,12 +21,43 @@ const INITIAL_DELAY_MS = 5000;
 const COOLDOWN_MS = 30 * 1000; // brief cooldown on rapid reloads within the same tab
 const REMINDER_MS = 45 * 1000; // 45 seconds reminder after closing
 
+const POPUP_COPY = {
+  career: {
+    badge: "FREE CAREER GUIDANCE",
+    sub: "Tell us your qualification and goals. Our advisor will suggest the right course and upcoming batch.",
+    tiles: [["GUIDANCE", "Free counselling"], ["FORMAT", "Campus / Online"], ["CALLBACK", "Within 15 mins"]],
+    advisor: "Chat with Career Advisor",
+    done: "Request Received!",
+    doneText: "Our career advisor will call or WhatsApp you on",
+    wa: "Hi ZEAKUS Career Advisor, I would like guidance on choosing the right course.",
+  },
+  hiring: {
+    badge: "HIRING PARTNERS",
+    sub: "Share your details and our placement team will connect you with job-ready graduates in Accounting, HR, Payroll and Pharmacy.",
+    tiles: [["TALENT", "Job-ready graduates"], ["DOMAINS", "Accounting · HR · Pharmacy"], ["SUPPORT", "Placement desk"]],
+    advisor: "Chat with Placement Desk",
+    done: "Hiring Request Received!",
+    doneText: "Our placement team will call or WhatsApp you on",
+    wa: "Hi ZEAKUS Placement Desk, I would like to hire from ZEAKUS Institution.",
+  },
+  admission: {
+    badge: "FREE CONSULTATION",
+    sub: "Share your details and our admissions team will guide you on courses, fees and upcoming batches.",
+    tiles: [["GUIDANCE", "Free consultation"], ["FORMAT", "Campus / Hybrid"], ["CALLBACK", "Within 15 mins"]],
+    advisor: "Chat with Admissions",
+    done: "Request Received!",
+    doneText: "Our admissions team will call or WhatsApp you on",
+    wa: "Hi ZEAKUS Admissions, I would like a consultation about the courses.",
+  },
+};
+
 export default function AdmissionsPopup() {
   const { siteInfo, getText, isSectionHidden } = useCms();
   const popupHidden = isSectionHidden("site", "admissions_popup");
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [custom, setCustom] = useState(null);
+  const c = custom ? POPUP_COPY[custom.emailKind] || POPUP_COPY.admission : null;
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -163,7 +194,7 @@ export default function AdmissionsPopup() {
   };
 
   const advisorLink = buildWhatsAppLink(
-    "Hi ZEAKUS Academic Advisor, I would like to know more about the 2026 Batch admissions.",
+    c ? c.wa : "Hi ZEAKUS Academic Advisor, I would like to know more about the 2026 Batch admissions.",
     siteInfo.whatsapp
   );
 
@@ -207,17 +238,14 @@ export default function AdmissionsPopup() {
               </button>
 
               <span className="adm-popup-badge">
-                <T k="site.popup.badge" d="ADMISSIONS OPEN • 2026 BATCH" />
+                {c ? c.badge : <T k="site.popup.badge" d="ADMISSIONS OPEN • 2026 BATCH" />}
               </span>
 
               <h2 id="adm-popup-title">
                 {custom?.heading || <T k="site.popup.title" d="Admissions Have Started!" />}
               </h2>
               <p>
-                <T
-                  k="site.popup.sub"
-                  d="Fast-track your career with industry-recognized certifications across India & GCC. Limited seats available for this cohort."
-                />
+                {c ? c.sub : <T k="site.popup.sub" d="Fast-track your career with industry-recognized certifications across India & GCC. Limited seats available for this cohort." />}
               </p>
             </div>
 
@@ -228,32 +256,32 @@ export default function AdmissionsPopup() {
                   <span className="adm-stat-ico purple">
                     <Calendar size={16} />
                   </span>
-                  <small><T k="site.popupx.next_batch" d="NEXT BATCH" /></small>
-                  <strong><T k="site.popupx.dec_15_starts" d="Dec 15 Starts" /></strong>
+                  <small>{c ? c.tiles[0][0] : <T k="site.popupx.next_batch" d="NEXT BATCH" />}</small>
+                  <strong>{c ? c.tiles[0][1] : <T k="site.popupx.dec_15_starts" d="Dec 15 Starts" />}</strong>
                 </div>
 
                 <div className="adm-popup-stat">
                   <span className="adm-stat-ico amber">
                     <MapPin size={16} />
                   </span>
-                  <small><T k="site.popupx.format" d="FORMAT" /></small>
-                  <strong><T k="site.popupx.campus_hybrid" d="Campus / Hybrid" /></strong>
+                  <small>{c ? c.tiles[1][0] : <T k="site.popupx.format" d="FORMAT" />}</small>
+                  <strong>{c ? c.tiles[1][1] : <T k="site.popupx.campus_hybrid" d="Campus / Hybrid" />}</strong>
                 </div>
 
                 <div className="adm-popup-stat">
                   <span className="adm-stat-ico teal">
                     <BadgeCheck size={16} />
                   </span>
-                  <small><T k="site.popupx.placement" d="PLACEMENT" /></small>
-                  <strong><T k="site.popupx.100_support" d="100% Support" /></strong>
+                  <small>{c ? c.tiles[2][0] : <T k="site.popupx.placement" d="PLACEMENT" />}</small>
+                  <strong>{c ? c.tiles[2][1] : <T k="site.popupx.100_support" d="100% Support" />}</strong>
                 </div>
               </div>
 
               {done ? (
                 <div className="adm-popup-done">
                   <CheckCircle2 size={40} />
-                  <h4><T k="site.popupx.seat_request_received" d="Seat Request Received!" /></h4>
-                  <p><T k="site.popupx.our_academic_advisor_will_call" d="Our academic advisor will call or WhatsApp you on" />{" "}
+                  <h4>{c ? c.done : <T k="site.popupx.seat_request_received" d="Seat Request Received!" />}</h4>
+                  <p>{c ? c.doneText : <T k="site.popupx.our_academic_advisor_will_call" d="Our academic advisor will call or WhatsApp you on" />}{" "}
                     <strong>{phone.trim()}</strong>{" "}<T k="site.popupx.within_15_minutes" d="within 15 minutes." /></p>
                   <a
                     href={seatWhatsAppLink}
@@ -294,10 +322,10 @@ export default function AdmissionsPopup() {
 
                   <button
                     type="submit"
-                    className="adm-popup-submit"
+                    className={`adm-popup-submit${c ? " adm-submit-logo" : ""}`}
                     disabled={submitting}
                   >
-                    {submitting ? getText("site.popupx.btn_loading", "Submitting...") : getText("site.popupx.btn", "Claim Your Seat Now")}
+                    {submitting ? getText("site.popupx.btn_loading", "Submitting...") : (c ? "Submit" : getText("site.popupx.btn", "Claim Your Seat Now"))}
                   </button>
                 </form>
               )}
@@ -309,7 +337,7 @@ export default function AdmissionsPopup() {
                   rel="noreferrer"
                   className="adm-popup-advisor"
                 >
-                  <WhatsAppIcon size={16} /><T k="site.popupx.chat_with_academic_advisor" d="Chat with Academic Advisor" /></a>
+                  <WhatsAppIcon size={16} />{c ? c.advisor : <T k="site.popupx.chat_with_academic_advisor" d="Chat with Academic Advisor" />}</a>
 
                 <span className="adm-popup-callback">
                   <Zap size={14} fill="currentColor" /><T k="site.popupx.15_min_instant_callback" d="15-min instant callback" /></span>
