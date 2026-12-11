@@ -1,25 +1,9 @@
-import { SITE } from "../data/siteData";
 import { trackFormConversion } from "./analytics";
 
-const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
-const DEFAULT_LEAD_EMAIL = "zeakusinstitution@gmail.com";
-
-const ENDPOINTS = {
-  demo: "/api/public/demo-bookings/",
-  enquiry: "/api/public/enquiries/",
-};
+const DEFAULT_LEAD_EMAIL = "enquiry@zeakusinstitution.com";
+const WHATSAPP_DESTINATION = "918129108777";
 
 export function getLeadNotificationEmail() {
-  const envEmail = String(import.meta.env.VITE_LEAD_EMAIL || "").trim();
-  if (envEmail) return envEmail;
-  try {
-    const raw = window.localStorage.getItem("zeakus_cms_state_v1");
-    const parsed = raw ? JSON.parse(raw) : null;
-    const cmsEmail = String(parsed?.texts?.["site.contact.lead_email"] || "").trim();
-    if (cmsEmail) return cmsEmail;
-  } catch {
-    // Ignore storage read errors
-  }
   return DEFAULT_LEAD_EMAIL;
 }
 
@@ -32,160 +16,59 @@ export function isValidEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value || "").trim());
 }
 
-const LEGACY_INVALID_WA_DIGITS = new Set([
-  "918281865244",
-  "917994199902",
-  "91744919482",
-]);
-
-export function normalizeWhatsAppNumber(value, fallback = SITE.whatsapp) {
-  let digits = String(value || "").replace(/\D/g, "");
-  if (digits.startsWith("00")) {
-    digits = digits.slice(2);
-  }
-  if (digits.length === 11 && digits.startsWith("0") && /^[6-9]/.test(digits.slice(1))) {
-    digits = `91${digits.slice(1)}`;
-  } else if (digits.length === 10 && /^[6-9]/.test(digits)) {
-    digits = `91${digits}`;
-  }
-
-  if (digits.length >= 10 && !LEGACY_INVALID_WA_DIGITS.has(digits)) {
-    return digits;
-  }
-
-  const fb = String(fallback || "918129108777").replace(/\D/g, "");
-  return fb.length >= 10 ? fb : "918129108777";
+export function normalizeWhatsAppNumber(_value, _fallback = WHATSAPP_DESTINATION) {
+  // All form follow-ups intentionally use the approved ZEAKUS WhatsApp destination.
+  return WHATSAPP_DESTINATION;
 }
 
-export function buildWhatsAppLink(text, phone = SITE.whatsapp) {
+export function buildWhatsAppLink(text, phone = WHATSAPP_DESTINATION) {
   const cleanPhone = normalizeWhatsAppNumber(phone);
   return text
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`
     : `https://wa.me/${cleanPhone}`;
 }
 
-async function sendLeadEmailDirect(kind, payload) {
-  const recipient = getLeadNotificationEmail();
-  const isDemo = kind === "demo";
-  const label = isDemo ? "Demo Booking" : "Enquiry";
-  const senderLabel =
-    payload.full_name || payload.mobile || payload.email || "Website Visitor";
+/**
+ * Sends all public lead submissions through the same-origin Vercel function.
+ * No browser-to-Django lead writes and no client-side email provider calls.
+ */
+export async function submitLead(kind, payload, options = {}) {
+  if (String(payload?.website || "").trim()) return { ok: true, mode: "ignored" };
 
-  const body = {
-    _subject: `New ${label} — ${senderLabel}`,
-    _template: "table",
-    _captcha: "false",
-    _honey: payload.website || "",
-    Type: isDemo ? "Book a Demo" : "Course / Admissions Enquiry",
-    Name: payload.full_name || "-",
-    Phone: payload.mobile || "-",
-    Email: payload.email || "-",
-    "Course / Program": payload.course || "-",
-    "Preferred Contact": payload.preferred_contact_method || "-",
-    "Preferred Demo Date": payload.preferred_demo_date || "-",
-    "Source Page": payload.source_page || "/",
-    Message: payload.message || "-",
-  };
-  if (isValidEmail(payload.email)) {
-    body._replyto = payload.email.trim();
-  }
-
-  let res;
-  try {
-    res = await fetch(
-      `https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(body),
-      }
-    );
-  } catch {
-    const err = new Error(
-      "Network error while sending email. Please check your connection or try WhatsApp."
-    );
-    err.code = "NETWORK";
-    throw err;
-  }
-
-  const data = await res.json().catch(() => ({}));
-  const ok = res.ok && (data?.success === true || data?.success === "true");
-  if (!ok) {
-    const err = new Error(
-      data?.message || "Could not send enquiry email. Please try again or use WhatsApp."
-    );
-    err.code = "EMAIL_DELIVERY";
-    throw err;
-  }
-
-  return { ok: true, mode: "email", recipient };
-}
-
-export async function submitLead(kind, payload) {
-  if (String(payload?.website || "").trim()) {
-    return { ok: true, mode: "ignored" };
-  }
-
-  const endpoint = ENDPOINTS[kind] || ENDPOINTS.enquiry;
-
-  // Persist locally so submissions are also visible in local /admin Leads preview
-  try {
-    const existing = JSON.parse(localStorage.getItem("zeakus_leads") || "[]");
-    existing.unshift({
-      kind,
-      ...payload,
-      submittedAt: new Date().toISOString(),
-    });
-    localStorage.setItem("zeakus_leads", JSON.stringify(existing.slice(0, 25)));
-  } catch {
-    // Ignore storage quota errors
-  }
-
-  let result;
-  if (!API_BASE) {
-    result = await sendLeadEmailDirect(kind, payload);
-  } else {
-    let res;
-    try {
-      res = await fetch(API_BASE + endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    } catch {
-      const err = new Error(
-        "Network error. Please check your connection and try again."
-      );
-      err.code = "NETWORK";
-      throw err;
-    }
-
-    if (!res.ok) {
-      const err = new Error(
-        res.status === 429
-          ? "Too many attempts. Please try again in a few minutes."
-          : "We could not submit your request. Please try again."
-      );
-      err.code = res.status === 429 ? "RATE_LIMIT" : "SERVER";
-      try {
-        err.fields = (await res.json()).errors;
-      } catch {
-        // Ignore invalid JSON error bodies
-      }
-      throw err;
-    }
-
-    result = await res.json().catch(() => ({ ok: true }));
-  }
-
-  trackFormConversion({
+  const data = {
     kind,
-    courseName: payload?.course,
-    sourcePage: payload?.source_page,
-  });
-
+    ...payload,
+    recipient: DEFAULT_LEAD_EMAIL,
+    whatsapp: WHATSAPP_DESTINATION,
+  };
+  const file = options.file || payload?.cvFile || null;
+  if (file) {
+    if (!(file instanceof File)) throw new Error("Please select a valid CV file.");
+    const allowed = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+    if (!allowed.includes(file.type)) throw new Error("CV must be a PDF, DOC or DOCX file.");
+    if (file.size > 2.5 * 1024 * 1024) throw new Error("CV must be 2.5 MB or smaller.");
+    data.cvName = file.name;
+    data.cvType = file.type;
+    data.cvBase64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = () => reject(new Error("Could not read the CV file."));
+      reader.readAsDataURL(file);
+    });
+  }
+  delete data.cvFile;
+  let response;
+  try {
+    response = await fetch("/api/send-enquiry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+  } catch {
+    throw new Error("Network error. Please check your connection and try again.");
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) throw new Error(result.message || "We could not send your enquiry. Please try again.");
+  trackFormConversion({ kind, courseName: payload?.course, sourcePage: payload?.source_page });
   return result;
 }

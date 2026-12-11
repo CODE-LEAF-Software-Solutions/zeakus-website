@@ -90,8 +90,7 @@ function Contact() {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
-    email: "",
-    program: "",
+    message: "",
   });
 
   const [submitted, setSubmitted] = useState(false);
@@ -120,13 +119,10 @@ function Contact() {
     setSubmitStatus("loading");
     setSubmitError("");
     try {
-      await submitLead("enquiry", {
+      await submitLead("contact", {
         full_name: formData.name.trim(),
-        email: formData.email.trim(),
         mobile: formData.phone.trim(),
-        course: formData.program,
-        preferred_contact_method: "Phone call",
-        message: "",
+        message: formData.message.trim(),
         source_page: "/contact",
       });
       setSubmitted(true);
@@ -298,21 +294,7 @@ function Contact() {
                 <h3><T k="contact.x.enquiry_submitted" d="Enquiry Submitted!" /></h3>
                 <p><T k="contact.x.thank_you_for_contacting_zeakus" d="Thank you for contacting Zeakus Institution. Our admissions team will get in touch with you." /></p>
                 <div className="form-success-actions">
-                  <a
-                    className="form-success-wa"
-                    href={buildWhatsAppLink(
-                      `Hi ZEAKUS Team, I submitted an enquiry on Contact Us.\nName: ${formData.name}\nPhone: ${formData.phone}\nEmail: ${formData.email}\nProgram: ${formData.program || "General"}`,
-                      siteInfo.whatsapp
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <WhatsAppIcon size={15} />
-                    <span><T k="contact.x.continue_on_whatsapp" d="Continue on WhatsApp" /></span>
-                  </a>
-                  <button type="button" onClick={() => setSubmitted(false)}>
-                    <T k="contact.x.submit_another_enquiry" d="Submit Another Enquiry" />
-                  </button>
+                  <button type="button" onClick={() => setSubmitted(false)}>Submit Another Message</button>
                 </div>
               </div>
             ) : (
@@ -343,32 +325,14 @@ function Contact() {
                 </div>
 
                 <div className="form-field">
-                  <label><T k="contact.x.email_address" d="Email Address *" /></label>
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder={getText("contact.x.rahul_example_com", "rahul@example.com")}
-                    value={formData.email}
+                  <label>Message (Optional)</label>
+                  <textarea
+                    name="message"
+                    rows={4}
+                    placeholder="How can we help you?"
+                    value={formData.message}
                     onChange={handleChange}
-                    required
                   />
-                </div>
-
-                <div className="form-field">
-                  <label><T k="contact.x.program_of_interest" d="Program of Interest *" /></label>
-                  <select
-                    name="program"
-                    value={formData.program}
-                    onChange={handleChange}
-                    required
-                  >
-                    <option value=""><T k="contact.x.select_an_academic_program" d="Select an academic program" /></option>
-                    {programs.map((program) => (
-                      <option key={program} value={program}>
-                        {program}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 {submitStatus === "error" && (

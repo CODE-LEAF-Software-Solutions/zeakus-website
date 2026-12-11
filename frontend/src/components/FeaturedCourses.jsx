@@ -35,7 +35,7 @@ const trustItems = [
 ];
 
 export default function FeaturedCourses() {
-  const { openDemo } = useLeadModal();
+  const { openDemo, openEnquiry } = useLeadModal();
   const { getList, resolveMedia } = useCms();
   // Every published course (same list as the Courses page) in a scrolling row.
   const courses = getList("courses");
@@ -115,8 +115,8 @@ export default function FeaturedCourses() {
                   <button
                     type="button"
                     className="course-demo-link"
-                    onClick={() => openDemo(course.title)}
-                  ><T k="home.featured.book_a_demo" d="Book a Demo" /></button>
+                    onClick={() => openEnquiry(course.title)}
+                  >Enquire Now</button>
                 </div>
               </div>
             );

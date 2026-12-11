@@ -909,7 +909,8 @@
   flex-shrink: 0;
 }
 
-.about-bottom-cta-actions a {
+.about-bottom-cta-actions a,
+.about-bottom-cta-actions button {
   min-height: 39px;
   padding: 0 12px;
   display: inline-flex;
@@ -1304,7 +1305,8 @@
     align-items: stretch;
   }
 
-  .about-bottom-cta-actions a {
+  .about-bottom-cta-actions a,
+.about-bottom-cta-actions button {
     width: 100%;
     min-height: 42px;
     font-size: 12px;

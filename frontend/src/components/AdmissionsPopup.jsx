@@ -126,7 +126,7 @@ export default function AdmissionsPopup() {
     setSubmitting(true);
     setError("");
     try {
-      await submitLead("enquiry", {
+      await submitLead("admission", {
         full_name: name.trim(),
         fullName: name.trim(),
         email: "",

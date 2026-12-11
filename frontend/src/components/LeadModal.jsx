@@ -57,6 +57,8 @@ const INITIAL_FORM = {
 const LeadModalContext = createContext({
   openDemo: () => {},
   openEnquiry: () => {},
+  openCustomEnquiry: () => {},
+  openApplication: () => {},
 });
 
 export const useLeadModal = () => useContext(LeadModalContext);
@@ -188,7 +190,7 @@ function LeadModal({ state, onClose }) {
     setErrorMsg("");
 
     try {
-      await submitLead(state.kind, {
+      await submitLead(state.emailKind || state.kind, {
         full_name: form.name.trim(),
         email: form.email.trim(),
         mobile: form.phone.trim(),
@@ -278,7 +280,7 @@ function LeadModal({ state, onClose }) {
                 <h4>
                   {isDemo
                     ? t("site.demo.heading", "See How Practical Training Builds Real Careers")
-                    : t("site.enquiry.heading", "Talk With Our Career Advisors")}
+                    : (state?.heading || t("site.enquiry.heading", "Talk With Our Career Advisors"))}
                 </h4>
 
                 <p className="lead-aside-copy">
@@ -605,8 +607,46 @@ function LeadModal({ state, onClose }) {
   );
 }
 
+
+function ApplicationModal({ open, onClose }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [file, setFile] = useState(null);
+  const [status, setStatus] = useState("idle");
+  const [error, setError] = useState("");
+  const submit = async (event) => {
+    event.preventDefault();
+    if (status === "loading") return;
+    if (name.trim().length < 2 || !isValidPhone(phone)) {
+      setError("Please enter your name and a valid phone number.");
+      return;
+    }
+    setStatus("loading"); setError("");
+    try {
+      await submitLead("application", { full_name: name.trim(), mobile: phone.trim(), source_page: window.location.pathname }, { file });
+      setStatus("done");
+    } catch (err) { setError(err.message || "Could not send your application."); setStatus("error"); }
+  };
+  useEffect(() => { if (open) { setName(""); setPhone(""); setFile(null); setStatus("idle"); setError(""); } }, [open]);
+  if (!open) return null;
+  return <div className="lead-overlay" onClick={onClose}>
+    <div className="lead-box" role="dialog" aria-modal="true" aria-labelledby="application-title" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520, padding: 28 }}>
+      <button type="button" className="lead-x" onClick={onClose} aria-label="Close"><X size={18} /></button>
+      {status === "done" ? <div className="lead-done"><CheckCircle2 size={42} /><h3>Application Sent</h3><p>Thank you. The ZEAKUS team will contact you soon.</p><button type="button" className="xp-btn ghost" onClick={onClose}>Done</button></div> : <form onSubmit={submit}>
+        <h3 id="application-title">Apply as Student</h3><p className="lead-sub">Share your details and optionally attach your CV.</p>
+        <div className="lead-field"><label htmlFor="application-name">Full Name *</label><input id="application-name" value={name} onChange={(e) => setName(e.target.value)} required /></div>
+        <div className="lead-field"><label htmlFor="application-phone">Phone Number *</label><input id="application-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required /></div>
+        <div className="lead-field"><label htmlFor="application-cv">Upload CV (Optional)</label><input id="application-cv" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => setFile(e.target.files?.[0] || null)} /><small>PDF, DOC or DOCX · Maximum 2.5 MB</small></div>
+        {error && <p role="alert" style={{ color: "#b3261e" }}>{error}</p>}
+        <button type="submit" className="xp-btn" disabled={status === "loading"}>{status === "loading" ? "Sending…" : "Apply Now"}</button>
+      </form>}
+    </div>
+  </div>;
+}
+
 export function LeadModalProvider({ children }) {
   const [modalState, setModalState] = useState(null);
+  const [applicationOpen, setApplicationOpen] = useState(false);
 
   const openDemo = useCallback(
     (course = "") => setModalState({ kind: "demo", course }),
@@ -616,16 +656,23 @@ export function LeadModalProvider({ children }) {
     (course = "") => setModalState({ kind: "enquiry", course }),
     []
   );
+  const openCustomEnquiry = useCallback(
+    ({ heading = "Enquire Now", emailKind = "enquiry", course = "" } = {}) =>
+      setModalState({ kind: "enquiry", heading, emailKind, course }),
+    []
+  );
 
+  const openApplication = useCallback(() => setApplicationOpen(true), []);
   const value = useMemo(
-    () => ({ openDemo, openEnquiry }),
-    [openDemo, openEnquiry]
+    () => ({ openDemo, openEnquiry, openCustomEnquiry, openApplication }),
+    [openDemo, openEnquiry, openCustomEnquiry, openApplication]
   );
 
   return (
     <LeadModalContext.Provider value={value}>
       {children}
       <LeadModal state={modalState} onClose={() => setModalState(null)} />
+      <ApplicationModal open={applicationOpen} onClose={() => setApplicationOpen(false)} />
     </LeadModalContext.Provider>
   );
 }

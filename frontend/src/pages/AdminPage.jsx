@@ -1655,8 +1655,8 @@ function LeadsPanel() {
     <div className="zca-panel">
       <p className="zca-intro">
         {isRemote
-          ? "Live Book a Demo, Admissions Popup, and Quick Enquiry submissions stored in your Django database."
-          : "Recent Book a Demo, Admissions Popup, and Quick Enquiry submissions captured in this browser."}
+          ? "Historical enquiry records remain available here; new website enquiries are delivered to the ZEAKUS enquiry email inbox."
+          : "New enquiries are sent to the ZEAKUS enquiry email inbox and are not stored in this browser."}
       </p>
       <Notice kind="error" onClose={() => setError("")}>{error}</Notice>
       <Notice kind="success" onClose={() => setNotice("")}>{notice}</Notice>

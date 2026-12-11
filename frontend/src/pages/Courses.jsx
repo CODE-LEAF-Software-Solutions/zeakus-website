@@ -153,7 +153,7 @@ function Reveal({ children, className = "", delay = 0 }) {
 }
 
 function CourseCard({ course, index }) {
-  const { openDemo } = useLeadModal();
+  const { openDemo, openEnquiry, openCustomEnquiry } = useLeadModal();
   const { resolveMedia } = useCms();
   const imageSrc = resolveMedia(course.img, "/images/course-hrm.webp");
   const tags = Array.isArray(course.tags)
@@ -237,8 +237,8 @@ function CourseCard({ course, index }) {
             <button
               type="button"
               className="course-act"
-              onClick={() => openDemo(course.title)}
-            ><T k="courses.x.book_a_demo" d="Book a Demo" /></button>
+              onClick={() => openEnquiry(course.title)}
+            >Enquire Now</button>
           </div>
         </div>
       </motion.article>
@@ -483,8 +483,10 @@ export default function Courses() {
         </p>
 
         <div className="course-cta-actions">
-          <a href="/contact" className="course-cta-primary">
-            <CalendarCheck size={14} /><T k="courses.x.schedule_free_counselling" d="Schedule Free Counselling" /></a>
+          <a href="/#mentors" className="course-cta-secondary">See Who Teaches</a>
+          <a href="/gallery#campus" className="course-cta-secondary">Explore Campus</a>
+          <button type="button" className="course-cta-primary" onClick={() => openCustomEnquiry({ heading: "Consult Us", emailKind: "admission" })}>
+            <CalendarCheck size={14} />Consult Us</button>
 
           <a
             href={`https://wa.me/${siteInfo.whatsapp}`}

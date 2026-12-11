@@ -21,7 +21,7 @@ import Vis from "../components/Vis";
 import "../styles/pages/GalleryBlogs.css";
 
 export default function Gallery() {
-  const { openDemo } = useLeadModal();
+  const { openDemo, openEnquiry } = useLeadModal();
   const { getList, getSlot, resolveMedia, siteInfo, getText } = useCms();
   const GALLERY_ITEMS = getList("gallery");
   const heroSlot = getSlot("gallery.hero_image", "/images/classroom.webp", {
@@ -113,8 +113,7 @@ export default function Gallery() {
                 type="button"
                 className="gb-btn-primary"
                 onClick={() => openDemo()}
-              ><T k="gallery.x.book_a_demo_class" d="Book a Demo Class" /></button>
-
+              ><T k="gallery.x.book_a_demo_class" d="Book a Demo" /></button>
               <a
                 href={siteInfo.instagram}
                 target="_blank"
@@ -188,6 +187,11 @@ export default function Gallery() {
         </div>
       </section>
 </Vis>
+
+      <section id="campus" className="gb-container" style={{ padding: "44px 0", display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+        <button type="button" className="gb-btn-primary" onClick={() => openDemo()}>Book a Demo</button>
+        <button type="button" className="gb-btn-outline" onClick={() => openEnquiry()}>Enquire Now</button>
+      </section>
 
       {lightboxIndex !== null &&
         filteredItems[lightboxIndex] &&

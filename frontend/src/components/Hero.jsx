@@ -131,7 +131,7 @@ function getInitials(name, fallback) {
 }
 
 export default function Hero() {
-  const { openDemo } = useLeadModal();
+  const { openDemo, openEnquiry } = useLeadModal();
   const { getText, getSlot, getList } = useCms();
   const extraReviews = getList("heroReviews").map((r) => ({
     ...r,
@@ -270,9 +270,9 @@ export default function Hero() {
               <button
                 type="button"
                 className="hero-secondary-btn"
-                onClick={() => openDemo()}
+                onClick={() => openEnquiry()}
               >
-                <T k="home.hero.btn_secondary" d="Book a Demo" />
+                Enquire Now
                 <ArrowRight size={15} />
               </button>
             </div>

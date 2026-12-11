@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from "react";
+import { useLeadModal } from "../components/LeadModal";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   GraduationCap,
@@ -71,6 +72,7 @@ function Reveal({ children, className = "", delay = 0 }) {
 export default function About() {
   usePageMeta(getRouteMeta("/about"));
   const { getList, getSlot, resolveMedia, getText } = useCms();
+  const { openDemo, openEnquiry } = useLeadModal();
   const statistics = getList("aboutStats");
   const pillars = getList("aboutPillars");
   const heroSlot = getSlot("about.hero_image", "/images/about-hero.webp", {
@@ -133,10 +135,9 @@ export default function About() {
                   <T k="about.hero.btn_primary" d="Explore Academic Divisions" />
                 </a>
 
-                <a href="/contact" className="about-btn-outline">
-                  <Users size={15} />
-                  <T k="about.hero.btn_outline" d="Meet Leadership" />
-                </a>
+                <button type="button" className="about-btn-outline" onClick={() => openEnquiry()}>
+                  <Users size={15} />Enquire Now
+                </button>
               </div>
 
               <div className="about-certifications">
@@ -508,18 +509,12 @@ export default function About() {
                 </div>
 
                 <div className="about-bottom-cta-actions">
-                  <a
-                    href="/contact"
-                    className="about-bottom-primary"
-                  >
-                    <Phone size={14} /><T k="about.x.call_free_counselling" d="Call Free Counselling" /></a>
-
-                  <a
-                    href={getText("about.cta.syllabus_url", "/files/placement-report.pdf")}
-                    className="about-bottom-secondary"
-                    download
-                  >
-                    <Download size={14} /><T k="about.x.download_syllabus" d="Download Syllabus" /></a>
+                  <button type="button" className="about-bottom-primary" onClick={() => openDemo()}>
+                    <Phone size={14} />Book a Demo
+                  </button>
+                  <button type="button" className="about-bottom-secondary" onClick={() => openEnquiry()}>
+                    <ArrowRight size={14} />Enquire Now
+                  </button>
                 </div>
 
               </div>

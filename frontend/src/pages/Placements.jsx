@@ -21,6 +21,7 @@ import { useCms, useSlotImage } from "../lib/cms";
 import { getRouteMeta } from "../data/seo";
 import { usePageMeta } from "../lib/usePageMeta";
 import T from "../components/T";
+import { useLeadModal } from "../components/LeadModal";
 import Vis from "../components/Vis";
 import "../styles/pages/Placements.css";
 
@@ -70,6 +71,7 @@ const stats = [
 export default function Placements() {
   usePageMeta(getRouteMeta("/placements"));
   const { getList, resolveMedia, siteInfo, getText } = useCms();
+  const { openCustomEnquiry, openApplication } = useLeadModal();
   const partners = getList("partners");
   const achievers = getList("alumni");
   const steps = getList("pathwaySteps");
@@ -102,10 +104,10 @@ export default function Placements() {
           </p>
 
           <div className="placement-hero-actions">
-            <a href="/contact#admission-form" className="placement-primary-btn">
-              <CalendarDays size={14} />
-              <T k="placements.hero.cta" d="Talk to Career Advisor" />
-            </a>
+            <button type="button" className="placement-primary-btn" onClick={() => openCustomEnquiry({ heading: "Talk to a Career Advisor", emailKind: "career" })}>
+              <CalendarDays size={14} />Talk to Career Advisor
+            </button>
+            <button type="button" className="placement-student-btn" onClick={() => openCustomEnquiry({ heading: "Consult Us", emailKind: "admission" })}>Consult Us</button>
           </div>
         </div>
 
@@ -365,15 +367,9 @@ export default function Placements() {
               </p>
 
               <div className="placement-cta-actions">
-                <a
-                  href={`mailto:${siteInfo.email}?subject=Hiring%20from%20Zeakus%20Institution`}
-                  className="placement-hire-btn"
-                ><T k="placements.x.hire_from_zeakus_institution" d="Hire from Zeakus Institution" /></a>
-
-                <a
-                  href="/contact#admission-form"
-                  className="placement-student-btn"
-                ><T k="placements.x.apply_as_student" d="Apply as Student" /></a>
+                <button type="button" className="placement-hire-btn" onClick={() => openCustomEnquiry({ heading: "Hire From ZEAKUS", emailKind: "hiring" })}>Hire From ZEAKUS Institution</button>
+                <button type="button" className="placement-student-btn" onClick={() => openApplication()}>Apply as Student</button>
+                <a href="mailto:christeena@zeakusinstitution.com?subject=Start%20Hiring%20With%20ZEAKUS" className="placement-student-btn">Start Hiring With Us</a>
               </div>
             </motion.div>
           </Vis>

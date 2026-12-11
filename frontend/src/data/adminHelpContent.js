@@ -446,11 +446,11 @@ export const HELP_TOPICS = [
     badge: "Leads & Inbox",
     sectionKeys: ["leads"],
     purpose:
-      "View and track incoming Quick Enquiry, Admissions Popup, and Book a Demo submissions captured from the website.",
+      "New website enquiries are delivered to enquiry@zeakusinstitution.com by email. This panel may show historical records created before the email-only workflow was enabled.",
     steps: [
-      "Click 'Enquiries' in the left sidebar (hint: 'Demo bookings & leads').",
+      "For new enquiries, open the enquiry@zeakusinstitution.com Google Workspace inbox. Use the subject prefix to identify the form category. The Enquiries panel is retained for historical records only.",
       "Click 'Refresh' to fetch the newest student submissions.",
-      "Check the coloured pill badge on each card: it shows the source type (ENQUIRY, POPUP, or DEMO) and review state (NEW or REVIEWED when connected to the live backend).",
+      "Older records may still show source and review-status badges. New website submissions are not added to this database list.",
       "To find a specific student, course, or keyword quickly, use your browser's Find shortcut (Ctrl+F on Windows / Cmd+F on Mac) or scan the source badge.",
       "Once a counselor calls or messages the student, click 'Mark Reviewed' (or 'Mark New' to reopen follow-up).",
     ],
@@ -475,11 +475,11 @@ export const HELP_TOPICS = [
     commonMistakes: [
       {
         mistake: "Expecting brand-new website enquiries to appear without refreshing.",
-        fix: "Click the 'Refresh' button at the top of the Enquiries panel to pull the latest records.",
+        fix: "New enquiries are sent to enquiry@zeakusinstitution.com. Refresh only to view historical database records.",
       },
       {
         mistake: "Confusing local preview mode with live database leads.",
-        fix: "Check the intro line at the top: 'Live ... stored in your Django database' indicates backend leads; 'captured in this browser' indicates local testing mode.",
+        fix: "New enquiries are handled in the Google Workspace inbox. The Enquiries panel only contains historical records or old local preview data.",
       },
     ],
     safetyTips: [

@@ -1068,3 +1068,7 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* CTA controls are buttons as well as links so popup actions share the same styling. */
+.course-cta-actions button.course-cta-primary { border: 0; cursor: pointer; font: inherit; }
+.course-cta-actions a.course-cta-secondary { display: inline-flex; align-items: center; justify-content: center; }
