@@ -40,9 +40,10 @@ export const SLOT_MANIFEST = [
     key: "home.hero_bg_mobile",
     group: "home",
     label: "Hero Background Graphic (Mobile Override)",
-    help: "Optional mobile-specific background image behind the hero card below 900px width (uses the desktop graphic if left default).",
+    help: "Optional mobile-specific background image behind the hero card below 760px width (inherits the desktop graphic when not customised).",
     fields: ["image"],
     defaultImage: "/images/hero-bg.webp",
+    inheritSlot: "home.hero_bg",
   },
   {
     key: "home.hero_student_female",

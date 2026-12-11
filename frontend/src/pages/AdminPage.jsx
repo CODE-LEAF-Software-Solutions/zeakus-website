@@ -1085,16 +1085,21 @@ function SlotPanel({ groups, intro, visPage = null, visSection = null, visLabel 
   const [error, setError] = useState("");
 
   const slots = SLOT_MANIFEST.filter((s) => groups.includes(s.group));
+  const resolveSlotFallback = (slot) =>
+    slot.inheritSlot
+      ? getSlot(slot.inheritSlot, slot.defaultImage).src
+      : slot.defaultImage;
 
   if (editKey) {
     const slot = slots.find((s) => s.key === editKey);
-    const live = getSlot(slot.key, slot.defaultImage);
+    const effectiveFallback = resolveSlotFallback(slot);
+    const live = getSlot(slot.key, effectiveFallback);
     const formFields = [
       {
         name: "media",
         label: "Photo",
         type: "image",
-        fallback: slot.defaultImage,
+        fallback: effectiveFallback,
       },
       ...(slot.fields.includes("eyebrow")
         ? [{ name: "eyebrow", label: "Small label above title" }]
@@ -1163,7 +1168,7 @@ function SlotPanel({ groups, intro, visPage = null, visSection = null, visLabel 
       )}
       <div className="zca-slots">
         {slots.map((slot) => {
-          const live = getSlot(slot.key, slot.defaultImage);
+          const live = getSlot(slot.key, resolveSlotFallback(slot));
           return (
             <article key={slot.key} className="zca-slot">
               <Thumb src={live.src} />
@@ -1171,7 +1176,11 @@ function SlotPanel({ groups, intro, visPage = null, visSection = null, visLabel 
                 <strong>{slot.label}</strong>
                 <span>{slot.help}</span>
                 <span className={`zca-pill ${live.isCustom ? "on" : "off"}`}>
-                  {live.isCustom ? "Customised" : "Original design"}
+                  {live.isCustom
+                    ? "Customised"
+                    : slot.inheritSlot
+                    ? "Inherited from Desktop"
+                    : "Original design"}
                 </span>
               </div>
               <div className="zca-actions">
