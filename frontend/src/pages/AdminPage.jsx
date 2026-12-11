@@ -2115,7 +2115,7 @@ function Tabs({ tabs }) {
 }
 
 const HOME_SECTIONS = [
-  ["hero", "Top banner", ["Hero"], ["images"]],
+  ["hero", "Top banner", ["Hero"], ["images", "reviews"]],
   ["features", "Feature cards", [], ["features"]],
   ["journey", "Career journey", ["Career Journey"], []],
   ["courses", "Featured courses", ["Featured Courses"], []],
@@ -2151,6 +2151,56 @@ function HomeSections({ tabs }) {
   );
 }
 
+function PageSections({ tabs }) {
+  const [open, setOpen] = useState(null);
+  const rows = new Map();
+  const row = (id, title, page) => {
+    if (!rows.has(id)) rows.set(id, { id, title, page, panels: [], texts: [] });
+    return rows.get(id);
+  };
+  let textEl = null;
+  tabs.forEach((t) => {
+    const el = t.render();
+    if (el.type === TextPanel) textEl = el;
+    else row(el.props.visSection || t.key, t.label, el.props.visPage).panels.push(el);
+  });
+  if (textEl) {
+    const pages = [].concat(textEl.props.page);
+    [...new Set(TEXT_MANIFEST.filter((e) => pages.includes(e.page)).map((e) => e.section))].forEach((name) => {
+      const vis = SECTION_VIS_MAP[name];
+      row(vis ? vis.section : name, vis?.label || name, vis?.page).texts.push(name);
+    });
+  }
+  return (
+    <div>
+      <p className="zca-intro">Pick a part of the page to change it.</p>
+      {[...rows.values()].map((r) => (
+        <div key={r.id} style={{ border: "1px solid #e3e3ea", borderRadius: 10, marginBottom: 8, padding: 12 }}>
+          <div style={{ display: "flex", gap: 8, justifyContent: "space-between", flexWrap: "wrap" }}>
+            <button type="button" className="zca-btn ghost" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
+              {open === r.id ? "▾" : "▸"} {r.title}
+            </button>
+            {r.page && <SectionVisPill page={r.page} section={r.id} label={r.title} />}
+          </div>
+          {open === r.id && (
+            <>
+              {r.panels.map((el, i) => <div key={i}>{el}</div>)}
+              {r.texts.length > 0 && <textEl.type {...textEl.props} key={r.id} intro={null} sectionPrefix={r.texts} simple />}
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const heroReviewFields = [
+  { name: "name", label: "Student name", required: true },
+  { name: "batch", label: "Course or batch" },
+  { name: "rating", label: "Rating (out of 5)" },
+  { name: "message", label: "What they said", required: true },
+];
+
 const SECTIONS = [
   {
     key: "home",
@@ -2160,6 +2210,21 @@ const SECTIONS = [
       <div className="zca-panel">
                 <HomeSections
           tabs={[
+            {
+              key: "reviews",
+              render: () => (
+                <ResourcePanel
+                  listKey="heroReviews"
+                  noun="testimonial"
+                  nounPlural="testimonials"
+                  fields={heroReviewFields}
+                  defaults={{ order: 0, is_published: true, rating: "5.0" }}
+                  thumbField=""
+                  renderMeta={(r) => r.batch}
+                  intro="Add more student testimonials. They appear after the first five, which you edit in the text boxes below."
+                />
+              ),
+            },
             {
               key: "images",
               label: "Backgrounds & Images",
@@ -2289,8 +2354,8 @@ const SECTIONS = [
     hint: "Photo, text, mission, stats, pillars",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page="about" title="Show / Hide About Page & Sections" />
-        <Tabs
+        <details><summary>Show or hide the whole page or a section</summary><PageVisibilityBar page="about" title="Show / Hide About Page & Sections" /></details>
+        <PageSections
           tabs={[
             {
               key: "images",
@@ -2364,8 +2429,8 @@ const SECTIONS = [
     hint: "Programs, syllabus, detail text",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page={["courses", "coursedetail"]} title="Show / Hide Courses & Course Detail Sections" />
-        <Tabs
+        <details><summary>Show or hide the whole page or a section</summary><PageVisibilityBar page={["courses", "coursedetail"]} title="Show / Hide Courses & Course Detail Sections" /></details>
+        <PageSections
           tabs={[
             {
               key: "list",
@@ -2407,8 +2472,8 @@ const SECTIONS = [
     hint: "Banner, stats, partners, alumni, steps",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page="placements" title="Show / Hide Placements Page & Sections" />
-        <Tabs
+        <details><summary>Show or hide the whole page or a section</summary><PageVisibilityBar page="placements" title="Show / Hide Placements Page & Sections" /></details>
+        <PageSections
           tabs={[
             {
               key: "images",
@@ -2501,8 +2566,8 @@ const SECTIONS = [
     hint: "Photos, hero image & categories",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page="gallery" title="Show / Hide Gallery Page & Sections" />
-        <Tabs
+        <details><summary>Show or hide the whole page or a section</summary><PageVisibilityBar page="gallery" title="Show / Hide Gallery Page & Sections" /></details>
+        <PageSections
           tabs={[
             {
               key: "photos",
@@ -2557,8 +2622,8 @@ const SECTIONS = [
     hint: "Articles, cover photos & sharing",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page={["blogs", "blogdetail"]} title="Show / Hide Blogs & Article Page Sections" />
-        <Tabs
+        <details><summary>Show or hide the whole page or a section</summary><PageVisibilityBar page={["blogs", "blogdetail"]} title="Show / Hide Blogs & Article Page Sections" /></details>
+        <PageSections
           tabs={[
             {
               key: "articles",
@@ -2613,8 +2678,8 @@ const SECTIONS = [
     hint: "Campus photo, GET IN TOUCH form, helplines",
     render: () => (
       <div className="zca-panel">
-        <PageVisibilityBar page="contact" title="Show / Hide Contact Page & Sections" />
-        <Tabs
+        <details><summary>Show or hide the whole page or a section</summary><PageVisibilityBar page="contact" title="Show / Hide Contact Page & Sections" /></details>
+        <PageSections
           tabs={[
             {
               key: "text",

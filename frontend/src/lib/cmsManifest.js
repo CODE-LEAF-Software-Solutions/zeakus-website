@@ -1252,6 +1252,7 @@ export const DEFAULT_LISTS = {
       footer: "Career-Ready Graduates",
     },
   ],
+  heroReviews: [],
   aboutStats: [
     {
       id: "astat-1",

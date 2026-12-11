@@ -132,7 +132,15 @@ function getInitials(name, fallback) {
 
 export default function Hero() {
   const { openDemo } = useLeadModal();
-  const { getText, getSlot } = useCms();
+  const { getText, getSlot, getList } = useCms();
+  const extraReviews = getList("heroReviews").map((r) => ({
+    ...r,
+    batch: r.batch || "",
+    rating: r.rating || "5.0",
+    initials: (r.name || "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
+    color: "#e9a16b",
+  }));
+  const reviewCount = testimonials.length + extraReviews.length;
   const heroBg = useSlotImage("home.hero_bg", "/images/hero-bg.webp");
   const heroBgMobile = getSlot("home.hero_bg_mobile", "/images/hero-bg.webp");
   const studentFemale = useSlotImage("home.hero_student_female", "/images/hero-student-1.webp");
@@ -144,7 +152,7 @@ export default function Hero() {
   useEffect(() => {
     if (paused || modalIndex !== null) return undefined;
     const testimonialInterval = setInterval(() => {
-      setActiveTestimonial((previous) => (previous + 1) % testimonials.length);
+      setActiveTestimonial((previous) => (previous + 1) % reviewCount);
     }, 3800);
 
     return () => clearInterval(testimonialInterval);
@@ -156,10 +164,10 @@ export default function Hero() {
       if (e.key === "Escape") {
         setModalIndex(null);
       } else if (e.key === "ArrowRight") {
-        setModalIndex((i) => (i === null ? null : (i + 1) % testimonials.length));
+        setModalIndex((i) => (i === null ? null : (i + 1) % reviewCount));
       } else if (e.key === "ArrowLeft") {
         setModalIndex((i) =>
-          i === null ? null : (i - 1 + testimonials.length) % testimonials.length
+          i === null ? null : (i - 1 + reviewCount) % reviewCount
         );
       }
     };
@@ -187,6 +195,7 @@ export default function Hero() {
       initials,
     };
   });
+  resolvedTestimonials.push(...extraReviews);
 
   const currentTestimonial = resolvedTestimonials[activeTestimonial];
   const needsReadMore =
