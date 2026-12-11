@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import SNAPSHOT from "../data/cmsSnapshot.json";
 import { normalizeWhatsAppNumber } from "./api";
 import { SITE } from "../data/siteData";
 import { isHiddenIn } from "./visibility";
@@ -373,9 +374,21 @@ function normalizeUrl(raw) {
   return raw;
 }
 
+const CACHE_KEY = "zeakus_cms_public_cache_v1";
+
+function readCmsCache() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(CACHE_KEY) || "null");
+    if (parsed && parsed.texts && parsed.slots && parsed.lists) return parsed;
+  } catch {
+    // ignore unreadable cache
+  }
+  return null;
+}
+
 export function CmsProvider({ children }) {
   const [rawState, setRawState] = useState(() =>
-    hasBackendApi() ? EMPTY_STATE : loadLocalCmsState()
+    hasBackendApi() ? readCmsCache() || SNAPSHOT : loadLocalCmsState()
   );
   const [mediaUrls, setMediaUrls] = useState({});
 
@@ -407,6 +420,14 @@ export function CmsProvider({ children }) {
       if (!res.ok) return;
       const data = await res.json();
       applyRemoteBundle(data);
+      try {
+        window.localStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({ texts: data?.texts || {}, slots: data?.slots || {}, lists: data?.lists || {} })
+        );
+      } catch {
+        // storage full or blocked: skip caching
+      }
     } catch {
       // Keep default/static fallback content if backend is unreachable
     }
