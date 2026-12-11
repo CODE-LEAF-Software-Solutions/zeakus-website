@@ -31,8 +31,16 @@ export const SLOT_MANIFEST = [
   {
     key: "home.hero_bg",
     group: "home",
-    label: "Hero Background Graphic",
-    help: "Decorative purple backdrop image behind the homepage hero card.",
+    label: "Hero Background Graphic (Desktop)",
+    help: "Backdrop image behind the homepage hero card on desktop screens.",
+    fields: ["image"],
+    defaultImage: "/images/hero-bg.webp",
+  },
+  {
+    key: "home.hero_bg_mobile",
+    group: "home",
+    label: "Hero Background Graphic (Mobile Override)",
+    help: "Optional mobile-specific background image behind the hero card below 900px width (uses the desktop graphic if left default).",
     fields: ["image"],
     defaultImage: "/images/hero-bg.webp",
   },

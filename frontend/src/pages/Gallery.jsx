@@ -22,20 +22,27 @@ import "../styles/pages/GalleryBlogs.css";
 
 export default function Gallery() {
   const { openDemo } = useLeadModal();
-  const { getList, getSlot, resolveMedia, siteInfo } = useCms();
+  const { getList, getSlot, resolveMedia, siteInfo, getText } = useCms();
   const GALLERY_ITEMS = getList("gallery");
   const heroSlot = getSlot("gallery.hero_image", "/images/classroom.webp", {
     eyebrow: "LIFE AT ZEAKUS",
     title: "Kaloor Smart Campus, Kochi",
   });
-  const [activeCategory, setActiveCategory] = useState("All");
+  const allLabel = getText("gallery.x.filter_all", "All");
+  const [activeCategory, setActiveCategory] = useState("__all__");
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
   usePageMeta(getRouteMeta("/gallery"));
 
-  const categories = ["All", ...new Set(GALLERY_ITEMS.map((item) => item.cat))];
+  const categories = [
+    { value: "__all__", label: allLabel },
+    ...[...new Set(GALLERY_ITEMS.map((item) => item.cat))].map((c) => ({
+      value: c,
+      label: c,
+    })),
+  ];
   const filteredItems = GALLERY_ITEMS.filter(
-    (item) => activeCategory === "All" || item.cat === activeCategory
+    (item) => activeCategory === "__all__" || item.cat === activeCategory
   );
 
   useEffect(() => {
@@ -142,15 +149,15 @@ export default function Gallery() {
             <div className="gb-filters">
               {categories.map((cat) => (
                 <button
-                  key={cat}
+                  key={cat.value}
                   type="button"
-                  className={cat === activeCategory ? "active" : ""}
+                  className={cat.value === activeCategory ? "active" : ""}
                   onClick={() => {
-                    setActiveCategory(cat);
+                    setActiveCategory(cat.value);
                     setLightboxIndex(null);
                   }}
                 >
-                  {cat}
+                  {cat.label}
                 </button>
               ))}
             </div>

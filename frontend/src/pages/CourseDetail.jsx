@@ -17,7 +17,7 @@ import T from "../components/T";
 
 export default function CourseDetail() {
   const { slug } = useParams();
-  const { getList, resolveMedia, siteInfo } = useCms();
+  const { getList, resolveMedia, siteInfo, getText } = useCms();
   const cmsCourses = getList("courses");
   const course = cmsCourses.find((c) => c.slug === slug);
   const { openDemo, openEnquiry } = useLeadModal();
@@ -185,7 +185,7 @@ export default function CourseDetail() {
       </Section>
 
       <CTABand
-        title={`Interested in ${course.title}?`}
+        title={`${getText("coursedetail.interested_prefix", "Interested in")} ${course.title}?`}
         text={<T k="coursedetail.talk_to_our_team_or" d="Talk to our team or join a free demo class." />}
       >
         <button

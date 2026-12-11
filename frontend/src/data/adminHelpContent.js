@@ -14,28 +14,28 @@ export const HELP_TOPICS = [
       "Learn how the ZEAKUS admin panel works so you can safely update text, photos, courses, and leads without touching any code.",
     steps: [
       "Pick a page from the dark purple menu on the left (on mobile, tap the ☰ menu button at the top left).",
-      "Use the tabs at the top of that page (for example: Images & Graphics, Page Text, Mentors) to switch between sections of that page.",
+      "Use the tabs at the top of that page (for example: Backgrounds & Images, Page Text & Reviews, Mentors) to switch between sub-parts of that page.",
+      "Use the 'Show / Hide ... Sections' bar at the top of any page (or the switch inside a section header) to show or hide an entire page or individual sections immediately — with built-in Undo / Redo.",
       "For lists like Courses or Blogs, click '+ Add ...' to create a new item, or click 'Edit' beside an existing item.",
       "Watch the status badge: 'Unsaved changes' means your edits are only in your screen preview. Nothing changes on the public website until you click 'Save changes'.",
-      "Click 'Undo changes' if you want to cancel your current unsaved edits and go back to what was on the screen when you opened the form.",
-      "Click 'Reset to saved version' (red outline button) if you want to reload the last saved copy from the server. It asks for confirmation first and never deletes saved items.",
+      "Use the 'Undo' and 'Redo' buttons on any text editor, image slot, item form, or visibility bar to step backward or forward through your edits without modifying saved content.",
       "After saving, click 'View website ↗' at the bottom left to preview the live site in a new tab.",
     ],
     fields: [
+      {
+        name: "Inline Show / Hide switches",
+        detail:
+          "Available directly on each page and in section headers so you can temporarily hide any section (or a whole page) from visitors without deleting content. Includes Undo / Redo.",
+      },
       {
         name: "Unsaved changes pill & navigation guard",
         detail:
           "If you edit a field and try to switch pages, tabs, Cancel, or Sign out before saving, a popup warns you so edits are not lost by accident.",
       },
       {
-        name: "Undo changes",
+        name: "Undo & Redo",
         detail:
-          "Stays disabled until you make an edit. Reverts text, repeatable lines, and image/video selections back to when you opened the form — with zero server calls.",
-      },
-      {
-        name: "Reset to saved version",
-        detail:
-          "Available on saved items, photo slots, and Page Text. Opens a confirmation dialog first and reloads the last saved version without deleting your record.",
+          "Multi-step history lets you step back through text edits, repeatable lines, and image/video selections — and Redo if you change your mind — with zero server calls until you click Save.",
       },
       {
         name: "Published on website & Order",
@@ -49,7 +49,7 @@ export const HELP_TOPICS = [
       "Check your spelling and previews inside the form.",
       "Ensure 'Published on website' is ticked if visitors should see the item immediately.",
       "Click the purple 'Save changes' (or 'Add ...') button. Wait for the green confirmation banner before leaving.",
-      "If using local browser mode (without a live backend API), go to Site-wide → Export / Reset → 'Export cms-config.json' to download a backup file.",
+      "Go to Header, Footer & Contact → Backup (Export / Import) → 'Export cms-config.json' anytime to download an offline backup of your CMS configuration.",
     ],
     commonMistakes: [
       {
@@ -57,13 +57,13 @@ export const HELP_TOPICS = [
         fix: "Wait for the 'Unsaved changes' badge to become 'All changes saved' or see the green saved notice after clicking 'Save changes'.",
       },
       {
-        mistake: "Confusing 'Reset to saved version' inside a form with 'Reset Everything' in Site-wide backup.",
-        fix: "'Reset to saved version' only reloads the current item's saved version. Only 'Site-wide → Export / Reset → Reset Entire Website' restores factory defaults.",
+        mistake: "Deleting an item permanently when you only wanted to hide a section for a week.",
+        fix: "Use the inline 'Show / Hide' switch on the page bar or uncheck 'Published on website' on an individual item instead of deleting.",
       },
     ],
     safetyTips: [
-      "Enquiries and Demo bookings are never wiped when you click Undo or Reset on content forms.",
-      "Test changes safely: edit a field, review it, and click 'Undo changes' if you are just practicing.",
+      "Enquiries and Demo bookings are never wiped when you click Undo, Redo, or toggle Show / Hide.",
+      "Test edits safely: type changes, review them, and click 'Undo' to step back whenever practicing.",
       "Always leave 'Support' contact details unchanged unless the institute's official phone/email actually changes.",
     ],
   },
@@ -76,10 +76,10 @@ export const HELP_TOPICS = [
       "Manage everything visitors see first on the homepage: hero graphics and text, highlight cards, Voices of Achievers video stories, Faculty Mentors, Campus Life videos, and Career Insights videos.",
     steps: [
       "Open 'Home Page' in the left sidebar.",
-      "Use 'Images & Graphics' to replace the Hero Background Graphic, Hero Student portraits (Left/Female & Right/Male), or Career Journey Campus Photo.",
-      "Use 'Page Text' to search or expand sections like Hero Section and edit headlines, buttons, or descriptions.",
-      "Use 'Hero Highlights' to update the 3 feature cards right below the hero.",
-      "Use 'Voices of Achievers', 'Mentors', 'Campus Life Videos', or 'Career Insights Videos' to add, reorder, hide, or edit cards.",
+      "Use the 'Show / Hide Home Page Sections' bar at the top to toggle Hero, Features, Testimonials, Mentors, Campus Life Videos, Career Insights, or Admission CTA on or off.",
+      "Use 'Backgrounds & Images' to update Desktop & Mobile Hero Background Graphics, Hero Student cutouts, or Career Journey Campus Photo.",
+      "Use 'Page Text & Reviews' to edit hero headlines, buttons, review scores, hero testimonial quote, admission CTA copy, and stat numbers.",
+      "Use 'Hero Highlights', 'Voices of Achievers', 'Mentors', 'Campus Life Videos', or 'Career Insights Videos' to manage lists and hide/publish items.",
     ],
     fields: [
       {
@@ -101,9 +101,9 @@ export const HELP_TOPICS = [
     mediaRequirements:
       "Images: up to 12 MB (use transparent portraits if replacing Left/Right Hero Student cutouts so backgrounds blend neatly). Videos: MP4, WebM, or QuickTime up to 80 MB.",
     publishSteps: [
-      "Inside Images & Graphics or Page Text, click 'Save changes' after editing.",
+      "Inside Backgrounds & Images or Page Text & Reviews, click 'Save changes' after editing.",
       "On list tabs (Highlights, Mentors, Videos), click 'Save changes' inside the item form, or use 'Publish' / 'Hide' directly in the list row.",
-      "Click 'View website ↗' and refresh the homepage to inspect desktop spacing.",
+      "Click 'View website ↗' and refresh the homepage to inspect desktop and mobile spacing.",
     ],
     commonMistakes: [
       {
@@ -116,8 +116,8 @@ export const HELP_TOPICS = [
       },
     ],
     safetyTips: [
-      "In Images & Graphics, clicking 'Reset / Remove' on a photo restores the original bundled graphic preview; save only when you want that change live.",
-      "Use the 'Hide' button on a video or mentor to pause showing it temporarily without deleting it.",
+      "Click 'Undo' if you picked the wrong photo or edited hero text by mistake before saving.",
+      "Use the inline Show / Hide switch or 'Hide' on an item to pause showing content temporarily without deleting it.",
     ],
   },
   {
@@ -169,7 +169,7 @@ export const HELP_TOPICS = [
     ],
     safetyTips: [
       "Keep Statistics limited to the 4 key metrics so the 4-card grid stays balanced.",
-      "Use 'Undo changes' to discard experimental wording before saving.",
+      "Use 'Undo' and 'Redo' to compare or revert wording changes safely before clicking 'Save changes'.",
     ],
   },
   {
@@ -219,7 +219,7 @@ export const HELP_TOPICS = [
       },
     ],
     mediaRequirements:
-      "Course Card Photo accepts image files up to 12 MB (or paste an existing /images/... path). Click 'Reset / Remove' to remove an optional photo and restore the saved/default state.",
+      "Course Card Photo accepts image files up to 12 MB (or paste an existing /images/... path). Click 'Remove photo' to remove an optional photo (and use 'Undo' if needed before saving).",
     publishSteps: [
       "Double-check URL Slug has no spaces and every Curriculum Module / FAQ line contains '|'.",
       "Ensure 'Published on website' is checked.",
@@ -337,7 +337,7 @@ export const HELP_TOPICS = [
     ],
     safetyTips: [
       "Note: Gallery Photos require an image, so use 'Replace file' to swap an image cleanly rather than removing it.",
-      "Use 'Undo changes' if you picked the wrong file or edited a caption before clicking 'Save changes', and click 'Hide' on a row to take a photo off the website without deleting it.",
+      "Use 'Undo' if you picked the wrong file or edited a caption before clicking 'Save changes', and click 'Hide' on a row to take a photo off the website without deleting it.",
     ],
   },
   {
@@ -391,7 +391,7 @@ export const HELP_TOPICS = [
     ],
     safetyTips: [
       "Untick 'Published on website' to draft long articles safely without showing half-finished text to visitors.",
-      "Use 'Undo changes' to discard unfinished paragraph edits safely.",
+      "Use 'Undo' and 'Redo' while drafting to move safely between edits without losing work.",
     ],
   },
   {
@@ -403,10 +403,11 @@ export const HELP_TOPICS = [
       "Update the Contact Us hero campus photo and caption overlay, manage Specialized Helpline cards at the bottom of Contact Us, and edit page headings/form copy. (Main phone numbers and address live in Site-wide → Contact & Social.)",
     steps: [
       "Open 'Contact Page' from the left menu.",
+      "Use 'Show / Hide Contact Page & Sections' at the top to toggle Contact Hero, Location Details, GET IN TOUCH Form, or Helplines.",
       "Under 'Campus Photo', click 'Edit' or 'Customise' on 'Contact Campus Photo' to change the campus image, Caption Title, or Caption Subtitle.",
       "Under 'Specialized Helplines', click '+ Add helpline' or 'Edit' to update Desk Title, Description, Phone Number *, WhatsApp URL, and Icon.",
-      "Under 'Page Text', edit Contact Us headings, labels, or enquiry form wording.",
-      "To update the main header/footer phone numbers, email, WhatsApp, or campus address everywhere, open 'Site-wide → Contact & Social'.",
+      "Under 'Page Text & Enquiry Form', edit Contact Us headings, labels, form placeholders, button copy, or confirmation wording.",
+      "To update the main header/footer phone numbers, email, WhatsApp, or campus address everywhere, open 'Header, Footer & Contact → Contact & WhatsApp'.",
     ],
     fields: [
       {
@@ -427,7 +428,7 @@ export const HELP_TOPICS = [
     commonMistakes: [
       {
         mistake: "Updated Contact Page Text, but Header and Footer phone numbers still show the old number.",
-        fix: "Global phone numbers, email, WhatsApp, and campus address live under 'Site-wide → Contact & Social', not Contact Page Text.",
+        fix: "Global phone numbers, email, WhatsApp, and campus address live under 'Header, Footer & Contact → Contact & WhatsApp'.",
       },
       {
         mistake: "WhatsApp link fails validation.",
@@ -527,18 +528,57 @@ export const HELP_TOPICS = [
     ],
   },
   {
+    id: "popups",
+    label: "Popups & Modals",
+    badge: "Admissions, Demo & Enquire",
+    sectionKeys: ["popups"],
+    purpose:
+      "Edit every word and option inside the website's popups: the automatic 'Admissions Have Started!' popup, Book a Demo / Enquire Now modals (labels, placeholders, time slots, confirmation messages), and the Video popup.",
+    steps: [
+      "Select 'Popups & Modals' in the left sidebar.",
+      "Open 'Admissions Welcome Popup' to edit its badge, headline, stats (Next Batch, Format, Placement), phone placeholder, submit/dismiss buttons, and confirmation text.",
+      "Open 'Book a Demo & Enquire Modals' to edit Demo vs Enquire headings, perks list, contact method chips, Preferred Time Slots (one slot per line), field labels, and thank-you screens.",
+      "Open 'Video & Shared Popups' to edit video unavailable copy and shared breadcrumb labels.",
+      "Click 'Save changes' after editing — use 'Undo' / 'Redo' anytime before saving.",
+    ],
+    fields: [
+      {
+        name: "Preferred Time Slots (Demo Modal)",
+        detail: "Enter one time slot option per line (press Enter between slots). Visitors pick one from the dropdown.",
+      },
+      {
+        name: "Admissions Popup Enabled / Dismiss",
+        detail: "Visitors can still dismiss the popup with the close or 'Explore Website First' button; all copy is editable right here.",
+      },
+    ],
+    mediaRequirements: "Popup logos automatically use the Footer White / Crest logo uploaded in Header, Footer & Contact → Logos.",
+    publishSteps: [
+      "Click 'Save changes' inside the active popup tab.",
+      "Visit the live website via 'View website ↗' and open 'Book a Demo' or 'Enquire Now' to verify your changes.",
+    ],
+    commonMistakes: [
+      {
+        mistake: "Demo time slots all appeared as one single dropdown line.",
+        fix: "Put each time slot on its own separate line inside 'Preferred Time Slots (one per line)'.",
+      },
+    ],
+    safetyTips: [
+      "Keep confirmation messages clear about what happens next (e.g., WhatsApp / phone callback).",
+    ],
+  },
+  {
     id: "policies",
-    label: "Policies & Pages",
+    label: "Policies & Extra Pages",
     badge: "Privacy, Terms, Refund & Careers",
     sectionKeys: ["policies"],
     purpose:
-      "Edit Privacy Policy, Terms of Service, Refund & Cancellation Policy, Careers, Hire Our Graduates, and 404 Page text, or show/hide those pages across the website.",
+      "Edit Privacy Policy, Terms of Service, Refund & Cancellation Policy, Careers, Hire Our Graduates, and 404 Page text, or show/hide those pages directly from the top visibility bar.",
     steps: [
-      "Open 'Policies & Pages' in the left sidebar.",
-      "Choose 'Privacy, Terms & Refund' to edit any legal or policy page.",
+      "Open 'Policies & Extra Pages' in the left sidebar.",
+      "Use the inline 'Show / Hide ...' bar inside Privacy, Terms & Refund, Careers Page, or Hire Graduates Page to turn whole pages or individual sections on or off.",
       "In 'Page Content', start each section with '## Heading' on its own line, write the paragraph below it, and leave one blank line before the next '## Heading'.",
       "Keep 'Optional Notice Banner (leave blank to hide)' empty if you do not want a highlighted notice banner at the top of the page.",
-      "Use the 'Careers Page', 'Hire Graduates Page', or '404 Page' tabs to edit headings, role cards, and call-to-action copy on those pages, and click 'Save changes'.",
+      "Use 'Careers Page', 'Hire Graduates Page', or '404 Page' tabs to edit headings, role cards, and call-to-action copy, and click 'Save changes'.",
     ],
     fields: [
       {
@@ -549,7 +589,7 @@ export const HELP_TOPICS = [
       {
         name: "{email} and {phone} placeholders",
         detail:
-          "Using {email} or {phone} inside a policy automatically fills in your Contact Email / Primary Phone from Site-wide → Contact & Social.",
+          "Using {email} or {phone} inside a policy automatically fills in your Contact Email / Primary Phone from Header, Footer & Contact → Contact & WhatsApp.",
       },
     ],
     mediaRequirements: "No image uploads are required on legal, Careers, or Hire text pages.",
@@ -568,22 +608,22 @@ export const HELP_TOPICS = [
       },
     ],
     safetyTips: [
-      "Use 'Undo changes' or 'Reset to saved version' at any time while editing policies without deleting the live page.",
+      "Use 'Undo' and 'Redo' at any time while editing policies without deleting or unpublishing the live page.",
     ],
   },
   {
     id: "site",
-    label: "Site-wide Settings",
+    label: "Header, Footer & Contact",
     badge: "Logos, Contact & Backup",
     sectionKeys: ["site"],
     purpose:
-      "Manage settings that apply across every page at once: phone numbers, email, WhatsApp, campus address, Instagram link, header/footer logos, popup/footer copy, JSON backup export/import, and admin password.",
+      "Manage settings that apply across every page at once: phone numbers, email, WhatsApp, campus address, Instagram link, header/footer logos, navigation menu items, footer text, JSON backup export/import, and admin password.",
     steps: [
-      "Open 'Site-wide' in the left sidebar.",
-      "Under 'Contact & Social', edit global phone numbers, WhatsApp, email, campus address, or Instagram URL once to update Header, Footer, Contact Us, and Lead forms everywhere, then click 'Save changes'.",
+      "Open 'Header, Footer & Contact' in the left sidebar.",
+      "Under 'Contact & WhatsApp', edit global phone numbers, WhatsApp, email, enquiry alert email, campus address, or Instagram URL once to update Header, Footer, Contact Us, and Lead forms everywhere, then click 'Save changes'.",
       "Under 'Logos', replace the Header Logo or Footer White Logo crest.",
-      "Use the 'Footer' tab for all footer text, 'Book a Demo Popup' for the demo/enquiry popup (labels, placeholders, time slots, messages), 'Navbar & Other Popups' for menu names and the 'Admissions Have Started!' popup, and 'Policies & Pages' in the sidebar for Careers, Hire, and Policy pages.",
-      "Under 'Export / Reset', click 'Export cms-config.json' regularly to save a full offline backup.",
+      "Use 'Header & Navbar' to edit menu item labels and the top-right action button, and 'Footer' for all footer text, columns, software tags, and bottom links.",
+      "Under 'Backup (Export / Import)', click 'Export cms-config.json' regularly to save a full offline backup.",
       "Under 'Account', update your admin login password (minimum 8 characters).",
     ],
     fields: [
@@ -595,28 +635,24 @@ export const HELP_TOPICS = [
       {
         name: "Export cms-config.json & Import config JSON",
         detail:
-          "Exports or imports a JSON bundle of your text edits, slots, and lists (and uploaded browser media in local testing mode; live backend uploads remain on the server). In local mode, you can also place the exported file in public/cms-config.json before building.",
+          "Exports or imports a JSON bundle of your text edits, slots, and lists (and uploaded browser media in local testing mode; live backend uploads remain on the server).",
       },
     ],
     mediaRequirements:
       "Logos accept image files up to 12 MB (use crisp PNG/WebP with transparent background where possible). Keep the Footer White Logo light-colored so it remains readable on dark purple.",
     publishSteps: [
-      "Click 'Save changes' inside Contact & Social, Logos, Footer, Book a Demo Popup, Navbar & Other Popups, or Careers, Hire & Policies.",
-      "Always export a backup (`Export cms-config.json`) before major redesigns or importing an older JSON config.",
+      "Click 'Save changes' inside Contact & WhatsApp, Logos, Header & Navbar, or Footer.",
+      "Always export a backup (`Export cms-config.json`) before importing an older JSON config.",
     ],
     commonMistakes: [
       {
         mistake: "Uploading a dark-colored logo into Footer White Logo so it disappears against the purple footer.",
-        fix: "Use a white/light version of the crest for Footer White Logo, or click 'Reset' on the slot to restore the default white logo.",
-      },
-      {
-        mistake: "Clicking 'Reset Entire Website to Original Design' when trying to revert just one text field.",
-        fix: "Never use 'Reset Entire Website' for small edits — use 'Undo changes' or 'Reset to saved version' inside the individual page editor instead.",
+        fix: "Use a white/light version of the crest for Footer White Logo, or click 'Undo' before saving.",
       },
     ],
     safetyTips: [
-      "Keep a dated copy of cms-config.json before importing a new config file or using 'Reset Entire Website to Original Design'.",
-      "Importing cms-config.json overwrites current CMS customizations, and 'Reset Entire Website' wipes custom edits back to bundled defaults.",
+      "Keep a dated copy of cms-config.json before importing a config file.",
+      "Importing cms-config.json replaces current CMS text, media references, and lists — export a fresh backup right before importing.",
     ],
   },
 ];
@@ -722,7 +758,7 @@ const FIELD_HELP_COMMON = {
   },
   media: {
     title: "Slot Photo Upload",
-    body: "Accepts image files up to 12 MB. Click 'Reset / Remove' to revert a custom upload back to the original bundled artwork after saving.",
+    body: "Accepts image files up to 12 MB. Click 'Remove photo' (or 'Undo') if you want to remove a custom upload or step back before saving.",
   },
   src: {
     title: "Video Upload",

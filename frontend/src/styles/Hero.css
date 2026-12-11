@@ -524,7 +524,7 @@
         rgba(232, 215, 252, 0.83) 48%,
         rgba(255, 244, 226, 0.89) 100%
       ),
-      var(--hero-bg, url("/images/hero-bg.webp"));
+      var(--hero-bg-mobile, var(--hero-bg, url("/images/hero-bg.webp")));
     background-position: center, 14% top;
     background-size: cover, cover;
   }

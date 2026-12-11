@@ -198,26 +198,29 @@ export function snapshotsDiffer(a, b) {
 }
 
 /**
- * Shared Undo / Reset / Save-lock hook for CMS record & media forms.
+ * Shared Undo / Redo / Save-lock hook for CMS record & media forms.
  * Keeps no sensitive values in localStorage.
  */
 export function useUndoResetForm({
   editorId,
   buildSnapshot,
   itemKey,
-  onReloadSaved,
 }) {
-  const { requestConfirm, guardNavigation } = useAdminUnsaved();
+  const { guardNavigation } = useAdminUnsaved();
   const [baseline, setBaseline] = useState(() =>
     cloneFormSnapshot(buildSnapshot())
   );
-  const [state, setState] = useState(() => cloneFormSnapshot(baseline));
+  const [history, setHistory] = useState(() => ({
+    past: [],
+    present: cloneFormSnapshot(baseline),
+    future: [],
+  }));
   const [fileResetKey, setFileResetKey] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [resetting, setResetting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const prevItemKeyRef = useRef(itemKey);
+  const lastBatchRef = useRef({ key: null, ts: 0 });
 
   // Re-baseline cleanly only when switching to a different record
   useEffect(() => {
@@ -225,103 +228,141 @@ export function useUndoResetForm({
       prevItemKeyRef.current = itemKey;
       const fresh = cloneFormSnapshot(buildSnapshot());
       setBaseline(fresh);
-      setState(cloneFormSnapshot(fresh));
+      setHistory({
+        past: [],
+        present: cloneFormSnapshot(fresh),
+        future: [],
+      });
+      lastBatchRef.current = { key: null, ts: 0 };
       setFileResetKey((n) => n + 1);
       setError("");
       setNotice("");
     }
   }, [itemKey, buildSnapshot]);
 
+  const state = history.present;
   const hasChanges = useMemo(
     () => snapshotsDiffer(state, baseline),
     [state, baseline]
   );
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
 
   useRegisterUnsaved(editorId, hasChanges);
 
-  const updateValue = useCallback((name, value) => {
-    setState((prev) => ({
-      ...prev,
-      values: { ...prev.values, [name]: value },
-    }));
+  const commitChange = useCallback((computeNext, batchKey = null) => {
+    const now = Date.now();
+    const coalesce =
+      batchKey !== null &&
+      lastBatchRef.current.key === batchKey &&
+      now - lastBatchRef.current.ts < 650;
+    lastBatchRef.current = { key: batchKey, ts: now };
+
+    setHistory((prev) => {
+      const next = cloneFormSnapshot(computeNext(prev.present));
+      if (!snapshotsDiffer(next, prev.present)) return prev;
+      if (coalesce && prev.past.length > 0) {
+        return {
+          past: prev.past,
+          present: next,
+          future: [],
+        };
+      }
+      return {
+        past: [...prev.past.slice(-39), cloneFormSnapshot(prev.present)],
+        present: next,
+        future: [],
+      };
+    });
     setNotice("");
   }, []);
 
-  const pickFile = useCallback((name, file) => {
-    setState((prev) => ({
-      ...prev,
-      files: { ...prev.files, [name]: file },
-      cleared: { ...prev.cleared, [name]: false },
-      urlInputs: { ...prev.urlInputs, [name]: "" },
-    }));
-    setNotice("");
-  }, []);
+  const updateValue = useCallback(
+    (name, value) => {
+      commitChange(
+        (prev) => ({
+          ...prev,
+          values: { ...prev.values, [name]: value },
+        }),
+        `val:${name}`
+      );
+    },
+    [commitChange]
+  );
 
-  const changeUrl = useCallback((name, val) => {
-    setState((prev) => ({
-      ...prev,
-      urlInputs: { ...prev.urlInputs, [name]: val },
-      files: { ...prev.files, [name]: null },
-      cleared: { ...prev.cleared, [name]: false },
-    }));
-    setNotice("");
-  }, []);
+  const pickFile = useCallback(
+    (name, file) => {
+      commitChange((prev) => ({
+        ...prev,
+        files: { ...prev.files, [name]: file },
+        cleared: { ...prev.cleared, [name]: false },
+        urlInputs: { ...prev.urlInputs, [name]: "" },
+      }));
+    },
+    [commitChange]
+  );
 
-  const clearMedia = useCallback((name) => {
-    setState((prev) => ({
-      ...prev,
-      files: { ...prev.files, [name]: null },
-      urlInputs: { ...prev.urlInputs, [name]: "" },
-      cleared: { ...prev.cleared, [name]: true },
-    }));
-    setFileResetKey((n) => n + 1);
-    setNotice("");
-  }, []);
+  const changeUrl = useCallback(
+    (name, val) => {
+      commitChange(
+        (prev) => ({
+          ...prev,
+          urlInputs: { ...prev.urlInputs, [name]: val },
+          files: { ...prev.files, [name]: null },
+          cleared: { ...prev.cleared, [name]: false },
+        }),
+        `url:${name}`
+      );
+    },
+    [commitChange]
+  );
 
-  // Local-only Undo: reverts to baseline when editor opened, zero API calls
+  const clearMedia = useCallback(
+    (name) => {
+      commitChange((prev) => ({
+        ...prev,
+        files: { ...prev.files, [name]: null },
+        urlInputs: { ...prev.urlInputs, [name]: "" },
+        cleared: { ...prev.cleared, [name]: true },
+      }));
+      setFileResetKey((n) => n + 1);
+    },
+    [commitChange]
+  );
+
   const undoChanges = useCallback(() => {
-    if (!hasChanges || saving || resetting) return;
-    setState(cloneFormSnapshot(baseline));
+    if (!canUndo || saving) return;
+    lastBatchRef.current = { key: null, ts: 0 };
+    setHistory((prev) => {
+      if (prev.past.length === 0) return prev;
+      const previous = prev.past[prev.past.length - 1];
+      return {
+        past: prev.past.slice(0, -1),
+        present: previous,
+        future: [cloneFormSnapshot(prev.present), ...prev.future.slice(0, 39)],
+      };
+    });
     setFileResetKey((n) => n + 1);
     setError("");
-    setNotice("Discarded unsaved edits and restored form values.");
-  }, [baseline, hasChanges, resetting, saving]);
+    setNotice("Undid last change.");
+  }, [canUndo, saving]);
 
-  // Confirmed Reset: restores last saved server version without deleting the record
-  const confirmResetToSaved = useCallback(
-    ({ noun = "item", onAfterReload } = {}) => {
-      if (saving || resetting) return;
-      requestConfirm({
-        title: `Reset ${noun} to saved version?`,
-        message:
-          "This will discard all unsaved text, list, and media changes in this form and restore the last saved version from the server. Your saved record and published website will not be deleted.",
-        confirmLabel: "Reset to saved version",
-        cancelLabel: "Keep editing",
-        tone: "warning",
-        onConfirm: async () => {
-          setResetting(true);
-          setError("");
-          try {
-            const freshRecord = onReloadSaved ? await onReloadSaved() : null;
-            const rebuilt = cloneFormSnapshot(
-              onAfterReload ? onAfterReload(freshRecord) : buildSnapshot(freshRecord)
-            );
-            setBaseline(rebuilt);
-            setState(cloneFormSnapshot(rebuilt));
-            setFileResetKey((n) => n + 1);
-            setNotice("Restored the last saved version.");
-          } catch (err) {
-            setError(
-              err?.message || "Could not reload the saved version from server."
-            );
-          } finally {
-            setResetting(false);
-          }
-        },
-      });
-    },
-    [buildSnapshot, onReloadSaved, requestConfirm, resetting, saving]
-  );
+  const redoChanges = useCallback(() => {
+    if (!canRedo || saving) return;
+    lastBatchRef.current = { key: null, ts: 0 };
+    setHistory((prev) => {
+      if (prev.future.length === 0) return prev;
+      const next = prev.future[0];
+      return {
+        past: [...prev.past.slice(-39), cloneFormSnapshot(prev.present)],
+        present: next,
+        future: prev.future.slice(1),
+      };
+    });
+    setFileResetKey((n) => n + 1);
+    setError("");
+    setNotice("Re-applied change.");
+  }, [canRedo, saving]);
 
   const guardClose = useCallback(
     (onClose) => {
@@ -345,9 +386,10 @@ export function useUndoResetForm({
     cleared: state.cleared,
     fileResetKey,
     hasChanges,
+    canUndo,
+    canRedo,
     saving,
     setSaving,
-    resetting,
     error,
     setError,
     notice,
@@ -357,13 +399,99 @@ export function useUndoResetForm({
     changeUrl,
     clearMedia,
     undoChanges,
-    confirmResetToSaved,
+    redoChanges,
     guardClose,
     markSaved: (savedSnapshot) => {
       const next = cloneFormSnapshot(savedSnapshot || state);
       setBaseline(next);
-      setState(cloneFormSnapshot(next));
+      setHistory({
+        past: [],
+        present: cloneFormSnapshot(next),
+        future: [],
+      });
+      lastBatchRef.current = { key: null, ts: 0 };
       setFileResetKey((n) => n + 1);
     },
+  };
+}
+
+/**
+ * Shared step-by-step Undo / Redo draft hook for dictionary-backed panels (e.g. TextPanel).
+ */
+export function useUndoRedoDraft(scopeKey = "default") {
+  const [history, setHistory] = useState({ past: [], present: {}, future: [] });
+  const prevScopeRef = useRef(scopeKey);
+  const lastBatchRef = useRef({ key: null, ts: 0 });
+
+  useEffect(() => {
+    if (prevScopeRef.current !== scopeKey) {
+      prevScopeRef.current = scopeKey;
+      setHistory({ past: [], present: {}, future: [] });
+      lastBatchRef.current = { key: null, ts: 0 };
+    }
+  }, [scopeKey]);
+
+  const setField = useCallback((key, value) => {
+    const now = Date.now();
+    const coalesce =
+      lastBatchRef.current.key === key && now - lastBatchRef.current.ts < 650;
+    lastBatchRef.current = { key, ts: now };
+
+    setHistory((prev) => {
+      if (prev.present[key] === value) return prev;
+      const next = { ...prev.present, [key]: value };
+      if (coalesce && prev.past.length > 0) {
+        return { past: prev.past, present: next, future: [] };
+      }
+      return {
+        past: [...prev.past.slice(-39), { ...prev.present }],
+        present: next,
+        future: [],
+      };
+    });
+  }, []);
+
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
+
+  const undo = useCallback(() => {
+    lastBatchRef.current = { key: null, ts: 0 };
+    setHistory((prev) => {
+      if (!prev.past.length) return prev;
+      const previous = prev.past[prev.past.length - 1];
+      return {
+        past: prev.past.slice(0, -1),
+        present: previous,
+        future: [{ ...prev.present }, ...prev.future.slice(0, 39)],
+      };
+    });
+  }, []);
+
+  const redo = useCallback(() => {
+    lastBatchRef.current = { key: null, ts: 0 };
+    setHistory((prev) => {
+      if (!prev.future.length) return prev;
+      const next = prev.future[0];
+      return {
+        past: [...prev.past.slice(-39), { ...prev.present }],
+        present: next,
+        future: prev.future.slice(1),
+      };
+    });
+  }, []);
+
+  const clear = useCallback(() => {
+    lastBatchRef.current = { key: null, ts: 0 };
+    setHistory({ past: [], present: {}, future: [] });
+  }, []);
+
+  return {
+    draft: history.present,
+    canUndo,
+    canRedo,
+    setField,
+    undo,
+    redo,
+    clear,
   };
 }

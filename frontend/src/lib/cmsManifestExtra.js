@@ -335,4 +335,12 @@ export const EXTRA_TEXT_MANIFEST = [
   {"key": "home.journey.stat2_value", "page": "home", "section": "Career Journey", "label": "Statistic 2 Value (e.g. 4:1)", "text": "4:1", "kind": "label"},
   {"key": "contact.x.continue_on_whatsapp", "page": "contact", "section": "Contact Enquiry Form — Buttons & Messages", "label": "Success Button — Continue on WhatsApp", "text": "Continue on WhatsApp", "kind": "button"},
   {"key": "contact.x.phone_placeholder", "page": "contact", "section": "More Contact Page Text", "label": "Placeholder — Phone Number", "text": "+91 81291 08777", "kind": "label"},
+  {"key": "site.enquiry.btn_loading", "page": "site", "section": "Book a Demo Popup — Form", "label": "Submit Button — Sending (Enquiry popup)", "text": "Sending…", "kind": "button"},
+  {"key": "site.demo.method_call", "page": "site", "section": "Book a Demo Popup — Form", "label": "Contact Method Chip 1 (Phone call)", "text": "Phone call", "kind": "label"},
+  {"key": "site.demo.method_wa", "page": "site", "section": "Book a Demo Popup — Form", "label": "Contact Method Chip 2 (WhatsApp)", "text": "WhatsApp", "kind": "label"},
+  {"key": "site.demo.method_email", "page": "site", "section": "Book a Demo Popup — Form", "label": "Contact Method Chip 3 (Email)", "text": "Email", "kind": "label"},
+  {"key": "coursedetail.interested_prefix", "page": "courses", "section": "Course Detail Page", "label": "Bottom Banner Heading Prefix (before course title)", "text": "Interested in", "kind": "heading"},
+  {"key": "gallery.x.filter_all", "page": "gallery", "section": "More Gallery Text", "label": "All Categories Filter Tab Label", "text": "All", "kind": "button"},
+  {"key": "blogs.x.filter_all", "page": "blogs", "section": "More Blogs Text", "label": "All Categories Filter Tab Label", "text": "All", "kind": "button"},
+  {"key": "about.cta.syllabus_url", "page": "about", "section": "Bottom CTA Banner", "label": "Download Syllabus File URL", "text": "/files/placement-report.pdf", "kind": "button"},
 ];

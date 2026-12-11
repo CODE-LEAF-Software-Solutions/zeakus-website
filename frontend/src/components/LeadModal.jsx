@@ -498,21 +498,29 @@ function LeadModal({ state, onClose }) {
                         role="radiogroup"
                         aria-labelledby="lead-method-l"
                       >
-                        {METHODS.map(({ label, icon: Icon }) => (
-                          <button
-                            key={label}
-                            type="button"
-                            role="radio"
-                            aria-checked={form.method === label}
-                            className={form.method === label ? "on" : ""}
-                            onClick={() =>
-                              setForm((prev) => ({ ...prev, method: label }))
-                            }
-                          >
-                            <Icon size={13} />
-                            {label}
-                          </button>
-                        ))}
+                        {METHODS.map(({ label, icon: Icon }) => {
+                          const displayLabel =
+                            label === "Phone call"
+                              ? t("site.demo.method_call", label)
+                              : label === "WhatsApp"
+                              ? t("site.demo.method_wa", label)
+                              : t("site.demo.method_email", label);
+                          return (
+                            <button
+                              key={label}
+                              type="button"
+                              role="radio"
+                              aria-checked={form.method === label}
+                              className={form.method === label ? "on" : ""}
+                              onClick={() =>
+                                setForm((prev) => ({ ...prev, method: label }))
+                              }
+                            >
+                              <Icon size={13} />
+                              {displayLabel}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
@@ -567,7 +575,10 @@ function LeadModal({ state, onClose }) {
                     >
                       {status === "loading" ? (
                         <>
-                          <Loader2 size={16} className="spin" /> {t("site.demo.btn_loading", "Booking…")}
+                          <Loader2 size={16} className="spin" />{" "}
+                          {isDemo
+                            ? t("site.demo.btn_loading", "Booking…")
+                            : t("site.enquiry.btn_loading", "Sending…")}
                         </>
                       ) : (
                         <>

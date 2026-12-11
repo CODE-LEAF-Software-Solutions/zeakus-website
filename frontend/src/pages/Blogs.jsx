@@ -66,17 +66,24 @@ export default function Blogs() {
     title: "Industry Roadmaps & Insights",
   });
   const [query, setQuery] = useState("");
-  const [cat, setCat] = useState("All");
+  const [cat, setCat] = useState("__all__");
   const [page, setPage] = useState(1);
 
   usePageMeta(getRouteMeta("/blogs"));
 
-  const categories = ["All", ...new Set(BLOGS.map((b) => b.cat))];
+  const allLabel = getText("blogs.x.filter_all", "All");
+  const categories = [
+    { value: "__all__", label: allLabel },
+    ...[...new Set(BLOGS.map((b) => b.cat))].map((c) => ({
+      value: c,
+      label: c,
+    })),
+  ];
   const filtered = useMemo(
     () =>
       BLOGS.filter(
         (b) =>
-          (cat === "All" || b.cat === cat) &&
+          (cat === "__all__" || b.cat === cat) &&
           (b.title + b.excerpt).toLowerCase().includes(query.toLowerCase())
       ),
     [BLOGS, query, cat]
@@ -162,15 +169,15 @@ export default function Blogs() {
             <div className="gb-filters" role="tablist">
               {categories.map((c) => (
                 <button
-                  key={c}
+                  key={c.value}
                   type="button"
-                  className={c === cat ? "active" : ""}
+                  className={c.value === cat ? "active" : ""}
                   onClick={() => {
-                    setCat(c);
+                    setCat(c.value);
                     setPage(1);
                   }}
                 >
-                  {c}
+                  {c.label}
                 </button>
               ))}
             </div>

@@ -17,6 +17,7 @@ import {
   AdminUnsavedProvider,
   useAdminUnsaved,
   useRegisterUnsaved,
+  useUndoRedoDraft,
   useUndoResetForm,
 } from "../lib/useAdminFormSafety";
 import {
@@ -346,7 +347,7 @@ function FileField({
             className="zca-btn ghost danger"
             onClick={onClear}
           >
-            Reset / Remove
+            {isVideo ? "Remove video" : "Remove photo"}
           </button>
         )}
       </div>
@@ -438,8 +439,6 @@ function RecordForm({
   saveLabel,
   resolveMedia,
   editorId = "record-form",
-  canResetSaved = false,
-  onReloadSaved,
 }) {
   const isNew = !item || !item.id;
   const [savedItem, setSavedItem] = useState(item);
@@ -486,13 +485,6 @@ function RecordForm({
     [defaults, fields, item, savedItem]
   );
 
-  const handleReload = useCallback(async () => {
-    if (!onReloadSaved) return savedItem;
-    const fresh = await onReloadSaved();
-    if (fresh) setSavedItem(fresh);
-    return fresh || savedItem;
-  }, [onReloadSaved, savedItem]);
-
   const {
     values,
     files,
@@ -500,9 +492,10 @@ function RecordForm({
     cleared,
     fileResetKey,
     hasChanges,
+    canUndo,
+    canRedo,
     saving,
     setSaving,
-    resetting,
     error,
     setError,
     notice,
@@ -512,14 +505,13 @@ function RecordForm({
     changeUrl,
     clearMedia,
     undoChanges,
-    confirmResetToSaved,
+    redoChanges,
     guardClose,
     markSaved,
   } = useUndoResetForm({
     editorId,
     itemKey,
     buildSnapshot,
-    onReloadSaved: handleReload,
   });
 
   const set = updateValue;
@@ -527,7 +519,7 @@ function RecordForm({
 
   async function submit(e) {
     e.preventDefault();
-    if (saving || resetting || !hasChanges) return;
+    if (saving || !hasChanges) return;
     setSaving(true);
     setError("");
     setNotice("");
@@ -578,7 +570,7 @@ function RecordForm({
           <button
             type="button"
             className="zca-btn ghost"
-            disabled={saving || resetting}
+            disabled={saving}
             onClick={() => guardClose(onCancel)}
           >
             Cancel
@@ -695,7 +687,7 @@ function RecordForm({
         <button
           className="zca-btn primary"
           type="submit"
-          disabled={saving || resetting || !hasChanges}
+          disabled={saving || !hasChanges}
         >
           {saving
             ? "Saving…"
@@ -704,26 +696,24 @@ function RecordForm({
         <button
           type="button"
           className="zca-btn ghost"
-          disabled={!hasChanges || saving || resetting}
+          disabled={!canUndo || saving}
           onClick={undoChanges}
         >
-          Undo changes
+          Undo
         </button>
-        {canResetSaved && !isNew && (
-          <button
-            type="button"
-            className="zca-btn ghost danger"
-            disabled={saving || resetting}
-            onClick={() => confirmResetToSaved({ noun })}
-          >
-            {resetting ? "Resetting…" : "Reset to saved version"}
-          </button>
-        )}
+        <button
+          type="button"
+          className="zca-btn ghost"
+          disabled={!canRedo || saving}
+          onClick={redoChanges}
+        >
+          Redo
+        </button>
         {onCancel && (
           <button
             type="button"
             className="zca-btn ghost"
-            disabled={saving || resetting}
+            disabled={saving}
             onClick={() => guardClose(onCancel)}
           >
             Cancel
@@ -736,6 +726,171 @@ function RecordForm({
 
 /* ------------------------------ list panel ------------------------------ */
 
+function SectionVisPill({ page, section = "__page", label, onChanged }) {
+  const { rawState, updateTexts } = useCms();
+  const [busy, setBusy] = useState(false);
+  const key = visKey(page, section);
+  const hidden = isHiddenIn(rawState.texts, page, section);
+  const def = !!VIS_DEFAULT_HIDDEN[key];
+
+  async function toggle(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (busy) return;
+    const nextHidden = !hidden;
+    const nextVal = nextHidden === def ? null : nextHidden ? "hidden" : "visible";
+    const prevVal = rawState.texts?.[key] ?? null;
+    setBusy(true);
+    try {
+      await updateTexts({ [key]: nextVal });
+      onChanged?.({ key, prevVal, nextVal, label: label || section, nextHidden });
+    } catch {
+      // Errors surface in parent panel if needed
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className={`zca-vis-pill ${hidden ? "off" : "on"}`}
+      aria-pressed={!hidden}
+      disabled={busy}
+      onClick={toggle}
+      title={hidden ? "Currently hidden on website — click to show" : "Visible on website — click to hide"}
+    >
+      <span className="zca-vis-dot" aria-hidden="true" />
+      <span>{label ? `${label}: ` : ""}{busy ? "…" : hidden ? "Hidden" : "Visible"}</span>
+    </button>
+  );
+}
+
+function PageVisibilityBar({ page, title }) {
+  const { rawState, updateTexts } = useCms();
+  const pageList = Array.isArray(page) ? page : [page];
+  const pages = VIS_PAGES.filter((p) => pageList.includes(p.id));
+  const [hist, setHist] = useState({ past: [], future: [] });
+  const [busy, setBusy] = useState(false);
+  const [statusMsg, setStatusMsg] = useState("");
+  const [errMsg, setErrMsg] = useState("");
+
+  useEffect(() => {
+    setHist({ past: [], future: [] });
+    setStatusMsg("");
+    setErrMsg("");
+  }, [pageList.join("+")]);
+
+  const recordToggle = (entry) => {
+    setHist((h) => ({
+      past: [...h.past.slice(-29), entry],
+      future: [],
+    }));
+    setErrMsg("");
+    setStatusMsg(
+      `${entry.label} is now ${entry.nextHidden ? "hidden" : "visible"} on the website.`
+    );
+  };
+
+  async function undoVis() {
+    if (!hist.past.length || busy) return;
+    const last = hist.past[hist.past.length - 1];
+    setBusy(true);
+    setErrMsg("");
+    try {
+      await updateTexts({ [last.key]: last.prevVal });
+      setHist((h) => ({
+        past: h.past.slice(0, -1),
+        future: [last, ...h.future.slice(0, 29)],
+      }));
+      setStatusMsg(`Undid visibility change for ${last.label}.`);
+    } catch (err) {
+      setErrMsg(err?.message || "Could not undo visibility change.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function redoVis() {
+    if (!hist.future.length || busy) return;
+    const next = hist.future[0];
+    setBusy(true);
+    setErrMsg("");
+    try {
+      await updateTexts({ [next.key]: next.nextVal });
+      setHist((h) => ({
+        past: [...h.past.slice(-29), next],
+        future: h.future.slice(1),
+      }));
+      setStatusMsg(`Re-applied visibility change for ${next.label}.`);
+    } catch (err) {
+      setErrMsg(err?.message || "Could not redo visibility change.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (pages.length === 0) return null;
+
+  return (
+    <div className="zca-visbar">
+      <div className="zca-visbar-head">
+        <div>
+          <strong>{title || "Show / Hide Sections on Website"}</strong>
+          {statusMsg ? (
+            <small className="zca-visbar-status">{statusMsg}</small>
+          ) : (
+            <small>Toggle any page or section below right from here.</small>
+          )}
+          {errMsg && <small className="zca-visbar-err">{errMsg}</small>}
+        </div>
+        <div className="zca-visbar-actions">
+          <button
+            type="button"
+            className="zca-btn ghost"
+            disabled={!hist.past.length || busy}
+            onClick={undoVis}
+          >
+            Undo
+          </button>
+          <button
+            type="button"
+            className="zca-btn ghost"
+            disabled={!hist.future.length || busy}
+            onClick={redoVis}
+          >
+            Redo
+          </button>
+        </div>
+      </div>
+
+      <div className="zca-visbar-grid">
+        {pages.map((p) => (
+          <React.Fragment key={p.id}>
+            {p.canHidePage && (
+              <SectionVisPill
+                page={p.id}
+                section="__page"
+                label={`${p.label} Page`}
+                onChanged={recordToggle}
+              />
+            )}
+            {p.sections.map((s) => (
+              <SectionVisPill
+                key={`${p.id}.${s.id}`}
+                page={p.id}
+                section={s.id}
+                label={s.label}
+                onChanged={recordToggle}
+              />
+            ))}
+          </React.Fragment>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ResourcePanel({
   listKey,
   noun,
@@ -746,20 +901,18 @@ function ResourcePanel({
   thumbField = "img",
   thumbFallback = "",
   intro,
+  visPage = null,
+  visSection = null,
+  visLabel = "Section on website",
 }) {
   const {
-    rawState,
     getList,
     resolveMedia,
-    reloadRemoteCms,
-    reloadAdminCms,
     saveListItem,
     deleteListItem,
-    resetList,
   } = useCms();
 
   const items = getList(listKey, true);
-  const isCustomized = Array.isArray(rawState.lists[listKey]);
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -777,19 +930,6 @@ function ResourcePanel({
         defaults={defaults}
         noun={noun}
         editorId={`list:${listKey}:${isNew ? "new" : editing.id}`}
-        canResetSaved={!isNew}
-        onReloadSaved={async () => {
-          if (isNew) return null;
-          if (hasBackendApi()) {
-            const bundle = await reloadAdminCms();
-            const list = bundle?.lists?.[listKey] || [];
-            const found = list.find((x) => x.id === editing.id);
-            if (found) return found;
-          } else {
-            await reloadRemoteCms();
-          }
-          return (getList(listKey, true) || []).find((x) => x.id === editing.id) || editing;
-        }}
         resolveMedia={resolveMedia}
         onCancel={() => setEditing(null)}
         onSave={async (nextRecord, mediaUpdates) => {
@@ -850,23 +990,17 @@ function ResourcePanel({
           + Add {noun}
         </button>
 
-        {isCustomized && (
-          <button
-            type="button"
-            className="zca-btn ghost danger"
-            onClick={() => {
-              if (
-                window.confirm(
-                  `Restore all ${nounPlural} to the original website defaults?`
-                )
-              ) {
-                resetList(listKey);
-                setNotice(`Restored original ${nounPlural}.`);
-              }
-            }}
-          >
-            Reset to defaults
-          </button>
+        {visPage && visSection && (
+          <SectionVisPill
+            page={visPage}
+            section={visSection}
+            label={visLabel}
+            onChanged={(info) =>
+              setNotice(
+                `${info.label} is now ${info.nextHidden ? "hidden" : "visible"} on the website.`
+              )
+            }
+          />
         )}
       </div>
 
@@ -939,8 +1073,8 @@ function ResourcePanel({
 
 /* ------------------------------ image / media slots panel ------------------------------ */
 
-function SlotPanel({ groups, intro }) {
-  const { getSlot, reloadRemoteCms, reloadAdminCms, saveSlot, resetSlot } = useCms();
+function SlotPanel({ groups, intro, visPage = null, visSection = null, visLabel = "Section on website" }) {
+  const { getSlot, saveSlot } = useCms();
   const [editKey, setEditKey] = useState(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -980,38 +1114,6 @@ function SlotPanel({ groups, intro }) {
         }}
         noun={slot.label}
         editorId={`slot:${slot.key}`}
-        canResetSaved
-        onReloadSaved={async () => {
-          if (hasBackendApi()) {
-            const bundle = await reloadAdminCms();
-            const srv = bundle?.slots?.[slot.key];
-            if (srv) {
-              return {
-                id: slot.key,
-                media: srv.media || srv.resolved_url || srv.src || "",
-                title: srv.title || "",
-                eyebrow: srv.eyebrow || "",
-                body: srv.body || "",
-              };
-            }
-            return {
-              id: slot.key,
-              media: "",
-              title: "",
-              eyebrow: "",
-              body: "",
-            };
-          }
-          await reloadRemoteCms();
-          const refreshed = getSlot(slot.key, slot.defaultImage);
-          return {
-            id: slot.key,
-            media: refreshed.isCustom ? refreshed.src : "",
-            title: refreshed.title,
-            eyebrow: refreshed.eyebrow,
-            body: refreshed.body,
-          };
-        }}
         saveLabel="Save changes"
         resolveMedia={(_, fb) => fb || live.src}
         onCancel={() => setEditKey(null)}
@@ -1040,6 +1142,20 @@ function SlotPanel({ groups, intro }) {
       <Notice kind="success" onClose={() => setNotice("")}>
         {notice}
       </Notice>
+      {visPage && visSection && (
+        <div className="zca-toolbar">
+          <SectionVisPill
+            page={visPage}
+            section={visSection}
+            label={visLabel}
+            onChanged={(info) =>
+              setNotice(
+                `${info.label} is now ${info.nextHidden ? "hidden" : "visible"} on the website.`
+              )
+            }
+          />
+        </div>
+      )}
       <div className="zca-slots">
         {slots.map((slot) => {
           const live = getSlot(slot.key, slot.defaultImage);
@@ -1061,24 +1177,6 @@ function SlotPanel({ groups, intro }) {
                 >
                   {live.isCustom ? "Edit" : "Customise"}
                 </button>
-                {live.isCustom && (
-                  <button
-                    type="button"
-                    className="zca-btn ghost danger"
-                    onClick={async () => {
-                      if (
-                        window.confirm(
-                          `Reset "${slot.label}" back to the original design?`
-                        )
-                      ) {
-                        await resetSlot(slot.key);
-                        setNotice(`Reset "${slot.label}" to original design.`);
-                      }
-                    }}
-                  >
-                    Reset
-                  </button>
-                )}
               </div>
             </article>
           );
@@ -1090,165 +1188,42 @@ function SlotPanel({ groups, intro }) {
 
 /* ------------------------------ page text editor ------------------------------ */
 
-/* ------------------------------ show / hide pages & sections ------------------------------ */
-
-function VisibilityPanel({ page = null, intro }) {
-  const { rawState, updateTexts } = useCms();
-  const pageList = Array.isArray(page) ? page : page ? [page] : null;
-  const pageId = pageList ? pageList.join("+") : "all";
-  const pages = pageList ? VIS_PAGES.filter((p) => pageList.includes(p.id)) : VIS_PAGES;
-  const [draft, setDraft] = useState({});
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
-
-  const allKeys = [];
-  pages.forEach((p) => {
-    if (p.canHidePage) allKeys.push(visKey(p.id));
-    p.sections.forEach((s) => allKeys.push(visKey(p.id, s.id)));
-  });
-
-  const saved = (key) => {
-    const [, pg, sec] = key.split(".");
-    return isHiddenIn(rawState.texts, pg, sec);
-  };
-  const hiddenNow = (key) => (draft[key] !== undefined ? draft[key] : saved(key));
-  const dirtyKeys = allKeys.filter((k) => draft[k] !== undefined && draft[k] !== saved(k));
-
-  useRegisterUnsaved(`vis:${pageId}`, dirtyKeys.length > 0);
-
-  const setHidden = (key, hidden) => setDraft((d) => ({ ...d, [key]: hidden }));
-
-  async function save() {
-    if (saving || !dirtyKeys.length) return;
-    const patch = {};
-    dirtyKeys.forEach((key) => {
-      const hidden = draft[key];
-      const def = !!VIS_DEFAULT_HIDDEN[key];
-      patch[key] = hidden === def ? null : hidden ? "hidden" : "visible";
-    });
-    setSaving(true);
-    setError("");
-    setNotice("");
-    try {
-      await updateTexts(patch);
-      setDraft({});
-      setNotice("Saved. The website now shows or hides these items.");
-    } catch (err) {
-      setError(err?.message || "Could not save visibility settings.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const Switch = ({ id, hidden, onChange, label }) => (
-    <label className={`zca-switch ${hidden ? "off" : "on"}`} htmlFor={id}>
-      <input
-        id={id}
-        type="checkbox"
-        checked={!hidden}
-        onChange={(e) => onChange(!e.target.checked)}
-      />
-      <span className="zca-switch-track" aria-hidden="true" />
-      <span className="zca-switch-text">{label(!hidden)}</span>
-    </label>
-  );
-
-  return (
-    <div className="zca-panel">
-      {intro && <p className="zca-intro">{intro}</p>}
-      <Notice kind="error" onClose={() => setError("")}>
-        {error}
-      </Notice>
-      <Notice kind="success" onClose={() => setNotice("")}>
-        {notice}
-      </Notice>
-
-      {pages.map((p) => {
-        const pageKey = visKey(p.id);
-        const pageHidden = p.canHidePage && hiddenNow(pageKey);
-        const hiddenSections = p.sections.filter((s) => hiddenNow(visKey(p.id, s.id))).length;
-        return (
-          <div className={`zca-vis-card ${pageHidden ? "is-hidden" : ""}`} key={p.id}>
-            <div className="zca-vis-head">
-              <div>
-                <h3>{p.label}</h3>
-                <small className="zca-muted">
-                  {p.path}
-                  {hiddenSections ? ` · ${hiddenSections} section${hiddenSections === 1 ? "" : "s"} hidden` : ""}
-                </small>
-              </div>
-              {p.canHidePage ? (
-                <Switch
-                  id={`vis-${p.id}-page`}
-                  hidden={pageHidden}
-                  onChange={(h) => setHidden(pageKey, h)}
-                  label={(on) => (on ? "Page published" : "Page hidden")}
-                />
-              ) : (
-                <span className="zca-muted">Home page is always published</span>
-              )}
-            </div>
-            {pageHidden && (
-              <p className="zca-vis-warn">
-                This page is hidden: visitors see the "page not found" screen and the menu / footer
-                links to it are removed.
-              </p>
-            )}
-            {p.sections.length > 0 && (
-              <ul className="zca-vis-list">
-                {p.sections.map((s) => {
-                  const key = visKey(p.id, s.id);
-                  return (
-                    <li key={s.id}>
-                      <span>{s.label}</span>
-                      <Switch
-                        id={`vis-${p.id}-${s.id}`}
-                        hidden={hiddenNow(key)}
-                        onChange={(h) => setHidden(key, h)}
-                        label={(on) => (on ? "Visible" : "Hidden")}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        );
-      })}
-
-      <div className="zca-savebar">
-        <div className="zca-savebar-status">
-          {dirtyKeys.length ? (
-            <span className="zca-dirty-pill">
-              {dirtyKeys.length} unsaved change{dirtyKeys.length === 1 ? "" : "s"}
-            </span>
-          ) : (
-            <span className="zca-saved-pill">All changes saved</span>
-          )}
-        </div>
-        <div className="zca-savebar-actions">
-          <button
-            type="button"
-            className="zca-btn ghost"
-            disabled={!dirtyKeys.length || saving}
-            onClick={() => setDraft({})}
-          >
-            Undo changes
-          </button>
-          <button
-            type="button"
-            className="zca-btn primary"
-            disabled={!dirtyKeys.length || saving}
-            onClick={save}
-          >
-            {saving ? "Saving…" : "Save changes"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+const SECTION_VIS_MAP = {
+  "Hero Section": { page: "home", section: "hero", label: "Hero banner" },
+  "Career Journey": { page: "home", section: "journey", label: "Career journey" },
+  "Featured Courses": { page: "home", section: "courses", label: "Featured courses" },
+  "Voices of Achievers": { page: "home", section: "testimonials", label: "Voices of Achievers" },
+  "Mentors Section": { page: "home", section: "mentors", label: "Mentors" },
+  "Campus Life Section": { page: "home", section: "videos", label: "Campus life videos" },
+  "Practical Knowledge": { page: "home", section: "insights", label: "Career insights" },
+  "Bottom Enquiry CTA": { page: "home", section: "admission", label: "Admission CTA" },
+  "Admission CTA Banner": { page: "home", section: "admission", label: "Admission CTA" },
+  "Admission CTA Banner — Buttons & Messages": { page: "home", section: "admission", label: "Admission CTA" },
+  "About Hero": { page: "about", section: "hero", label: "Hero banner" },
+  "Mission & Vision": { page: "about", section: "mission", label: "Mission & Vision" },
+  "Pedagogical Method": { page: "about", section: "approach", label: "Curriculum / approach" },
+  "Bottom CTA Banner": { page: "about", section: "approach", label: "Curriculum / approach" },
+  "Courses Hero": { page: "courses", section: "hero", label: "Hero banner" },
+  "Courses Page": { page: "courses", section: "list", label: "Course list" },
+  "Employer Benefits": { page: "courses", section: "employer", label: "Employer cards" },
+  "Counselling CTA": { page: "courses", section: "cta", label: "Profile evaluation CTA" },
+  "Placements Hero": { page: "placements", section: "hero", label: "Hero banner" },
+  "Impact Stat Card 1": { page: "placements", section: "impact", label: "Career Impact stats" },
+  "Impact Stat Card 2": { page: "placements", section: "impact", label: "Career Impact stats" },
+  "Impact Stat Card 3": { page: "placements", section: "impact", label: "Career Impact stats" },
+  "Impact Stat Card 4": { page: "placements", section: "impact", label: "Career Impact stats" },
+  "4-Step Pathway": { page: "placements", section: "pathway", label: "4-Step Pathway" },
+  "Employer Network CTA": { page: "placements", section: "pathway", label: "4-Step Pathway" },
+  "Gallery Hero": { page: "gallery", section: "hero", label: "Hero banner" },
+  "Blogs Hero": { page: "blogs", section: "hero", label: "Hero banner" },
+  "Contact Hero": { page: "contact", section: "hero", label: "Hero banner & form" },
+  "Enquiry Form Card": { page: "contact", section: "campus", label: "Campuses & form" },
+  "Policy — Privacy Policy": { page: "privacy", section: "__page", label: "Privacy Policy Page" },
+  "Policy — Terms of Service": { page: "terms", section: "__page", label: "Terms Page" },
+  "Policy — Refund & Cancellation Policy": { page: "refund-policy", section: "__page", label: "Refund Policy Page" },
+  "Careers Page": { page: "careers", section: "__page", label: "Careers Page" },
+  "Hire Our Graduates Page": { page: "hire", section: "__page", label: "Hire Page" },
+};
 
 const TEXT_KINDS = [
   { id: "all", label: "All" },
@@ -1275,8 +1250,7 @@ function TextPanel({
   sectionPrefix = null,
   excludeSectionPrefix = null,
 }) {
-  const { rawState, reloadRemoteCms, reloadAdminCms, updateTexts } = useCms();
-  const { requestConfirm } = useAdminUnsaved();
+  const { rawState, updateTexts } = useCms();
   const pageList = Array.isArray(page) ? page : [page];
   const pageId = pageList.join("+");
   const inc = sectionPrefix ? [].concat(sectionPrefix) : null;
@@ -1297,7 +1271,15 @@ function TextPanel({
     [pageId, only, filterId]
   );
 
-  const [draft, setDraft] = useState({});
+  const {
+    draft,
+    canUndo,
+    canRedo,
+    setField,
+    undo,
+    redo,
+    clear,
+  } = useUndoRedoDraft(`text:${pageId}:${only}:${filterId}`);
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("all");
   const [openMap, setOpenMap] = useState({});
@@ -1305,7 +1287,6 @@ function TextPanel({
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [resetting, setResetting] = useState(false);
 
   const liveValue = (e) => {
     const val = rawState.texts[e.key];
@@ -1343,7 +1324,7 @@ function TextPanel({
   });
 
   async function save() {
-    if (saving || resetting || dirtyKeys.length === 0) return;
+    if (saving || dirtyKeys.length === 0) return;
     const updates = {};
     dirtyKeys.forEach((key) => {
       updates[key] = draft[key];
@@ -1353,7 +1334,7 @@ function TextPanel({
     setNotice("");
     try {
       await updateTexts(updates);
-      setDraft({});
+      clear();
       setNotice(
         `Saved ${dirtyKeys.length} change${dirtyKeys.length === 1 ? "" : "s"}. Website updated.`
       );
@@ -1364,40 +1345,18 @@ function TextPanel({
     }
   }
 
-  function undoChanges() {
-    if (saving || resetting || dirtyKeys.length === 0) return;
-    setDraft({});
+  function handleUndo() {
+    if (!canUndo || saving) return;
+    undo();
     setError("");
-    setNotice("Discarded unsaved text changes.");
+    setNotice("Undid last text edit.");
   }
 
-  function confirmResetToSaved() {
-    if (saving || resetting) return;
-    requestConfirm({
-      title: "Reset text fields to saved version?",
-      message:
-        "This will discard all unsaved text edits on this screen and restore the last saved version from the server. Published website text will not be deleted.",
-      confirmLabel: "Reset to saved version",
-      cancelLabel: "Keep editing",
-      tone: "warning",
-      onConfirm: async () => {
-        setResetting(true);
-        setError("");
-        try {
-          if (hasBackendApi()) {
-            await reloadAdminCms();
-          } else {
-            await reloadRemoteCms();
-          }
-          setDraft({});
-          setNotice("Restored the last saved version.");
-        } catch (err) {
-          setError(err?.message || "Could not reload the saved version.");
-        } finally {
-          setResetting(false);
-        }
-      },
-    });
+  function handleRedo() {
+    if (!canRedo || saving) return;
+    redo();
+    setError("");
+    setNotice("Re-applied text edit.");
   }
 
   return (
@@ -1467,105 +1426,106 @@ function TextPanel({
         <p className="zca-empty">No matching text fields found.</p>
       )}
 
-      {sections.map((group) => (
-        <details
-          className="zca-textgroup"
-          key={group.name}
-          open={
-            openMap[group.name] ??
-            (openAll ?? (!!q || kindFilter !== "all" || sections.length === 1))
-          }
-          onToggle={(ev) => {
-            const isOpen = ev.currentTarget.open;
-            setOpenMap((m) => (m[group.name] === isOpen ? m : { ...m, [group.name]: isOpen }));
-          }}
-        >
-          <summary>
-            <strong>{group.name}</strong>
-            <span>
-              {group.items.length} text{group.items.length === 1 ? "" : "s"}
-              {group.items.some(isEdited) ? " · edited" : ""}
-            </span>
-          </summary>
+      {sections.map((group) => {
+        const visTarget = SECTION_VIS_MAP[group.name];
+        return (
+          <details
+            className="zca-textgroup"
+            key={group.name}
+            open={
+              openMap[group.name] ??
+              (openAll ?? (!!q || kindFilter !== "all" || sections.length === 1))
+            }
+            onToggle={(ev) => {
+              const isOpen = ev.currentTarget.open;
+              setOpenMap((m) => (m[group.name] === isOpen ? m : { ...m, [group.name]: isOpen }));
+            }}
+          >
+            <summary>
+              <strong>{group.name}</strong>
+              <span className="zca-textgroup-right">
+                <span>
+                  {group.items.length} text{group.items.length === 1 ? "" : "s"}
+                  {group.items.some(isEdited) ? " · edited" : ""}
+                </span>
+                {visTarget && (
+                  <SectionVisPill
+                    page={visTarget.page}
+                    section={visTarget.section}
+                    onChanged={(info) =>
+                      setNotice(
+                        `${visTarget.label} is now ${info.nextHidden ? "hidden" : "visible"} on the website.`
+                      )
+                    }
+                  />
+                )}
+              </span>
+            </summary>
 
-          <div className="zca-textlist">
-            {group.items.map((e) => {
-              const value = current(e);
-              const long =
-                value.length > 65 ||
-                value.includes("\n") ||
-                e.text.length > 65 ||
-                e.text.includes("\n");
-              const rows = Math.min(
-                e.tall ? 26 : 7,
-                Math.max(
-                  2,
-                  value.split("\n").length + Math.floor(value.length / 80)
-                )
-              );
-              const id = `zt-${e.key}`;
+            <div className="zca-textlist">
+              {group.items.map((e) => {
+                const value = current(e);
+                const long =
+                  value.length > 65 ||
+                  value.includes("\n") ||
+                  e.text.length > 65 ||
+                  e.text.includes("\n");
+                const rows = Math.min(
+                  e.tall ? 26 : 7,
+                  Math.max(
+                    2,
+                    value.split("\n").length + Math.floor(value.length / 80)
+                  )
+                );
+                const id = `zt-${e.key}`;
 
-              return (
-                <div
-                  className={`zca-textrow ${isEdited(e) ? "edited" : ""}`}
-                  key={e.key}
-                >
-                  <label htmlFor={id}>
-                    <span className={`zca-kind ${kindOfText(e)}`}>
-                      {kindOfText(e) === "heading"
-                        ? "Heading"
-                        : kindOfText(e) === "button"
-                        ? "Button"
-                        : kindOfText(e) === "message"
-                        ? "Message"
-                        : kindOfText(e) === "label"
-                        ? "Label"
-                        : "Text"}
-                    </span>
-                    {e.label}
-                    {isEdited(e) && <em className="zca-edited">edited</em>}
-                  </label>
-                  {long ? (
-                    <textarea
-                      id={id}
-                      rows={rows}
-                      value={value}
-                      onChange={(ev) =>
-                        setDraft((d) => ({ ...d, [e.key]: ev.target.value }))
-                      }
-                    />
-                  ) : (
-                    <input
-                      id={id}
-                      type="text"
-                      value={value}
-                      onChange={(ev) =>
-                        setDraft((d) => ({ ...d, [e.key]: ev.target.value }))
-                      }
-                    />
-                  )}
-                  {e.lines && (
-                    <small>
-                      Press Enter to break lines, matching the original heading layout.
-                    </small>
-                  )}
-                  {isEdited(e) && (
-                    <button
-                      type="button"
-                      className="zca-btn ghost"
-                      onClick={() =>
-                        setDraft((d) => ({ ...d, [e.key]: e.text }))
-                      }
-                    >
-                      Reset to original
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </details>
-      ))}
+                return (
+                  <div
+                    className={`zca-textrow ${isEdited(e) ? "edited" : ""}`}
+                    key={e.key}
+                  >
+                    <label htmlFor={id}>
+                      <span className={`zca-kind ${kindOfText(e)}`}>
+                        {kindOfText(e) === "heading"
+                          ? "Heading"
+                          : kindOfText(e) === "button"
+                          ? "Button"
+                          : kindOfText(e) === "message"
+                          ? "Message"
+                          : kindOfText(e) === "label"
+                          ? "Label"
+                          : "Text"}
+                      </span>
+                      {e.label}
+                      {isEdited(e) && <em className="zca-edited">edited</em>}
+                    </label>
+                    {long ? (
+                      <textarea
+                        id={id}
+                        rows={rows}
+                        value={value}
+                        onChange={(ev) => setField(e.key, ev.target.value)}
+                      />
+                    ) : (
+                      <input
+                        id={id}
+                        type="text"
+                        value={value}
+                        onChange={(ev) => setField(e.key, ev.target.value)}
+                      />
+                    )}
+                    {e.lines && (
+                      <small>
+                        Press Enter to break lines, matching the original heading layout.
+                      </small>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </details>
+        );
+      })}
 
       <div className="zca-savebar">
         <div className="zca-savebar-status">
@@ -1581,23 +1541,23 @@ function TextPanel({
           <button
             type="button"
             className="zca-btn ghost"
-            disabled={!dirtyKeys.length || saving || resetting}
-            onClick={undoChanges}
+            disabled={!canUndo || saving}
+            onClick={handleUndo}
           >
-            Undo changes
+            Undo
           </button>
           <button
             type="button"
-            className="zca-btn ghost danger"
-            disabled={saving || resetting}
-            onClick={confirmResetToSaved}
+            className="zca-btn ghost"
+            disabled={!canRedo || saving}
+            onClick={handleRedo}
           >
-            {resetting ? "Resetting…" : "Reset to saved version"}
+            Redo
           </button>
           <button
             type="button"
             className="zca-btn primary"
-            disabled={!dirtyKeys.length || saving || resetting}
+            disabled={!dirtyKeys.length || saving}
             onClick={save}
           >
             {saving ? "Saving…" : "Save changes"}
@@ -1763,7 +1723,7 @@ function LeadsPanel() {
 /* ------------------------------ backup & account ------------------------------ */
 
 function BackupPanel() {
-  const { exportConfig, importConfig, resetAllCms } = useCms();
+  const { exportConfig, importConfig } = useCms();
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
@@ -1836,30 +1796,6 @@ function BackupPanel() {
             />
           </label>
         </div>
-      </div>
-
-      <div className="zca-card-box">
-        <h3>Reset Entire Website to Original Design</h3>
-        <p>
-          Remove all custom text edits, uploaded images/videos, and list changes
-          so every page returns to the original bundled Zeakus design.
-        </p>
-        <button
-          type="button"
-          className="zca-btn ghost danger"
-          onClick={async () => {
-            if (
-              window.confirm(
-                "Reset the entire website CMS to original defaults? This cannot be undone."
-              )
-            ) {
-              await resetAllCms();
-              setNotice("Website reset to original bundled design.");
-            }
-          }}
-        >
-          Reset Everything
-        </button>
       </div>
     </div>
   );
@@ -2160,497 +2096,552 @@ const SECTIONS = [
   {
     key: "home",
     label: "Home Page",
-    hint: "Hero, videos, courses, mentors",
+    hint: "Hero, backgrounds, videos, mentors, CTA",
     render: () => (
-      <Tabs
-        tabs={[
-          {
-            key: "images",
-            label: "Images & Graphics",
-            render: () => (
-              <SlotPanel
-                groups={["home"]}
-                intro="Replace hero backgrounds, student illustrations, and campus photos on the Home page."
-              />
-            ),
-          },
-          {
-            key: "text",
-            label: "Page Text",
-            render: () => (
-              <TextPanel
-                page="home"
-                intro="Edit every heading, paragraph, badge, and button label across the Home page."
-              />
-            ),
-          },
-          {
-            key: "features",
-            label: "Hero Highlights",
-            render: () => (
-              <ResourcePanel
-                listKey="features"
-                noun="highlight"
-                nounPlural="highlights"
-                fields={featureFields}
-                defaults={{ order: 0, is_published: true, iconKey: "GraduationCap", color: "purple" }}
-                thumbField=""
-                renderMeta={(f) => f.text}
-                intro="The 3 feature cards right below the Home hero."
-              />
-            ),
-          },
-          {
-            key: "voices",
-            label: "Voices of Achievers",
-            render: () => (
-              <ResourcePanel
-                listKey="testimonials"
-                noun="video story"
-                nounPlural="video stories"
-                fields={voiceFields}
-                defaults={{ order: 0, is_published: true, tag: "Success Story" }}
-                thumbField="poster"
-                renderMeta={(v) => v.role}
-                intro="Scrolling video testimonials under 'Voices of Achievers'."
-              />
-            ),
-          },
-          {
-            key: "mentors",
-            label: "Mentors",
-            render: () => (
-              <ResourcePanel
-                listKey="mentors"
-                noun="mentor"
-                nounPlural="mentors"
-                fields={mentorFields}
-                defaults={{ order: 0, is_published: true }}
-                thumbField="img"
-                renderMeta={(m) => `${m.area} · ${m.exp}`}
-                intro="Faculty & mentors shown on the Home page."
-              />
-            ),
-          },
-          {
-            key: "videos",
-            label: "Campus Life Videos",
-            render: () => (
-              <ResourcePanel
-                listKey="videoGallery"
-                noun="video"
-                nounPlural="videos"
-                fields={videoGalleryFields}
-                defaults={{ order: 0, is_published: true }}
-                thumbField="img"
-                renderMeta={(v) => `${v.tag} · ${v.dur}`}
-                intro="Videos displayed in the 'Campus Life' showcase on the Home page."
-              />
-            ),
-          },
-          {
-            key: "storyVideos",
-            label: "Career Insights Videos",
-            render: () => (
-              <ResourcePanel
-                listKey="storyVideos"
-                noun="story video"
-                nounPlural="story videos"
-                fields={storyVideoFields}
-                defaults={{ order: 0, is_published: true }}
-                thumbField="img"
-                renderMeta={(v) => `${v.tag} · ${v.duration}`}
-                intro="Learner journey videos displayed under 'Career Insights & Stories' on the Home page."
-              />
-            ),
-          },
-          {
-            key: "visibility",
-            label: "Show / Hide Sections",
-            render: () => (
-              <VisibilityPanel
-                page="home"
-                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
-              />
-            ),
-          },
-        ]}
-      />
+      <div className="zca-panel">
+        <PageVisibilityBar page="home" title="Show / Hide Home Page Sections" />
+        <Tabs
+          tabs={[
+            {
+              key: "images",
+              label: "Backgrounds & Images",
+              render: () => (
+                <SlotPanel
+                  groups={["home"]}
+                  visPage="home"
+                  visSection="hero"
+                  visLabel="Hero Banner"
+                  intro="Replace desktop & mobile hero background graphics, student illustrations, and Career Journey classroom photo."
+                />
+              ),
+            },
+            {
+              key: "text",
+              label: "Page Text & Reviews",
+              render: () => (
+                <TextPanel
+                  page="home"
+                  intro="Edit every heading, button, badge, testimonial quote/rating, stat number, and admission CTA copy on Home. Toggle section visibility directly on any section header."
+                />
+              ),
+            },
+            {
+              key: "features",
+              label: "Hero Highlights",
+              render: () => (
+                <ResourcePanel
+                  listKey="features"
+                  noun="highlight"
+                  nounPlural="highlights"
+                  fields={featureFields}
+                  defaults={{ order: 0, is_published: true, iconKey: "GraduationCap", color: "purple" }}
+                  thumbField=""
+                  renderMeta={(f) => f.text}
+                  visPage="home"
+                  visSection="features"
+                  visLabel="Feature cards section"
+                  intro="The feature cards right below the Home hero."
+                />
+              ),
+            },
+            {
+              key: "voices",
+              label: "Voices of Achievers",
+              render: () => (
+                <ResourcePanel
+                  listKey="testimonials"
+                  noun="video story"
+                  nounPlural="video stories"
+                  fields={voiceFields}
+                  defaults={{ order: 0, is_published: true, tag: "Success Story" }}
+                  thumbField="poster"
+                  renderMeta={(v) => v.role}
+                  visPage="home"
+                  visSection="testimonials"
+                  visLabel="Voices of Achievers section"
+                  intro="Scrolling video testimonials under 'Voices of Achievers'."
+                />
+              ),
+            },
+            {
+              key: "mentors",
+              label: "Mentors",
+              render: () => (
+                <ResourcePanel
+                  listKey="mentors"
+                  noun="mentor"
+                  nounPlural="mentors"
+                  fields={mentorFields}
+                  defaults={{ order: 0, is_published: true }}
+                  thumbField="img"
+                  renderMeta={(m) => `${m.area}${m.exp ? ` · ${m.exp}` : ""}`}
+                  visPage="home"
+                  visSection="mentors"
+                  visLabel="Mentors section"
+                  intro="Faculty & mentors shown on the Home page."
+                />
+              ),
+            },
+            {
+              key: "videos",
+              label: "Campus Life Videos",
+              render: () => (
+                <ResourcePanel
+                  listKey="videoGallery"
+                  noun="video"
+                  nounPlural="videos"
+                  fields={videoGalleryFields}
+                  defaults={{ order: 0, is_published: true }}
+                  thumbField="img"
+                  renderMeta={(v) => `${v.tag} · ${v.dur}`}
+                  visPage="home"
+                  visSection="videos"
+                  visLabel="Campus Life section"
+                  intro="Videos displayed in the 'Campus Life' showcase on the Home page."
+                />
+              ),
+            },
+            {
+              key: "storyVideos",
+              label: "Career Insights Videos",
+              render: () => (
+                <ResourcePanel
+                  listKey="storyVideos"
+                  noun="story video"
+                  nounPlural="story videos"
+                  fields={storyVideoFields}
+                  defaults={{ order: 0, is_published: true }}
+                  thumbField="img"
+                  renderMeta={(v) => `${v.tag} · ${v.duration}`}
+                  visPage="home"
+                  visSection="insights"
+                  visLabel="Career Insights section"
+                  intro="Learner journey videos displayed under 'Career Insights & Stories' on the Home page."
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
     ),
   },
   {
     key: "about",
     label: "About Page",
-    hint: "Text, photos, stats, pillars",
+    hint: "Photo, text, mission, stats, pillars",
     render: () => (
-      <Tabs
-        tabs={[
-          {
-            key: "images",
-            label: "Banner Photo",
-            render: () => (
-              <SlotPanel
-                groups={["about"]}
-                intro="Hero campus photo & caption card on the About page."
-              />
-            ),
-          },
-          {
-            key: "text",
-            label: "Page Text",
-            render: () => (
-              <TextPanel
-                page="about"
-                intro="Edit About Hero, Mission & Vision cards, Approach intro, and bottom banner text."
-              />
-            ),
-          },
-          {
-            key: "stats",
-            label: "Statistics",
-            render: () => (
-              <ResourcePanel
-                listKey="aboutStats"
-                noun="statistic"
-                nounPlural="statistics"
-                fields={aboutStatFields}
-                defaults={{ order: 0, is_published: true, color: "purple" }}
-                thumbField=""
-                renderMeta={(s) => `${s.number} — ${s.label}`}
-                intro="The 4 institutional metrics below the About Hero."
-              />
-            ),
-          },
-          {
-            key: "pillars",
-            label: "Approach Pillars",
-            render: () => (
-              <ResourcePanel
-                listKey="aboutPillars"
-                noun="pillar"
-                nounPlural="pillars"
-                fields={pillarFields}
-                defaults={{ order: 0, is_published: true }}
-                thumbField="image"
-                renderMeta={(p) => `${p.number} · ${p.shortTitle}`}
-                intro="Interactive pillar tabs under 'Our Approach: How We Prepare You'."
-              />
-            ),
-          },
-          {
-            key: "visibility",
-            label: "Show / Hide Sections",
-            render: () => (
-              <VisibilityPanel
-                page="about"
-                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
-              />
-            ),
-          },
-        ]}
-      />
+      <div className="zca-panel">
+        <PageVisibilityBar page="about" title="Show / Hide About Page & Sections" />
+        <Tabs
+          tabs={[
+            {
+              key: "images",
+              label: "Banner Photo",
+              render: () => (
+                <SlotPanel
+                  groups={["about"]}
+                  visPage="about"
+                  visSection="hero"
+                  visLabel="About Hero section"
+                  intro="Hero campus photo & caption card on the About page."
+                />
+              ),
+            },
+            {
+              key: "text",
+              label: "Page Text",
+              render: () => (
+                <TextPanel
+                  page="about"
+                  intro="Edit About Hero, Mission & Vision cards, Approach intro, Syllabus URL, and bottom banner text."
+                />
+              ),
+            },
+            {
+              key: "stats",
+              label: "Statistics",
+              render: () => (
+                <ResourcePanel
+                  listKey="aboutStats"
+                  noun="statistic"
+                  nounPlural="statistics"
+                  fields={aboutStatFields}
+                  defaults={{ order: 0, is_published: true, color: "purple" }}
+                  thumbField=""
+                  renderMeta={(s) => `${s.number} — ${s.label}`}
+                  visPage="about"
+                  visSection="hero"
+                  visLabel="About Hero & Stats"
+                  intro="The 4 institutional metrics below the About Hero."
+                />
+              ),
+            },
+            {
+              key: "pillars",
+              label: "Approach Pillars",
+              render: () => (
+                <ResourcePanel
+                  listKey="aboutPillars"
+                  noun="pillar"
+                  nounPlural="pillars"
+                  fields={pillarFields}
+                  defaults={{ order: 0, is_published: true }}
+                  thumbField="image"
+                  renderMeta={(p) => `${p.number} · ${p.shortTitle}`}
+                  visPage="about"
+                  visSection="approach"
+                  visLabel="Curriculum / Approach section"
+                  intro="Interactive pillar tabs under 'Our Approach: How We Prepare You'."
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
     ),
   },
   {
     key: "courses",
     label: "Courses Page",
-    hint: "Programs, syllabus, text",
+    hint: "Programs, syllabus, detail text",
     render: () => (
-      <Tabs
-        tabs={[
-          {
-            key: "list",
-            label: "Programs & Syllabus",
-            render: () => (
-              <ResourcePanel
-                listKey="courses"
-                noun="course"
-                nounPlural="courses"
-                fields={courseFields}
-                defaults={{ order: 0, is_published: true, cat: "Career Track" }}
-                thumbField="img"
-                renderMeta={(c) => `${c.cardCategory || c.cat} · ${c.cardDuration || c.duration}`}
-                intro="Manage courses shown across Homepage Featured Courses, /courses, Footer, and Lead forms."
-              />
-            ),
-          },
-          {
-            key: "text",
-            label: "Page Text",
-            render: () => (
-              <TextPanel
-                page="courses"
-                intro="Edit headings and CTA wording on the Courses page."
-              />
-            ),
-          },
-          {
-            key: "visibility",
-            label: "Show / Hide Sections",
-            render: () => (
-              <VisibilityPanel
-                page="courses"
-                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
-              />
-            ),
-          },
-        ]}
-      />
+      <div className="zca-panel">
+        <PageVisibilityBar page="courses" title="Show / Hide Courses Page & Sections" />
+        <Tabs
+          tabs={[
+            {
+              key: "list",
+              label: "Programs & Syllabus",
+              render: () => (
+                <ResourcePanel
+                  listKey="courses"
+                  noun="course"
+                  nounPlural="courses"
+                  fields={courseFields}
+                  defaults={{ order: 0, is_published: true, cat: "Career Track" }}
+                  thumbField="img"
+                  renderMeta={(c) => `${c.cardCategory || c.cat} · ${c.cardDuration || c.duration}`}
+                  visPage="courses"
+                  visSection="list"
+                  visLabel="Course list section"
+                  intro="Manage courses shown across Homepage Featured Courses, /courses, Course Detail pages, Footer, and Lead forms."
+                />
+              ),
+            },
+            {
+              key: "text",
+              label: "Page & Detail Text",
+              render: () => (
+                <TextPanel
+                  page="courses"
+                  intro="Edit Courses Hero, Employer cards, Free Counselling CTA, and Course Detail page headings & buttons."
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
     ),
   },
   {
     key: "placements",
     label: "Placements Page",
-    hint: "Banner, partners, alumni, steps",
+    hint: "Banner, stats, partners, alumni, steps",
     render: () => (
-      <Tabs
-        tabs={[
-          {
-            key: "images",
-            label: "Hero Banner",
-            render: () => (
-              <SlotPanel
-                groups={["placements"]}
-                intro="Main banner photo on the Placements page."
-              />
-            ),
-          },
-          {
-            key: "text",
-            label: "Page Text",
-            render: () => (
-              <TextPanel
-                page="placements"
-                intro="Edit Placements Hero, Career Pathway heading, and Employer Network text."
-              />
-            ),
-          },
-          {
-            key: "partners",
-            label: "Hiring Partners",
-            render: () => (
-              <ResourcePanel
-                listKey="partners"
-                noun="partner"
-                nounPlural="partners"
-                fields={partnerFields}
-                defaults={{ order: 0, is_published: true, type: "purple", color: "#222222" }}
-                thumbField=""
-                renderMeta={(p) => `${p.description}`}
-                intro="Partner company tiles under 'Our Trusted Hiring Partners'."
-              />
-            ),
-          },
-          {
-            key: "alumni",
-            label: "Placed Achievers",
-            render: () => (
-              <ResourcePanel
-                listKey="alumni"
-                noun="achiever"
-                nounPlural="achievers"
-                fields={alumniFields}
-                defaults={{ order: 0, is_published: true }}
-                thumbField="image"
-                renderMeta={(a) => `${a.role} · ${a.salary}`}
-                intro="Graduate placement cards under 'Placed Achievers'."
-              />
-            ),
-          },
-          {
-            key: "steps",
-            label: "Career Pathway Steps",
-            render: () => (
-              <ResourcePanel
-                listKey="pathwaySteps"
-                noun="step"
-                nounPlural="steps"
-                fields={stepFields}
-                defaults={{ order: 0, is_published: true, color: "purple" }}
-                thumbField=""
-                renderMeta={(s) => `${s.number} · ${s.description}`}
-                intro="The 4 hover-color cards under '4-Step Career Pathway'."
-              />
-            ),
-          },
-          {
-            key: "visibility",
-            label: "Show / Hide Sections",
-            render: () => (
-              <VisibilityPanel
-                page="placements"
-                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
-              />
-            ),
-          },
-        ]}
-      />
+      <div className="zca-panel">
+        <PageVisibilityBar page="placements" title="Show / Hide Placements Page & Sections" />
+        <Tabs
+          tabs={[
+            {
+              key: "images",
+              label: "Hero Banner",
+              render: () => (
+                <SlotPanel
+                  groups={["placements"]}
+                  visPage="placements"
+                  visSection="hero"
+                  visLabel="Placements Hero section"
+                  intro="Main banner photo on the Placements page."
+                />
+              ),
+            },
+            {
+              key: "text",
+              label: "Page Text & Impact Stats",
+              render: () => (
+                <TextPanel
+                  page="placements"
+                  intro="Edit Placements Hero, Impact Stat values/labels, Career Pathway heading, and Employer Network text."
+                />
+              ),
+            },
+            {
+              key: "partners",
+              label: "Hiring Partners",
+              render: () => (
+                <ResourcePanel
+                  listKey="partners"
+                  noun="partner"
+                  nounPlural="partners"
+                  fields={partnerFields}
+                  defaults={{ order: 0, is_published: true, type: "purple", color: "#222222" }}
+                  thumbField=""
+                  renderMeta={(p) => `${p.description}`}
+                  visPage="placements"
+                  visSection="partners"
+                  visLabel="Hiring Partners section"
+                  intro="Partner company tiles under 'Our Trusted Hiring Partners'."
+                />
+              ),
+            },
+            {
+              key: "alumni",
+              label: "Placed Achievers",
+              render: () => (
+                <ResourcePanel
+                  listKey="alumni"
+                  noun="achiever"
+                  nounPlural="achievers"
+                  fields={alumniFields}
+                  defaults={{ order: 0, is_published: true }}
+                  thumbField="image"
+                  renderMeta={(a) => `${a.role} · ${a.salary}`}
+                  visPage="placements"
+                  visSection="alumni"
+                  visLabel="Placed Achievers section"
+                  intro="Graduate placement cards under 'Placed Achievers'."
+                />
+              ),
+            },
+            {
+              key: "steps",
+              label: "Career Pathway Steps",
+              render: () => (
+                <ResourcePanel
+                  listKey="pathwaySteps"
+                  noun="step"
+                  nounPlural="steps"
+                  fields={stepFields}
+                  defaults={{ order: 0, is_published: true, color: "purple" }}
+                  thumbField=""
+                  renderMeta={(s) => `${s.number} · ${s.description}`}
+                  visPage="placements"
+                  visSection="pathway"
+                  visLabel="4-Step Pathway section"
+                  intro="The 4 hover-color cards under '4-Step Career Pathway'."
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
     ),
   },
   {
     key: "gallery",
     label: "Gallery Page",
-    hint: "Photos & captions",
+    hint: "Photos, hero image & categories",
     render: () => (
-      <Tabs
-        tabs={[
-          {
-            key: "photos",
-            label: "Gallery Photos",
-            render: () => (
-              <ResourcePanel
-                listKey="gallery"
-                noun="photo"
-                nounPlural="photos"
-                fields={galleryFields}
-                defaults={{ order: 0, is_published: true, cat: "Campus" }}
-                thumbField="img"
-                renderMeta={(g) => g.cat}
-                intro="Photos displayed in /gallery and lightbox viewer."
-              />
-            ),
-          },
-          {
-            key: "banner",
-            label: "Hero Image",
-            render: () => (
-              <SlotPanel
-                groups={["gallery"]}
-                intro="Featured hero photo on the Gallery page."
-              />
-            ),
-          },
-          {
-            key: "text",
-            label: "Page Text",
-            render: () => (
-              <TextPanel
-                page="gallery"
-                intro="Edit headings and CTA wording on the Gallery page."
-              />
-            ),
-          },
-          {
-            key: "visibility",
-            label: "Show / Hide Sections",
-            render: () => (
-              <VisibilityPanel
-                page="gallery"
-                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
-              />
-            ),
-          },
-        ]}
-      />
+      <div className="zca-panel">
+        <PageVisibilityBar page="gallery" title="Show / Hide Gallery Page & Sections" />
+        <Tabs
+          tabs={[
+            {
+              key: "photos",
+              label: "Gallery Photos",
+              render: () => (
+                <ResourcePanel
+                  listKey="gallery"
+                  noun="photo"
+                  nounPlural="photos"
+                  fields={galleryFields}
+                  defaults={{ order: 0, is_published: true, cat: "Campus" }}
+                  thumbField="img"
+                  renderMeta={(g) => g.cat}
+                  visPage="gallery"
+                  visSection="list"
+                  visLabel="Gallery grid section"
+                  intro="Photos displayed in /gallery and lightbox viewer."
+                />
+              ),
+            },
+            {
+              key: "banner",
+              label: "Hero Image",
+              render: () => (
+                <SlotPanel
+                  groups={["gallery"]}
+                  visPage="gallery"
+                  visSection="hero"
+                  visLabel="Gallery Hero section"
+                  intro="Featured hero photo on the Gallery page."
+                />
+              ),
+            },
+            {
+              key: "text",
+              label: "Page Text",
+              render: () => (
+                <TextPanel
+                  page="gallery"
+                  intro="Edit headings, category filter labels, and buttons on the Gallery page."
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
     ),
   },
   {
     key: "blogs",
     label: "Blogs Page",
-    hint: "Articles & cover photos",
+    hint: "Articles, cover photos & sharing",
     render: () => (
-      <Tabs
-        tabs={[
-          {
-            key: "articles",
-            label: "Blog Articles",
-            render: () => (
-              <ResourcePanel
-                listKey="blogs"
-                noun="article"
-                nounPlural="articles"
-                fields={blogFields}
-                defaults={{ order: 0, is_published: true, read: "2 min read", date: new Date().toISOString().slice(0, 10) }}
-                thumbField="img"
-                renderMeta={(b) => `${b.cat} · ${b.date}`}
-                intro="Add, edit, hide, or remove articles displayed in /blogs."
-              />
-            ),
-          },
-          {
-            key: "banner",
-            label: "Hero Image",
-            render: () => (
-              <SlotPanel
-                groups={["blogs"]}
-                intro="Featured hero photo in the Blogs / Knowledge Centre."
-              />
-            ),
-          },
-          {
-            key: "text",
-            label: "Page Text",
-            render: () => (
-              <TextPanel
-                page="blogs"
-                intro="Edit intro and CTA text on the Blogs page."
-              />
-            ),
-          },
-          {
-            key: "visibility",
-            label: "Show / Hide Sections",
-            render: () => (
-              <VisibilityPanel
-                page="blogs"
-                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
-              />
-            ),
-          },
-        ]}
-      />
+      <div className="zca-panel">
+        <PageVisibilityBar page="blogs" title="Show / Hide Blogs Page & Sections" />
+        <Tabs
+          tabs={[
+            {
+              key: "articles",
+              label: "Blog Articles",
+              render: () => (
+                <ResourcePanel
+                  listKey="blogs"
+                  noun="article"
+                  nounPlural="articles"
+                  fields={blogFields}
+                  defaults={{ order: 0, is_published: true, read: "2 min read", date: new Date().toISOString().slice(0, 10) }}
+                  thumbField="img"
+                  renderMeta={(b) => `${b.cat} · ${b.date}`}
+                  visPage="blogs"
+                  visSection="list"
+                  visLabel="Blog articles section"
+                  intro="Add, edit, hide, or remove articles displayed in /blogs."
+                />
+              ),
+            },
+            {
+              key: "banner",
+              label: "Hero Image",
+              render: () => (
+                <SlotPanel
+                  groups={["blogs"]}
+                  visPage="blogs"
+                  visSection="hero"
+                  visLabel="Blogs Hero section"
+                  intro="Featured hero photo in the Blogs / Knowledge Centre."
+                />
+              ),
+            },
+            {
+              key: "text",
+              label: "Page & Article Text",
+              render: () => (
+                <TextPanel
+                  page="blogs"
+                  intro="Edit Blogs page headings, filter pills, search placeholder, and Blog Article page wording."
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
     ),
   },
   {
     key: "contact",
     label: "Contact Page",
-    hint: "Campus photo, helplines, text",
+    hint: "Campus photo, GET IN TOUCH form, helplines",
+    render: () => (
+      <div className="zca-panel">
+        <PageVisibilityBar page="contact" title="Show / Hide Contact Page & Sections" />
+        <Tabs
+          tabs={[
+            {
+              key: "text",
+              label: "Page Text & Enquiry Form",
+              render: () => (
+                <TextPanel
+                  page="contact"
+                  intro="Edit Contact Hero, Campus location details labels, GET IN TOUCH enquiry form header, form fields, and confirmation messages."
+                />
+              ),
+            },
+            {
+              key: "images",
+              label: "Campus Photo",
+              render: () => (
+                <SlotPanel
+                  groups={["contact"]}
+                  visPage="contact"
+                  visSection="hero"
+                  visLabel="Contact Hero section"
+                  intro="Campus photo and overlay caption on the Contact Us hero."
+                />
+              ),
+            },
+            {
+              key: "helplines",
+              label: "Specialized Helplines",
+              render: () => (
+                <ResourcePanel
+                  listKey="helplines"
+                  noun="helpline"
+                  nounPlural="helplines"
+                  fields={helplineFields}
+                  defaults={{ order: 0, is_published: true, iconKey: "GraduationCap" }}
+                  thumbField=""
+                  renderMeta={(h) => `${h.phone}`}
+                  visPage="contact"
+                  visSection="helpline"
+                  visLabel="Specialized Helplines section"
+                  intro="Support desk cards at the bottom of the Contact Us page."
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
+    key: "popups",
+    label: "Popups & Modals",
+    hint: "Admissions welcome, Demo, Enquire, Video",
     render: () => (
       <Tabs
         tabs={[
           {
-            key: "images",
-            label: "Campus Photo",
-            render: () => (
-              <SlotPanel
-                groups={["contact"]}
-                intro="Campus photo and overlay caption on the Contact Us hero."
-              />
-            ),
-          },
-          {
-            key: "helplines",
-            label: "Specialized Helplines",
-            render: () => (
-              <ResourcePanel
-                listKey="helplines"
-                noun="helpline"
-                nounPlural="helplines"
-                fields={helplineFields}
-                defaults={{ order: 0, is_published: true, iconKey: "GraduationCap" }}
-                thumbField=""
-                renderMeta={(h) => `${h.phone}`}
-                intro="Support desk cards at the bottom of the Contact Us page."
-              />
-            ),
-          },
-          {
-            key: "text",
-            label: "Page Text",
+            key: "admissions",
+            label: "Admissions Welcome Popup",
             render: () => (
               <TextPanel
-                page="contact"
-                intro="Edit headings and enquiry form wording on Contact Us."
+                page="site"
+                sectionPrefix={["Admissions Welcome Popup"]}
+                intro="Edit the 'Admissions Have Started!' popup that appears automatically: badge, headline, stats (Next Batch, Format, Placement), input placeholder, buttons, errors, and confirmation text."
               />
             ),
           },
           {
-            key: "visibility",
-            label: "Show / Hide Sections",
+            key: "demo",
+            label: "Book a Demo & Enquire Modals",
             render: () => (
-              <VisibilityPanel
-                page="contact"
-                intro="Turn any section of this page on or off. Hidden sections disappear from the website instantly after you save; the content is kept, so you can switch them back on any time."
+              <TextPanel
+                page="site"
+                sectionPrefix={["Book a Demo Popup"]}
+                intro="Edit every heading, perk bullet, contact method chip, time slot (one per line), field label, placeholder, loading/submit button, error, and success confirmation inside Book a Demo & Enquire Now popups."
+              />
+            ),
+          },
+          {
+            key: "video",
+            label: "Video & Shared Popups",
+            render: () => (
+              <TextPanel
+                page="site"
+                sectionPrefix={["Video Popup", "Shared Page Labels"]}
+                intro="Edit video unavailable messages and shared breadcrumb/popup labels."
               />
             ),
           },
@@ -2660,8 +2651,8 @@ const SECTIONS = [
   },
   {
     key: "policies",
-    label: "Policies & Pages",
-    hint: "Privacy, Terms, Refund, Careers, Hire",
+    label: "Policies & Extra Pages",
+    hint: "Privacy, Terms, Refund, Careers, Hire, 404",
     render: () => (
       <Tabs
         tabs={[
@@ -2669,32 +2660,44 @@ const SECTIONS = [
             key: "policy",
             label: "Privacy, Terms & Refund",
             render: () => (
-              <TextPanel
-                page="policy"
-                intro="Edit Privacy Policy, Terms of Service, and Refund & Cancellation Policy. Start each section with '## Heading' on its own line, then its paragraph below, and leave a blank line between sections. Use {email} or {phone} to pull your global Site-wide contact details automatically. Leave the Optional Notice Banner empty to keep it hidden."
-              />
+              <div className="zca-panel">
+                <PageVisibilityBar
+                  page={["privacy", "terms", "refund-policy"]}
+                  title="Show / Hide Policy Pages"
+                />
+                <TextPanel
+                  page="policy"
+                  intro="Edit Privacy Policy, Terms of Service, and Refund & Cancellation Policy. Start each section with '## Heading' on its own line, then its paragraph below, and leave a blank line between sections. Use {email} or {phone} to pull your global contact info automatically. Leave Optional Notice Banner blank to hide it."
+                />
+              </div>
             ),
           },
           {
             key: "careers",
             label: "Careers Page",
             render: () => (
-              <TextPanel
-                page="other"
-                sectionPrefix="Careers Page"
-                intro="Edit all headings, role cards, openings text, and CTA wording on the /careers page."
-              />
+              <div className="zca-panel">
+                <PageVisibilityBar page="careers" title="Show / Hide Careers Page & Sections" />
+                <TextPanel
+                  page="other"
+                  sectionPrefix="Careers Page"
+                  intro="Edit all headings, role cards, openings text, and CTA wording on the /careers page."
+                />
+              </div>
             ),
           },
           {
             key: "hire",
             label: "Hire Graduates Page",
             render: () => (
-              <TextPanel
-                page="other"
-                sectionPrefix="Hire Our Graduates Page"
-                intro="Edit all headings, employer benefit cards, and contact banners on the /hire page."
-              />
+              <div className="zca-panel">
+                <PageVisibilityBar page="hire" title="Show / Hide Hire Graduates Page & Sections" />
+                <TextPanel
+                  page="other"
+                  sectionPrefix="Hire Our Graduates Page"
+                  intro="Edit all headings, employer benefit cards, and contact banners on the /hire page."
+                />
+              </div>
             ),
           },
           {
@@ -2705,16 +2708,6 @@ const SECTIONS = [
                 page="other"
                 sectionPrefix="404 Page"
                 intro="Edit the 'Page not found' message and button labels."
-              />
-            ),
-          },
-          {
-            key: "visibility",
-            label: "Show / Hide Pages",
-            render: () => (
-              <VisibilityPanel
-                page={["careers", "hire", "privacy", "terms", "refund-policy"]}
-                intro="Publish or hide Careers, Hire Our Graduates, Privacy Policy, Terms of Service, or Refund Policy. Hidden pages automatically hide from the footer and show 404 if visited."
               />
             ),
           },
@@ -2730,19 +2723,20 @@ const SECTIONS = [
   },
   {
     key: "site",
-    label: "Site-wide",
-    hint: "Logos, contact info, backup",
+    label: "Header, Footer & Contact",
+    hint: "Logos, menus, contact info, backup",
     render: () => (
       <Tabs
         tabs={[
           {
             key: "contact",
-            label: "Contact & Social",
+            label: "Contact & WhatsApp",
             render: () => (
               <TextPanel
                 page="site"
                 only="settings"
-                intro="Update brand wordmark, phone numbers, WhatsApp, email, campus address, and Instagram once to update Header, Footer, Contact, and Lead forms everywhere."
+                sectionPrefix={["Contact Details", "Social Links"]}
+                intro="Update global phone numbers, WhatsApp destination, email, enquiry alert email, campus address, and Instagram link everywhere at once."
               />
             ),
           },
@@ -2752,7 +2746,18 @@ const SECTIONS = [
             render: () => (
               <SlotPanel
                 groups={["site"]}
-                intro="Replace Header logo mark or Footer white logo crest."
+                intro="Replace Header logo mark or Footer white logo crest (also used in Loading screen and Popups)."
+              />
+            ),
+          },
+          {
+            key: "header",
+            label: "Header & Navbar",
+            render: () => (
+              <TextPanel
+                page="site"
+                sectionPrefix={["Brand & Navigation", "Navbar Menu Links"]}
+                intro="Edit the brand wordmark next to the Header logo, every navigation menu item, and the top-right action button."
               />
             ),
           },
@@ -2763,45 +2768,14 @@ const SECTIONS = [
               <TextPanel
                 page="site"
                 only="text"
-                sectionPrefix="Footer"
-                intro="Edit every part of the website footer: tagline, status, column headings, software chips (one per line), copyright line and bottom links. The Programs list is filled automatically from your Courses. Footer contact details & Instagram come from the 'Contact & Social' tab, and the footer logo from the 'Logos' tab."
+                sectionPrefix={["Footer"]}
+                intro="Edit every part of the website footer: tagline, status, column headings, software chips (one per line), copyright line, and bottom links. Programs fill automatically from Courses; contact details & Instagram come from 'Contact & WhatsApp'."
               />
-            ),
-          },
-          {
-            key: "demo",
-            label: "Book a Demo Popup",
-            render: () => (
-              <TextPanel
-                page="site"
-                only="text"
-                sectionPrefix="Book a Demo Popup"
-                intro="Edit everything inside the 'Book a Demo' popup (also used by the 'Enquire Now' popup): headings, highlights, form labels, placeholders, time-slot options (one per line), button text, error and success messages."
-              />
-            ),
-          },
-          {
-            key: "text",
-            label: "Navbar & Other Popups",
-            render: () => (
-              <TextPanel
-                page="site"
-                only="text"
-                excludeSectionPrefix={["Footer", "Book a Demo Popup"]}
-                intro="Edit navbar menu names and button, the 'Admissions Have Started!' popup, the video popup and shared labels."
-              />
-            ),
-          },
-          {
-            key: "visibility",
-            label: "Show / Hide Pages",
-            render: () => (
-              <VisibilityPanel intro="Publish or hide whole pages, and switch individual sections on or off across the whole website. A hidden page shows the 'page not found' screen and its menu / footer links disappear." />
             ),
           },
           {
             key: "backup",
-            label: "Export / Reset",
+            label: "Backup (Export / Import)",
             render: () => <BackupPanel />,
           },
           {

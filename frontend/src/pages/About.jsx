@@ -70,7 +70,7 @@ function Reveal({ children, className = "", delay = 0 }) {
 
 export default function About() {
   usePageMeta(getRouteMeta("/about"));
-  const { getList, getSlot, resolveMedia } = useCms();
+  const { getList, getSlot, resolveMedia, getText } = useCms();
   const statistics = getList("aboutStats");
   const pillars = getList("aboutPillars");
   const heroSlot = getSlot("about.hero_image", "/images/about-hero.webp", {
@@ -503,7 +503,7 @@ export default function About() {
                   <Phone size={14} /><T k="about.x.call_free_counselling" d="Call Free Counselling" /></a>
 
                 <a
-                  href="/files/placement-report.pdf"
+                  href={getText("about.cta.syllabus_url", "/files/placement-report.pdf")}
                   className="about-bottom-secondary"
                   download
                 >

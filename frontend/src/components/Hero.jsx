@@ -132,8 +132,9 @@ function getInitials(name, fallback) {
 
 export default function Hero() {
   const { openDemo } = useLeadModal();
-  const { getText } = useCms();
+  const { getText, getSlot } = useCms();
   const heroBg = useSlotImage("home.hero_bg", "/images/hero-bg.webp");
+  const heroBgMobile = getSlot("home.hero_bg_mobile", "/images/hero-bg.webp");
   const studentFemale = useSlotImage("home.hero_student_female", "/images/hero-student-1.webp");
   const studentMale = useSlotImage("home.hero_student_male", "/images/hero-student-2.webp");
   const [activeTestimonial, setActiveTestimonial] = useState(0);
@@ -206,7 +207,16 @@ export default function Hero() {
       <div className="container hero-container">
         <div
           className="hero-card"
-          style={heroBg ? { "--hero-bg": `url(${heroBg})` } : undefined}
+          style={
+            heroBg || heroBgMobile.isCustom
+              ? {
+                  ...(heroBg ? { "--hero-bg": `url(${heroBg})` } : {}),
+                  ...(heroBgMobile.isCustom
+                    ? { "--hero-bg-mobile": `url(${heroBgMobile.src})` }
+                    : {}),
+                }
+              : undefined
+          }
         >
           <div className="hero-decoration hero-decoration-one" />
           <div className="hero-decoration hero-decoration-two" />
