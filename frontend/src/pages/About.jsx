@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   GraduationCap,
@@ -78,9 +78,18 @@ export default function About() {
     title: "Kochi & Dubai Cohorts",
   });
 
+  const reduceAutoCycle = useReducedMotion();
   const [activePillar, setActivePillar] = useState(0);
   const safeIndex = pillars.length ? activePillar % pillars.length : 0;
   const currentPillar = pillars[safeIndex];
+
+  useEffect(() => {
+    if (reduceAutoCycle || pillars.length < 2) return undefined;
+    const timer = setTimeout(() => {
+      setActivePillar((current) => (current + 1) % pillars.length);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [safeIndex, pillars.length, reduceAutoCycle]);
 
   const changePillar = (direction) => {
     if (!pillars.length) return;
