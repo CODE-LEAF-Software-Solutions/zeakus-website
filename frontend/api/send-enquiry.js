@@ -1,4 +1,6 @@
 const DESTINATION = "enquiry@zeakusinstitution.com";
+const PLACEMENT_DESK = "christeena@zeakusinstitution.com";
+const DESTINATION_BY_KIND = { hiring: PLACEMENT_DESK, application: PLACEMENT_DESK };
 const SUBJECTS = {
   demo: "DEMO BOOKING",
   enquiry: "COURSE ENQUIRY",
@@ -55,7 +57,7 @@ export default async function handler(req, res) {
     const text = fields.map(([label, value]) => `${label}: ${value}`).join("\n");
     const payload = {
       from: process.env.EMAIL_FROM,
-      to: [DESTINATION],
+      to: [DESTINATION_BY_KIND[kind] || DESTINATION],
       subject: `[${category}] ${name} (${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })})`,
       text,
       reply_to: email || undefined,
