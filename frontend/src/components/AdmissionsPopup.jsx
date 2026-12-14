@@ -40,6 +40,16 @@ const POPUP_COPY = {
     doneText: "Our placement team will call or WhatsApp you on",
     wa: "Hi ZEAKUS Placement Desk, I would like to hire from ZEAKUS Institution.",
   },
+  application: {
+    cv: true,
+    badge: "STUDENT APPLICATION",
+    sub: "Share your details and optionally attach your CV. Our admissions team will contact you with the next steps.",
+    tiles: [["PROGRAMMES", "HR · Accounting · Pharmacy"], ["FORMAT", "Campus / Online"], ["SUPPORT", "Placement assistance"]],
+    advisor: "Chat with Admissions",
+    done: "Application Sent!",
+    doneText: "Our team will call or WhatsApp you on",
+    wa: "Hi ZEAKUS Admissions, I have applied as a student and would like to know the next steps.",
+  },
   admission: {
     badge: "FREE CONSULTATION",
     sub: "Share your details and our admissions team will guide you on courses, fees and upcoming batches.",
@@ -57,6 +67,7 @@ export default function AdmissionsPopup() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [custom, setCustom] = useState(null);
+  const [file, setFile] = useState(null);
   const c = custom ? POPUP_COPY[custom.emailKind] || POPUP_COPY.admission : null;
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
@@ -121,6 +132,7 @@ export default function AdmissionsPopup() {
   useEffect(() => {
     const onOpen = (e) => {
       setCustom(e.detail?.heading ? e.detail : null);
+      setFile(null);
       setDone(false);
       setError("");
       setOpen(true);
@@ -179,7 +191,8 @@ export default function AdmissionsPopup() {
         preferred_contact_method: "WhatsApp",
         message: custom?.heading ? `Request from: ${custom.heading}` : "Requested seat callback from Admissions Have Started popup",
         source_page: window.location.pathname,
-      });
+        form_label: custom?.heading || "Admissions popup",
+      }, c?.cv ? { file } : {});
       setDone(true);
       try {
         sessionStorage.setItem(SUBMITTED_KEY, "1");
@@ -314,6 +327,13 @@ export default function AdmissionsPopup() {
                     />
                   </div>
 
+                  {c?.cv && (
+                    <div className="adm-popup-file">
+                      <label htmlFor="adm-cv">Upload CV (optional)</label>
+                      <input id="adm-cv" type="file" accept=".pdf,.doc,.docx" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+                      <small>PDF, DOC or DOCX, up to 2.5 MB</small>
+                    </div>
+                  )}
                   {error && (
                     <p className="adm-popup-err" role="alert">
                       {error}

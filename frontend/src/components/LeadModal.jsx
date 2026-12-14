@@ -31,6 +31,7 @@ import {
   submitLead,
 } from "../lib/api";
 import { useCms, useSlotImage } from "../lib/cms";
+import { openAdmissionPopup } from "../lib/admissionPopup";
 import T from "./T";
 
 const METHODS = [
@@ -662,7 +663,7 @@ export function LeadModalProvider({ children }) {
     []
   );
 
-  const openApplication = useCallback(() => setApplicationOpen(true), []);
+  const openApplication = useCallback(() => openAdmissionPopup({ heading: "Apply as Student", emailKind: "application" }), []);
   const value = useMemo(
     () => ({ openDemo, openEnquiry, openCustomEnquiry, openApplication }),
     [openDemo, openEnquiry, openCustomEnquiry, openApplication]

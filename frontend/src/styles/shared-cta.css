@@ -34,3 +34,20 @@ button.zbtn:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px var(-
 /* Popup submit button for Career Advisor / Hiring / Consult Us */
 .adm-popup-submit.adm-submit-logo { background: var(--zk-logo); color: #fff; box-shadow: 0 10px 22px rgba(56, 0, 60, .28); }
 .adm-popup-submit.adm-submit-logo:hover { background: #4d0a52; }
+
+/* Popups fit every screen: fixed header, scrolling body, close always visible */
+.adm-popup-overlay.adm-popup-overlay { align-items: center; padding: 12px; overflow: hidden; }
+.adm-popup-card.adm-popup-card { display: flex; flex-direction: column; width: min(490px, 100%); max-height: calc(100dvh - 24px); }
+.adm-popup-card .adm-popup-head { flex: 0 0 auto; padding-right: 60px; }
+.adm-popup-card .adm-popup-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.adm-popup-close.adm-popup-close { top: 12px; right: 12px; z-index: 5; width: 36px; height: 36px; }
+@media (max-height: 780px) { .adm-popup-card .adm-popup-stats { display: none; } }
+@media (max-width: 420px) { .adm-popup-card .adm-popup-head { padding: 20px 16px 16px 18px; } .adm-popup-card .adm-popup-body { padding: 16px; } }
+.adm-popup-file { display: grid; gap: 6px; margin-bottom: 10px; font-size: 13px; color: #4a3d57; }
+.adm-popup-file label { font-weight: 700; color: #20122e; }
+.adm-popup-file input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #e3dff0; border-radius: 12px; background: #f4f5fa; font-family: inherit; font-size: 13px; }
+.adm-popup-file small { color: #7a6f86; }
+
+/* Demo / Enquire modals: always scrollable inside the screen */
+.lead-overlay.lead-overlay { align-items: center; padding: 12px; overflow: hidden; }
+.lead-box.lead-box { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }

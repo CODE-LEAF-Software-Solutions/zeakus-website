@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ ok: false, message: "Please enter a valid email address." });
 
     const fields = [
-      ["Name", name], ["Phone", phone], ["Email", email],
+      ["Form", clean(body.form_label, 120) || category], ["Name", name], ["Phone", phone], ["Email", email],
       ["Course / Program", clean(body.course, 180)],
       ["Preferred contact", clean(body.preferred_contact_method, 60)],
       ["Preferred demo date", clean(body.preferred_demo_date, 40)],
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
     const payload = {
       from: process.env.EMAIL_FROM,
       to: [DESTINATION],
-      subject: `[${category}] ${name}`,
+      subject: `[${category}] ${name} (${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })})`,
       text,
       reply_to: email || undefined,
     };
